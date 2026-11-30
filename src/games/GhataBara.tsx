@@ -13,6 +13,7 @@ import { clearSaved, loadSaved, loadTokenPref, save, saveTokenPref } from './gha
 import { TOKENS, assignTokens, validTokens } from './ghata/tokens'
 import { HUMAN_SEATS, SEAT_INFO } from './ghata/seats'
 import { describe, plural } from './ghata/describe'
+import { useFlip } from '../lib/flip'
 
 /** Pause before the computer acts, and how long the dice tumble, so every step can be followed. */
 const BOT_MS = 380
@@ -51,6 +52,8 @@ export function GhataBara({ onFinish, seed }: GameProps) {
   const reported = useRef(false)
   const startedAt = useRef(Date.now())
   const rollButton = useRef<HTMLButtonElement>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
+  useFlip(boardRef, game)
 
   const random = useMemo(() => {
     const r = createRandom(matchSeed)
@@ -259,7 +262,7 @@ export function GhataBara({ onFinish, seed }: GameProps) {
         </div>
       </div>
 
-      <div className="gb-board" data-size={size} style={{ ['--n' as string]: size }} role="group" aria-label={`Ghata Bara board, ${size} by ${size}`}>
+      <div ref={boardRef} className="gb-board" data-size={size} style={{ ['--n' as string]: size }} role="group" aria-label={`Ghata Bara board, ${size} by ${size}`}>
         {Array.from({ length: size }, (_, r) =>
           Array.from({ length: size }, (_, c) => {
             const key = squares.get(`${r},${c}`)!
@@ -290,10 +293,10 @@ export function GhataBara({ onFinish, seed }: GameProps) {
                 ) : (
                   <>
                     {occ?.singles.map((p) => (
-                      <span key={p.id} className="gb-pawn" data-seat={p.seat} data-pinned={p.pinnedBy !== null || undefined} data-token={TOKENS[tokens[p.seat]].id}><TokenIcon token={tokens[p.seat]} /></span>
+                      <span key={p.id} data-flip={`p${p.id}`} className="gb-pawn" data-seat={p.seat} data-pinned={p.pinnedBy !== null || undefined} data-token={TOKENS[tokens[p.seat]].id}><TokenIcon token={tokens[p.seat]} /></span>
                     ))}
                     {occ?.jugas.map((j) => (
-                      <span key={`j${j.id}`} className="gb-juga" data-seat={j.seat} data-holding={j.pinned !== null || undefined}>
+                      <span key={`j${j.id}`} data-flip={`j${j.id}`} className="gb-juga" data-seat={j.seat} data-holding={j.pinned !== null || undefined}>
                         <i><TokenIcon token={tokens[j.seat]} /></i>
                         <i><TokenIcon token={tokens[j.seat]} /></i>
                       </span>

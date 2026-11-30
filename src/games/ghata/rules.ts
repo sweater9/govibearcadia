@@ -156,7 +156,7 @@ export type Pawn = { id: number; seat: Seat; where: Where; at: number; credit: b
 export type Juga = { id: number; seat: Seat; at: number; pawns: [number, number]; pinned: number | null }
 
 export type GameEvent =
-  | { type: 'roll'; seat: Seat; total: number }
+  | { type: 'roll'; seat: Seat; total: number; dice: readonly [number, number] }
   | { type: 'bonus-roll'; seat: Seat }
   | { type: 'bust'; seat: Seat }
   | { type: 'release'; seat: Seat }
@@ -467,7 +467,7 @@ export function apply(prev: State, action: Action): Result {
     if (!FACES.includes(a as 1) || !FACES.includes(b as 1)) return fail('bad-dice')
     const total = rollTotal(a, b)
     s.rolls.push(total)
-    s.events.push({ type: 'roll', seat: s.turn, total })
+    s.events.push({ type: 'roll', seat: s.turn, total, dice: [a, b] })
     if (BONUS_TOTALS.includes(total)) {
       if (s.rolls.length >= 3) {
         // Three-strike bust (§5): the unexecuted sequence is cancelled, earlier movements stand.

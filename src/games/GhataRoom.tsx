@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useFlip } from '../lib/flip'
 import { TokenIcon } from '../components/TokenIcon'
 import {
   LAYOUTS, actionDestination, board, homeCount, innerKey, isSafe, keyOf, legalActions, yardCount,
@@ -47,8 +48,13 @@ type Move = { action: Extract<Action, { type: 'move' }>; dest: string; points: n
 /** The whole online Ghata Bara room: the lobby, then the board. The server rolls the dice and plays the computer seats. */
 export default function GhataRoom({ state, reconnecting, notice, send }: Props) {
   const [selected, setSelected] = useState<string | null>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState<Size>(7)
   const game = state?.board ?? null
+  useFlip(boardRef, game)
+  // The dice of the most recent roll anyone made, tumbling again each time a new roll arrives.
+  const lastRoll = [...(state?.last ?? [])].reverse().find((e): e is Extract<GameEvent, { type: 'roll' }> => e.type === 'roll')
+  const rollKey = lastRoll ? `${state?.round}:${game?.turn}:${state?.last.length}:${lastRoll.dice.join('')}:${lastRoll.total}` : ''
   const here = state ? state.connected.filter(Boolean).length : 0
   const isHost = !!state && state.host === state.you
   const over = !!game && game.phase === 'over'
@@ -122,7 +128,7 @@ export default function GhataRoom({ state, reconnecting, notice, send }: Props) 
     const squares = SQUARES[g.size]
     const START = startSeats(g.size)
     return (
-      <div className="gb-board" data-size={g.size} style={{ ['--n' as string]: g.size }} role="group" aria-label={`Ghata Bara board, ${g.size} by ${g.size}`}>
+      <div ref={boardRef} className="gb-board" data-size={g.size} style={{ ['--n' as string]: g.size }} role="group" aria-label={`Ghata Bara board, ${g.size} by ${g.size}`}>
         {Array.from({ length: g.size }, (_, r) => Array.from({ length: g.size }, (_, c) => {
           const key = squares.get(`${r},${c}`)!
           const occ = occupancy.get(key)
@@ -158,10 +164,10 @@ export default function GhataRoom({ state, reconnecting, notice, send }: Props) 
               ) : (
                 <>
                   {occ?.singles.map((p) => (
-                    <span key={p.id} className="gb-pawn" data-seat={p.seat} data-pinned={p.pinnedBy !== null || undefined} data-token={TOKENS[p.seat].id}><TokenIcon token={p.seat} /></span>
+                    <span key={p.id} data-flip={`p${p.id}`} className="gb-pawn" data-seat={p.seat} data-pinned={p.pinnedBy !== null || undefined} data-token={TOKENS[p.seat].id}><TokenIcon token={p.seat} /></span>
                   ))}
                   {occ?.jugas.map((j) => (
-                    <span key={`j${j.id}`} className="gb-juga" data-seat={j.seat} data-holding={j.pinned !== null || undefined}>
+                    <span key={`j${j.id}`} data-flip={`j${j.id}`} className="gb-juga" data-seat={j.seat} data-holding={j.pinned !== null || undefined}>
                       <i><TokenIcon token={j.seat} /></i>
                       <i><TokenIcon token={j.seat} /></i>
                     </span>
@@ -218,6 +224,16 @@ export default function GhataRoom({ state, reconnecting, notice, send }: Props) 
               {releases.map((r) => (
                 <button key={r.chunk} className="secondary-btn" onClick={() => play(r)}>Release a pawn ({game.queue[r.chunk]})</button>
               ))}
+              <div className="gb-dice" aria-hidden={!lastRoll} key={rollKey}>
+                {[0, 1].map((i) => {
+                  const f = lastRoll?.dice[i]
+                  return (
+                    <span key={i} className="gb-die" data-tumble={lastRoll ? '' : undefined} data-blank={f === 6 || undefined} data-face={f}>
+                      {f && f !== 6 ? Array.from({ length: f }, (_, k) => <i key={k} />) : null}
+                    </span>
+                  )
+                })}
+              </div>
               <button className="primary-btn gb-roll" disabled={!(myTurn && game.phase === 'roll')} onClick={() => send({ type: 'move', action: 'roll' })}>Roll</button>
             </div>
             <p className="gb-status" role="status" data-seat={game.turn}>

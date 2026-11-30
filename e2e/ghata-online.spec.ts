@@ -53,6 +53,9 @@ test('two people play Ghata Bara online with the computer filling the other seat
   // Every roll is reported on both screens, even one that cannot move anything.
   await expect(a.getByRole('status').filter({ hasText: /rolled/ }).first()).toBeVisible()
   await expect(b.getByRole('status').filter({ hasText: /rolled/ }).first()).toBeVisible()
+  // The dice from the server are drawn too, so a roll can be followed.
+  await expect(a.locator('.gb-die[data-face]').first()).toBeVisible()
+  await expect(b.locator('.gb-die[data-face]').first()).toBeVisible()
   // Both screens agree on whose turn it is.
   const turn = (p: Page) => p.locator('.gb-seats li[data-turn] strong').first().innerText()
   await expect.poll(async () => (await turn(a)) === (await turn(b))).toBe(true)
