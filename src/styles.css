@@ -954,3 +954,18 @@ html.screen-locked .play-page.locked .gb-board{width:min(100%,calc(100svh - 330p
 .gb-die[data-tumble]{animation:gb-tumble .5s ease-out}
 @keyframes gb-tumble{0%{transform:rotate(-24deg) translateY(-8px)}40%{transform:rotate(16deg) translateY(2px)}70%{transform:rotate(-8deg)}100%{transform:none}}
 @media(prefers-reduced-motion:reduce){.thumb::after{display:none}.game-card:hover .thumb-fg,.game-card:focus-within .thumb-fg,.gb-die[data-tumble]{animation:none}}
+
+/* Ghata Bara: big dice that tumble across the middle of the board, then fade. Decorative; the roll is also in the status line. */
+.gb-board{position:relative}
+.gb-stage{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;pointer-events:none;z-index:6;animation:gb-stage-life 1.5s ease both}
+.gb-stage[data-rolling]{animation:none}
+.gb-stage-dice{display:flex;gap:14px;padding:12px 16px;border-radius:20px;background:#0a0f17cc;box-shadow:0 10px 30px #000000aa,inset 0 0 0 1px #ffc24744}
+.gb-stage-die{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:42px;height:68px;border-radius:12px;background:linear-gradient(180deg,#1a2433,#0f1620);box-shadow:inset 0 0 0 2px #ffc247aa,0 0 16px #ffc24755;animation:gb-throw .7s cubic-bezier(.2,.7,.3,1) both}
+.gb-stage-die i{width:9px;height:9px;border-radius:50%;background:#6fd3ff;box-shadow:0 0 8px #6fd3ff99}
+.gb-stage-die[data-blank]::after{content:"";width:16px;height:3px;border-radius:2px;background:#ffc24788}
+.gb-stage[data-rolling] .gb-stage-die{animation:gb-clatter-big .18s linear infinite}
+.gb-stage small{padding:2px 10px;border-radius:999px;background:#0a0f17cc;color:#ffd98a;font-size:12px;font-weight:700}
+@keyframes gb-throw{0%{transform:translate(-90px,-70px) rotate(-420deg) scale(.6);opacity:0}35%{opacity:1}60%{transform:translate(14px,6px) rotate(38deg) scale(1.08)}80%{transform:translate(-4px,-2px) rotate(-10deg)}100%{transform:none}}
+@keyframes gb-clatter-big{25%{transform:rotate(-18deg) translateY(-6px)}75%{transform:rotate(16deg) translateY(4px)}}
+@keyframes gb-stage-life{0%,72%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gb-stage-die,.gb-stage[data-rolling] .gb-stage-die{animation:none}}

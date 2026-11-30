@@ -14,6 +14,7 @@ import { TOKENS, assignTokens, validTokens } from './ghata/tokens'
 import { HUMAN_SEATS, SEAT_INFO } from './ghata/seats'
 import { describe, plural } from './ghata/describe'
 import { useFlip } from '../lib/flip'
+import { DiceStage } from './ghata/DiceStage'
 
 /** Pause before the computer acts, and how long the dice tumble, so every step can be followed. */
 const BOT_MS = 380
@@ -45,6 +46,8 @@ export function GhataBara({ onFinish, seed }: GameProps) {
   const [choosing, setChoosing] = useState<Seat | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [rolling, setRolling] = useState(false)
+  const [rollId, setRollId] = useState(0)
+  const [rollBy, setRollBy] = useState('')
   const [faces, setFaces] = useState<[number, number] | null>(null)
   const [handoff, setHandoff] = useState<Seat | null>(null)
   const [note, setNote] = useState(saved ? 'Welcome back: your saved game was restored.' : '')
@@ -73,7 +76,11 @@ export function GhataBara({ onFinish, seed }: GameProps) {
     (next: State, action?: Action) => {
       setGame(next)
       setSelected(null)
-      if (action?.type === 'roll') setFaces([action.dice[0], action.dice[1]])
+      if (action?.type === 'roll') {
+        setFaces([action.dice[0], action.dice[1]])
+        setRollId((n) => n + 1)
+        setRollBy(SEAT_INFO[game.turn].name)
+      }
       setNote(describe(next.events))
       if (humans > 1 && next.phase === 'roll' && next.rolls.length === 0 && next.turn !== game.turn && seats.includes(next.turn)) setHandoff(next.turn)
       if (next.phase === 'over') {
@@ -308,6 +315,7 @@ export function GhataBara({ onFinish, seed }: GameProps) {
             )
           }),
         )}
+        <DiceStage dice={faces} id={rollId} rolling={rolling} label={rollBy} />
       </div>
 
       <div className="gb-controls">

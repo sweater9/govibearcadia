@@ -6,6 +6,7 @@ import {
   type Action, type GameEvent, type Seat, type Size, type State,
 } from './ghata/rules'
 import { describe } from './ghata/describe'
+import { DiceStage } from './ghata/DiceStage'
 import { SEAT_INFO } from './ghata/seats'
 import { MIN_PLAYERS } from './ghata/online'
 import { TOKENS } from './ghata/tokens'
@@ -178,6 +179,7 @@ export default function GhataRoom({ state, reconnecting, notice, send }: Props) 
             </button>
           )
         }))}
+        <DiceStage dice={lastRoll?.dice ?? null} id={rollKey} label={lastRoll ? name(lastRoll.seat) : undefined} />
       </div>
     )
   }
