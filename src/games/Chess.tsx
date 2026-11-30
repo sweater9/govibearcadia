@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
+import { useSlide } from '../lib/slide'
 import type { GameProps, GameResult } from '../types'
 import { LEVELS, chooseMove, type Level } from './chess/ai'
 import { apply, describe, inCheck, legalMoves, newGame, squareName, status, type Color, type Move, type Promo, type State, type Status } from './chess/rules'
@@ -30,6 +31,8 @@ export function Chess({ onFinish, seed }: GameProps) {
   const [startedAt, setStartedAt] = useState(0)
   const [reported, setReported] = useState(false)
   const random = useRef(createRandom(base))
+  const boardRef = useRef<HTMLDivElement>(null)
+  useSlide(boardRef, state.board, (p) => !p, (p) => (p === p.toUpperCase() ? 'w' : 'b'), 8, '.ch-piece')
 
   const st = status(state)
   const over = st !== 'playing' || resigned
@@ -144,7 +147,7 @@ export function Chess({ onFinish, seed }: GameProps) {
       <div className="ch-bar">
         <span className="ch-banner" role="status" aria-live="polite">{banner}</span>
       </div>
-      <div className="ch-board" role="grid" aria-label="Chess board">
+      <div ref={boardRef} className="ch-board" role="grid" aria-label="Chess board">
         {order.map((sq) => {
           const p = state.board[sq]
           const dark = (Math.floor(sq / 8) + (sq % 8)) % 2 === 1
@@ -156,6 +159,7 @@ export function Chess({ onFinish, seed }: GameProps) {
               key={sq}
               type="button"
               className="ch-sq"
+              data-sq={sq}
               data-dark={dark ? 'true' : undefined}
               data-picked={picked === sq ? 'true' : undefined}
               data-target={target ? (p || (state.board[picked ?? 0] ?.toLowerCase() === 'p' && sq === state.ep) ? 'capture' : 'move') : undefined}

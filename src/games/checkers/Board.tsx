@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useSlide } from '../../lib/slide'
 import { SIZE, isDark, isKing, ownerOf, type Cell } from './rules'
 
 const name = (i: number) => `row ${Math.floor(i / SIZE) + 1}, column ${(i % SIZE) + 1}`
@@ -7,9 +9,11 @@ const name = (i: number) => `row ${Math.floor(i / SIZE) + 1}, column ${(i % SIZE
  * real buttons, so Tab and Enter work as well as touch. `flip` turns the board around for the second player.
  */
 export function CheckersBoard({ cells, selected, targets, flip, disabled, onSquare }: { cells: readonly Cell[]; selected: number | null; targets: ReadonlySet<number>; flip: boolean; disabled: boolean; onSquare: (i: number) => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useSlide(ref, cells, (c) => c === 0, ownerOf, SIZE, '.ck-piece')
   const order = Array.from({ length: SIZE * SIZE }, (_, k) => (flip ? SIZE * SIZE - 1 - k : k))
   return (
-    <div className="ck-board" role="group" aria-label="Checkers board">
+    <div ref={ref} className="ck-board" role="group" aria-label="Checkers board">
       {order.map((i) => {
         const c = cells[i]
         const piece = c === 0 ? null : <span className="ck-piece" data-p={ownerOf(c)} data-king={isKing(c) ? 'true' : undefined} />

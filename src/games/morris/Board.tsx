@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { useSlide } from '../../lib/slide'
 import { NEIGHBOURS, POINTS, type Cell } from './rules'
 
 /** Position of each point on a 7x7 grid, in the same order as the rules. */
@@ -28,10 +30,12 @@ export function MorrisBoard({ cells, selected, targets, removable, mills, disabl
   names?: readonly [string, string]
   onPoint: (p: number) => void
 }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useSlide(ref, cells, (c) => c === 0, (c) => c, 8, '.nm-man')
   const lines = new Set<string>()
   NEIGHBOURS.forEach((n, a) => n.forEach((b) => a < b && lines.add(`${a}-${b}`)))
   return (
-    <div className="nm-board" role="group" aria-label="Nine Men's Morris board">
+    <div ref={ref} className="nm-board" role="group" aria-label="Nine Men's Morris board">
       <svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none">
         {[...lines].map((k) => {
           const [a, b] = k.split('-').map(Number)
@@ -47,6 +51,7 @@ export function MorrisBoard({ cells, selected, targets, removable, mills, disabl
             key={p}
             className="nm-pt"
             data-pt={p}
+            data-sq={p}
             data-p={c || undefined}
             data-sel={selected === p ? 'true' : undefined}
             data-target={targets.has(p) ? 'true' : undefined}
