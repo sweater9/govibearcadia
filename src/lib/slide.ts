@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { playSound } from './sound'
 
 export type Pair = { from: number; to: number }
 
@@ -46,8 +47,13 @@ export function useSlide<T>(ref: RefObject<HTMLElement | null>, board: readonly 
     last.current = board
     const root = ref.current
     if (!root || !prev) return
+    // Sound belongs to the move, not to the animation, so it plays even when motion is reduced.
+    const pairs = pairMoves(prev, board, empty, side, width)
+    const occupied = (b: readonly T[]) => b.reduce((n, t) => n + (empty(t) ? 0 : 1), 0)
+    if (pairs.length) playSound(pairs.some((m) => !empty(prev[m.to])) || occupied(board) < occupied(prev) ? 'capture' : 'clack')
+    else if (occupied(board) < occupied(prev)) playSound('capture') // a mill removes a man without anything moving
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    for (const { from, to } of pairMoves(prev, board, empty, side, width)) {
+    for (const { from, to } of pairs) {
       const a = root.querySelector<HTMLElement>(`[data-sq="${from}"]`)
       const cell = root.querySelector<HTMLElement>(`[data-sq="${to}"]`)
       const piece = cell?.querySelector<HTMLElement>(pieceSel)

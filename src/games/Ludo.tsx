@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { GRID, HOME_COLUMN, RING, YARD, cellOf, isSafeRing, startIndex } from './ludo/board'
 import { chooseAction, LEVELS, type Level } from './ludo/bot'
@@ -73,6 +74,14 @@ export function Ludo({ onFinish, seed }: GameProps) {
   useEffect(() => {
     latest.current = { act }
   })
+
+  // The dice rattle when a roll lands; a restored save or a new game (rolls going back) stays quiet.
+  const rollsSeen = useRef(state?.rolls ?? 0)
+  useEffect(() => {
+    const n = state?.rolls ?? 0
+    if (n > rollsSeen.current) playSound('rattle')
+    rollsSeen.current = n
+  }, [state?.rolls])
 
   const moves = state ? legalMoves(state) : []
   const computerTurn = !!state && state.phase !== 'done' && isComputer(state.turn)

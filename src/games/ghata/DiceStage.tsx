@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { playSound } from '../../lib/sound'
 
 type Props = {
   /** The two faces to show: 1, 2, 3 or 6 (a blank face). Null before anything has been rolled. */
@@ -26,6 +27,7 @@ export function DiceStage({ dice, id, rolling = false, label }: Props) {
       return
     }
     setVisible(true)
+    playSound('rattle')
     const t = setTimeout(() => setVisible(false), SHOW_MS)
     return () => clearTimeout(t)
   }, [id])

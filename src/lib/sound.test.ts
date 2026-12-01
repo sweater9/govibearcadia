@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from 'vitest'
-import { attachGameSound, isSoundOn, isWinText, setSoundOn } from './sound'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { attachGameSound, isSoundOn, isWinText, playSound, setSoundOn } from './sound'
 
 afterEach(() => localStorage.clear())
 
@@ -22,5 +22,22 @@ describe('sound', () => {
     root.querySelector('button')!.click()
     root.insertAdjacentHTML('beforeend', '<div class="game-over"><h3>You win!</h3></div>')
     off()
+  })
+  it('vibrates for the events worth feeling, only while sound is on, and never for a plain tap', () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+    playSound('capture')
+    expect(vibrate).not.toHaveBeenCalled() // sound is off
+    setSoundOn(true)
+    playSound('tap')
+    expect(vibrate).not.toHaveBeenCalled()
+    playSound('capture')
+    playSound('rattle')
+    expect(vibrate).toHaveBeenCalledTimes(2)
+    delete (navigator as unknown as { vibrate?: unknown }).vibrate
+  })
+  it('plays the new board sounds without throwing when there is no audio support', () => {
+    setSoundOn(true)
+    for (const n of ['clack', 'capture', 'rattle'] as const) expect(() => playSound(n)).not.toThrow()
   })
 })

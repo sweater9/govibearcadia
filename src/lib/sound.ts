@@ -17,8 +17,34 @@ export const SOUNDS = {
   hit: [[150, 140], [110, 160, 90]],
   power: [[440, 60], [554, 60, 60], [659, 60, 120], [880, 120, 180]],
   door: [[262, 70], [392, 110, 70]],
+  // Board-game sounds: a low thump under a burst of filtered noise (BURSTS below) reads as wood on wood.
+  clack: [[170, 70]],
+  capture: [[120, 130], [90, 110, 60]],
+  rattle: [],
 } as const satisfies Record<string, readonly Tone[]>
 export type SoundName = keyof typeof SOUNDS
+
+/** Short bursts of band-passed noise: [centre Hz, Q, length ms, delay ms, loudness]. */
+type Burst = [freq: number, q: number, ms: number, delay?: number, gain?: number]
+const BURSTS: Partial<Record<SoundName, readonly Burst[]>> = {
+  clack: [[1900, 3, 40, 0, 0.5]],
+  capture: [[1400, 2.5, 60, 0, 0.6], [2300, 3, 40, 70, 0.35]],
+  // Dice tumbling: a handful of clicks that thin out and get quieter.
+  rattle: [[2600, 4, 28, 0, 0.5], [2100, 4, 28, 70, 0.45], [2800, 4, 28, 140, 0.4], [2200, 4, 28, 230, 0.32], [2700, 4, 28, 340, 0.25], [1900, 4, 40, 480, 0.4]],
+}
+
+/** Phone vibration to go with a sound, in ms. Only for the events worth feeling, never plain taps. */
+const BUZZ: Partial<Record<SoundName, number | number[]>> = {
+  clack: 8,
+  capture: [16, 30, 22],
+  rattle: [10, 50, 10, 60, 10, 70, 14],
+  win: [30, 60, 30, 60, 70],
+  lose: 120,
+  hit: 40,
+  bad: 30,
+  key: 20,
+  power: 20,
+}
 
 export function isSoundOn(): boolean {
   try {
@@ -36,9 +62,48 @@ export function setSoundOn(on: boolean) {
 }
 
 let ctx: AudioContext | null = null
+let noise: AudioBuffer | null = null
+
+function playBursts(c: AudioContext, name: SoundName, t0: number) {
+  const bursts = BURSTS[name]
+  if (!bursts) return
+  noise ??= (() => {
+    const buf = c.createBuffer(1, Math.floor(c.sampleRate * 0.2), c.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1 // sound texture only, never game logic
+    return buf
+  })()
+  for (const [freq, q, ms, delay = 0, level = 0.5] of bursts) {
+    const src = c.createBufferSource()
+    src.buffer = noise
+    const filter = c.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.frequency.value = freq
+    filter.Q.value = q
+    const gain = c.createGain()
+    const start = t0 + delay / 1000
+    gain.gain.setValueAtTime(0.0001, start)
+    gain.gain.exponentialRampToValueAtTime(level * 0.5, start + 0.004)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + ms / 1000)
+    src.connect(filter).connect(gain).connect(c.destination)
+    src.start(start)
+    src.stop(start + ms / 1000 + 0.02)
+  }
+}
+
+function buzz(name: SoundName) {
+  const pattern = BUZZ[name]
+  if (pattern === undefined || typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return
+  try {
+    navigator.vibrate(pattern)
+  } catch {
+    /* haptics are a nicety */
+  }
+}
 
 export function playSound(name: SoundName) {
   if (!isSoundOn()) return
+  buzz(name)
   const Ctor = typeof window === 'undefined' ? undefined : (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
   if (!Ctor) return
   try {
@@ -58,6 +123,7 @@ export function playSound(name: SoundName) {
       osc.start(start)
       osc.stop(start + ms / 1000 + 0.02)
     }
+    playBursts(ctx, name, t0)
   } catch {
     /* audio is a nicety: never let it break a game */
   }
