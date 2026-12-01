@@ -3,6 +3,7 @@
  * Earnings are derived from the play history (so they follow a backup and apply to past runs); only what was bought is stored.
  */
 import type { PlayRecord } from '../types'
+import { streakBonusCoins } from './passport'
 
 export const COINS_PER_PLAY = 5
 export const COINS_WIN_BONUS = 15
@@ -11,7 +12,8 @@ export const COINS_DAILY_BONUS = 50
 export function coinsFor(record: Pick<PlayRecord, 'won' | 'daily'>): number {
   return COINS_PER_PLAY + (record.won ? COINS_WIN_BONUS : 0) + (record.won && record.daily ? COINS_DAILY_BONUS : 0)
 }
-export const coinsEarned = (history: readonly Pick<PlayRecord, 'won' | 'daily'>[]): number => history.reduce((n, r) => n + coinsFor(r), 0)
+export const coinsEarned = (history: readonly Pick<PlayRecord, 'won' | 'daily'>[]): number =>
+  history.reduce((n, r) => n + coinsFor(r), 0) + streakBonusCoins(history.filter((r) => r.won && r.daily).map((r) => r.daily as string))
 
 export type ShopItem = { id: string; kind: 'theme'; name: string; price: number }
 export const SHOP: readonly ShopItem[] = [

@@ -1,4 +1,4 @@
-import { ArrowRight, Ban, CloudOff, Gift, ShieldCheck } from 'lucide-react'
+import { ArrowRight, Ban, CloudOff, Flame, Gift, ShieldCheck } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { GameCard } from '../components/GameCard'
@@ -7,7 +7,7 @@ import { SHELVES, shelfGames } from '../lib/rows'
 import { categories, games } from '../data/games'
 import { db, toggleFavorite } from '../lib/db'
 import { ONLINE_GAME_LIST } from '../lib/online'
-import { dailyChallenge, today } from '../lib/passport'
+import { dailyChallenge, hoursLeftToday, streakBonus, summarise, today } from '../lib/passport'
 import { usePageMeta } from '../lib/pageMeta'
 import { InstallPrompt } from '../components/InstallPrompt'
 import { recommend } from '../lib/recommend'
@@ -56,6 +56,9 @@ export function Home() {
   const picks = useMemo(() => (history ? recommend(games, history, favorites, new Date()) : []), [history, favorites])
   const challenge = dailyChallenge(today(), games.filter((g) => g.daily).map((g) => g.id))
   const challengeGame = games.find((g) => g.id === challenge.gameId)!
+  const day = today()
+  const streak = history ? summarise(history, day).streak.current : 0
+  const doneToday = !!history?.some((r) => r.won && r.daily === day)
   const recent = progress[0] && games.find((g) => g.id === progress[0].gameId)
 
   return (
@@ -94,10 +97,16 @@ export function Home() {
           <div>
             <p className="eyebrow">Daily challenge · {challenge.day}</p>
             <h2>{challengeGame.title}</h2>
-            <p>Same puzzle for everyone today. Win it for +50 XP and to keep your streak.</p>
+            {doneToday ? (
+              <p><Flame size={16} aria-hidden="true" /> Done today. {streak}-day streak. Come back tomorrow to keep it going.</p>
+            ) : streak > 0 ? (
+              <p><Flame size={16} aria-hidden="true" /> {streak}-day streak. Win today to keep it: +50 XP and +{streakBonus(streak + 1)} bonus coins. It ends in about {hoursLeftToday()} {hoursLeftToday() === 1 ? 'hour' : 'hours'}.</p>
+            ) : (
+              <p>Same puzzle for everyone today. Win it for +50 XP, and win again tomorrow to start a streak.</p>
+            )}
           </div>
           <Link className="primary-btn" to={`/play/${challenge.gameId}?seed=${challenge.seed}&daily=${challenge.day}`}>
-            Play today's challenge <ArrowRight size={20} strokeWidth={1.5} />
+            {doneToday ? 'Play it again' : "Play today's challenge"} <ArrowRight size={20} strokeWidth={1.5} />
           </Link>
         </section>
         <section className="home-daily" aria-label="Play online">

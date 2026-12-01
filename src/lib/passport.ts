@@ -45,6 +45,29 @@ const shiftDay = (day: string, by: number): string => {
   return d.toISOString().slice(0, 10)
 }
 
+/** Extra coins for keeping a streak going: 10 per day already in the streak, capped at 70, so day 2 pays 10 and day 8 on pays 70. */
+export const STREAK_COIN_STEP = 10
+export const STREAK_COIN_CAP = 70
+export const streakBonus = (length: number): number => Math.min(Math.max(length - 1, 0) * STREAK_COIN_STEP, STREAK_COIN_CAP)
+
+/** The streak bonus summed over every day a daily challenge was won, each paying for the run it ended. Derived, so it follows a backup. */
+export function streakBonusCoins(days: Iterable<string>): number {
+  const set = new Set(days)
+  let total = 0
+  for (const day of set) {
+    let length = 1
+    for (let at = shiftDay(day, -1); set.has(at); at = shiftDay(at, -1)) length++
+    total += streakBonus(length)
+  }
+  return total
+}
+
+/** Whole hours (rounded up, at least 1) until the UTC day changes, when a missed daily challenge breaks the streak. */
+export const hoursLeftToday = (now: Date = new Date()): number => {
+  const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)
+  return Math.max(1, Math.ceil((next - now.getTime()) / 3_600_000))
+}
+
 /** Consecutive-day streaks over the days a daily challenge was won. A streak stays alive until a whole day is missed. */
 export function streaks(days: Iterable<string>, now: string): { current: number; best: number } {
   const set = new Set(days)

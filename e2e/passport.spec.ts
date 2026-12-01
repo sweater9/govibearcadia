@@ -160,3 +160,18 @@ test('weekly goals fill in from your runs; finishing all three adds the bonus an
   await expect(page.getByText('430 XP total')).toBeVisible()
   expect(await overflowsHorizontally(page)).toBe(false)
 })
+
+test('the Home card warns that a streak is about to end, and says what the next win pays', async ({ page }) => {
+  await page.clock.install({ time: new Date(`${day}T12:00:00Z`) })
+  const yesterday = new Date(new Date(`${day}T00:00:00Z`).getTime() - 86_400_000).toISOString().slice(0, 10)
+  const backup = { app: 'govibearcadia', version: 1, exportedAt: `${day}T10:00:00.000Z`, progress: [], favorites: [], history: [{ gameId: 'twofold', score: 100, won: true, daily: yesterday, playedAt: `${yesterday}T09:00:00.000Z` }] }
+  await page.goto('/passport')
+  await page.getByLabel('Import file').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) })
+  await expect(page.getByText('Imported 1 new run')).toBeVisible()
+  await page.goto('/')
+  const card = page.getByLabel('Daily challenge')
+  await expect(card).toContainText('1-day streak')
+  await expect(card).toContainText('+10 bonus coins')
+  await expect(card).toContainText('ends in about 12 hours')
+  await expect(card.getByRole('link', { name: /Play today/ })).toBeVisible()
+})

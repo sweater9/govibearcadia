@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PlayRecord } from '../types'
-import { ACHIEVEMENTS, completedWeeks, weekStart, weeklyGoals, WEEKLY_BONUS_XP, sharePassport, shareDaily, dailyChallenge, earnedAchievements, levelFor, recordsByGame, streaks, summarise, xpFor, xpToReach } from './passport'
+import { ACHIEVEMENTS, completedWeeks, weekStart, weeklyGoals, WEEKLY_BONUS_XP, sharePassport, shareDaily, dailyChallenge, earnedAchievements, levelFor, recordsByGame, streaks, streakBonus, streakBonusCoins, hoursLeftToday, summarise, xpFor, xpToReach } from './passport'
 
 const run = (gameId: string, extra: Partial<PlayRecord> = {}): PlayRecord => ({ gameId, score: 100, playedAt: '2026-10-28T10:00:00.000Z', ...extra })
 
@@ -183,3 +183,19 @@ const shiftDays = (day: string, by: number): string => {
   d.setUTCDate(d.getUTCDate() + by)
   return d.toISOString().slice(0, 10)
 }
+
+describe('streak coins', () => {
+  it('pays 10 per day already in the streak, capped at 70', () => {
+    expect([1, 2, 3, 8, 9, 30].map(streakBonus)).toEqual([0, 10, 20, 70, 70, 70])
+  })
+  it('sums over every day of every run, and a gap starts again', () => {
+    // three days in a row (0 + 10 + 20), a gap, then one day (0)
+    expect(streakBonusCoins(['2026-03-01', '2026-03-02', '2026-03-03', '2026-03-10'])).toBe(30)
+    expect(streakBonusCoins([])).toBe(0)
+  })
+  it('counts the hours left in the UTC day, rounded up, never below one', () => {
+    expect(hoursLeftToday(new Date('2026-03-01T20:30:00Z'))).toBe(4)
+    expect(hoursLeftToday(new Date('2026-03-01T23:59:59Z'))).toBe(1)
+    expect(hoursLeftToday(new Date('2026-03-01T00:00:00Z'))).toBe(24)
+  })
+})

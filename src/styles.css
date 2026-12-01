@@ -992,3 +992,7 @@ html.screen-locked .play-page.locked .gb-board{width:min(100%,calc(100svh - 330p
 .cc-hole{background:radial-gradient(circle at 50% 38%,#1a110a,#2c1c11);box-shadow:inset 0 2px 4px #000000b0,0 1px 0 #ffffff22}
 .bs-cell{background-image:repeating-linear-gradient(115deg,#ffffff00 0 7px,#ffffff10 7px 8px),radial-gradient(circle at 30% 25%,#ffffff22,#0000 60%)}
 .sg-board{background-image:repeating-linear-gradient(88deg,#0000 0 5px,#7a4d1a1c 5px 6px,#0000 6px 14px,#ffffff12 14px 15px),linear-gradient(145deg,#d6a95e,#bd8a3f)}
+
+/* Daily streak line on the Home card and after a daily win. */
+.daily-card p svg,.daily-done svg{display:inline-block;vertical-align:-3px;margin-right:4px;color:#ff9f43}
+.daily-done{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:1px solid #ff9f4366;background:#ff9f4314;font-weight:600}

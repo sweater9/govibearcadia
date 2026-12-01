@@ -1,4 +1,4 @@
-import { ArrowLeft, Heart, Lock, Unlock } from 'lucide-react'
+import { ArrowLeft, Flame, Heart, Lock, Unlock } from 'lucide-react'
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { GameBoundary } from '../components/GameBoundary'
@@ -21,7 +21,7 @@ import { isLeveled, levelCleared, readCleared, saveCleared } from '../lib/levels
 import { getNick } from '../lib/online'
 import { usePageMeta } from '../lib/pageMeta'
 import { computerLabel, parseComputer } from '../lib/computerPlayers'
-import { dailyChallenge, shareDaily, today } from '../lib/passport'
+import { dailyChallenge, shareDaily, streakBonus, summarise, today } from '../lib/passport'
 import type { GameResult } from '../types'
 
 export function Play() {
@@ -43,6 +43,7 @@ export function Play() {
   const [favorite, setFavorite] = useState(false)
   const [locked, setLocked] = useState(false)
   const [dailyWin, setDailyWin] = useState<GameResult | null>(null)
+  const [dailyStreak, setDailyStreak] = useState(0)
   const [coinsWon, setCoinsWon] = useState(0)
   const [lastRun, setLastRun] = useState<{ score: number; won: boolean; passed?: boolean } | null>(null)
   // Levels: only for the score-chase games, and never for a daily challenge or a friend's challenge link.
@@ -54,6 +55,7 @@ export function Play() {
   useEffect(() => {
     setLastRun(null)
     setDailyWin(null)
+    setDailyStreak(0)
   }, [seed, gameId, level, run])
   useEffect(() => {
     if (!gameId || !isLeveled(gameId)) return
@@ -86,7 +88,12 @@ export function Play() {
 
   const finish = useCallback(
     (result: GameResult) => {
-      if (gameId) void recordPlay(gameId, result, daily)
+      if (gameId) {
+        // Once the run is saved, work out the streak it just made, so the daily win can show it.
+        void recordPlay(gameId, result, daily).then(async () => {
+          if (daily && result.won) setDailyStreak(summarise(await db.history.toArray(), daily).streak.current)
+        })
+      }
       if (daily) setDailyWin(result)
       const passed = leveled && gameId ? levelCleared(gameId, level, result) : undefined
       if (passed && gameId) {
@@ -173,6 +180,11 @@ export function Play() {
         </div>
       ) : null}
       {lastRun && !meta.challenge && !(daily && dailyWin) ? <ShareButton label="Share score" text={shareScore(meta.title, lastRun, `${location.origin}/play/${meta.id}`)} /> : null}
+      {daily && dailyWin?.won && dailyStreak > 0 ? (
+        <p className="daily-done" role="status">
+          <Flame size={18} aria-hidden="true" /> Daily challenge won: {dailyStreak}-day streak. +50 XP{streakBonus(dailyStreak) ? `, +${streakBonus(dailyStreak)} streak coins` : ''}.
+        </p>
+      ) : null}
       {daily && dailyWin ? <ShareButton text={shareDaily(meta.title, daily, dailyWin.score, dailyWin.durationMs)} /> : null}
       <p className="game-help">Keyboard and touch controls supported · Progress is saved on this device</p>
       <div className="play-more">

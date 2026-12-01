@@ -8,6 +8,8 @@ describe('wallet', () => {
     expect(coinsFor({ won: true, daily: '2026-11-11' })).toBe(70)
     expect(coinsFor({ won: false, daily: '2026-11-11' })).toBe(5)
     expect(coinsEarned([{ won: true }, {}, {}])).toBe(30)
+    // two daily wins on consecutive days: 70 + 70 for the runs, plus 10 for keeping the streak on day two
+    expect(coinsEarned([{ won: true, daily: '2026-03-01' }, { won: true, daily: '2026-03-02' }])).toBe(150)
   })
   it('balance is earnings minus what was bought and never negative', () => {
     const history = Array.from({ length: 40 }, () => ({ won: true })) // 800 coins
