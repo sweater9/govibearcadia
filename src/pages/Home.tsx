@@ -6,6 +6,7 @@ import { GameRow } from '../components/GameRow'
 import { SHELVES, shelfGames } from '../lib/rows'
 import { categories, games } from '../data/games'
 import { db, toggleFavorite } from '../lib/db'
+import { PlayNow } from '../components/PlayNow'
 import { ONLINE_GAME_LIST } from '../lib/online'
 import { dailyChallenge, hoursLeftToday, streakBonus, summarise, today } from '../lib/passport'
 import { usePageMeta } from '../lib/pageMeta'
@@ -92,6 +93,7 @@ export function Home() {
         <li><ShieldCheck size={20} strokeWidth={1.5} /><span><b>Yours to keep</b>Progress stays on your device</span></li>
       </ul>
       <div className="install-slot"><InstallPrompt /></div>
+      {history ? <PlayNow games={games} history={history} favorites={favorites} /> : null}
       <div className="today">
         <section className="home-daily daily-card" aria-label="Daily challenge">
           <div>
