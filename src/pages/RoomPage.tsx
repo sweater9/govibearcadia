@@ -74,7 +74,8 @@ export function RoomPage() {
   const { code = '' } = useParams()
   const [params] = useSearchParams()
   const game = gameFromParam(params.get('g'))
-  const watching = params.get('w') === '1' && WATCHABLE_GAMES.includes(game)
+  const wantsWatch = params.get('w') === '1'
+  const watching = wantsWatch && WATCHABLE_GAMES.includes(game)
   const [picked, setPicked] = useState<number | null>(null)
   const valid = isRoomCode(code)
   const [status, setStatus] = useState<Status>('connecting')
@@ -90,6 +91,7 @@ export function RoomPage() {
 
   useEffect(() => {
     if (!valid) return
+    if (wantsWatch && !watching) return setStatus('failed') // a watch link for a game that cannot be watched must never join as a player
     let closed = false
     let attempt = 0
     let timer: ReturnType<typeof setTimeout> | undefined
@@ -132,7 +134,7 @@ export function RoomPage() {
       clearTimeout(timer)
       socket.current?.close(1000)
     }
-  }, [code, valid, game, watching])
+  }, [code, valid, game, watching, wantsWatch])
 
   // Record each finished round once on this device.
   useEffect(() => {
@@ -247,7 +249,7 @@ export function RoomPage() {
         {status === 'failed' || status === 'expired' ? (
           <div className="game-over">
             <h3>{headline}</h3>
-            <p>{status === 'expired' ? 'Rooms close after two hours without a move. Make a new one to keep playing.' : watching ? 'This room cannot be watched. It may not exist yet, may be a different game, or may already have ten watchers.' : 'The room may be full, may have expired, may be a different game (check you picked the same one as your friend), or online play may be unavailable.'}</p>
+            <p>{status === 'expired' ? 'Rooms close after two hours without a move. Make a new one to keep playing.' : wantsWatch ? 'This room cannot be watched. It may not exist yet, may be a different game, or may already have ten watchers.' : 'The room may be full, may have expired, may be a different game (check you picked the same one as your friend), or online play may be unavailable.'}</p>
             <Link className="primary-btn" to="/online">
               Back to rooms
             </Link>

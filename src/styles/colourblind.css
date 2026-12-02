@@ -1,0 +1,5 @@
+/* Colour-blind support: where two sides differ mainly by red against green (or red against a dark square), add a cue that is not colour.
+   Checked by simulating protanopia and deuteranopia on screenshots of the games (see docs/COLOURBLIND.md). */
+
+/* Checkers: a pale rim on the red men, so they stand out from the dark squares when red and brown look alike. */
+.ck-piece:not([data-p="2"]){box-shadow:inset 0 -4px 6px #00000055,0 0 0 2px #ffd9d2,0 0 0 4px #7a1010,0 4px 6px #000000aa}

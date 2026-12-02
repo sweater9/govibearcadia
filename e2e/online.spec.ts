@@ -188,7 +188,7 @@ test('a watcher sees the moves live but cannot play, is not counted as a player,
   await expect(third.getByText('This room cannot be watched')).toBeVisible()
   await a.goto('/online?g=battleship')
   await a.getByRole('button', { name: 'Create a room' }).click()
-  await expect(a).toHaveURL(/g=battleship/)
+  await expect(a).toHaveURL(/\/room\/[A-Z2-9]{6}\?g=battleship$/)
   const bsCode = a.url().split('/').pop()!.split('?')[0]
   await third.goto(`/room/${bsCode}?g=battleship&w=1`)
   await expect(third.getByText('This room cannot be watched')).toBeVisible()
