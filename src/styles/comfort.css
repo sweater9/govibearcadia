@@ -1,0 +1,8 @@
+/* Page size choice (Passport > Comfort): scales the whole page like browser zoom. */
+html[data-size=large]{zoom:1.15}
+html[data-size=larger]{zoom:1.3}
+.pp-size{display:flex;flex-wrap:wrap;gap:8px}
+.pp-size [aria-checked=true]{background:var(--primary,#6fd3ff);color:var(--on-primary,#06121c);font-weight:700}
+.report-note{display:grid;gap:6px;margin:10px 0}
+.report-note textarea{background:#e4ebf60d;border:1px solid #dbe3f02a;border-radius:10px;color:inherit;padding:10px;font:inherit}
+.offline-status{padding:10px 14px;border-radius:12px;border:1px solid #dbe3f02a;background:#e4ebf608}

@@ -7,6 +7,7 @@ import { ShareButton } from '../components/ShareButton'
 import { AVATARS, isUnlocked as avatarUnlocked, resolveAvatar, saveAvatar, storedAvatar, type AvatarId } from '../lib/avatars'
 import { parseBackup } from '../lib/backup'
 import { buyItem, db, exportAll, getWallet, importBackup } from '../lib/db'
+import { SIZES, applySize, storedSize, type SizeId } from '../lib/textSize'
 import { THEMES, applyTheme, isUnlocked, resolveTheme, storedTheme, type ThemeId } from '../lib/themes'
 import { ACHIEVEMENTS, dailyChallenge, levelFor, recordsByGame, sharePassport, summarise, today, weeklyGoals, WEEKLY_BONUS_XP } from '../lib/passport'
 import type { PlayRecord } from '../types'
@@ -18,6 +19,7 @@ export function Passport() {
   const [history, setHistory] = useState<PlayRecord[] | null>(null)
   const [message, setMessage] = useState('')
   const [theme, setTheme] = useState<ThemeId>(() => storedTheme() ?? 'neon')
+  const [size, setSize] = useState<SizeId>(storedSize)
   const [avatarId, setAvatarId] = useState<AvatarId | null>(() => storedAvatar())
   const fileInput = useRef<HTMLInputElement>(null)
   const [wallet, setWallet] = useState<{ coins: number; owned: string[] }>({ coins: 0, owned: [] })
@@ -162,6 +164,16 @@ export function Passport() {
         })}
       </div>
       <p className="game-help">Avatars stay on this device. They are never sent to anyone.</p>
+
+      <h2 id="comfort">Comfort</h2>
+      <p className="game-help">Make everything bigger if it is hard to read. This only changes this device.</p>
+      <div className="pp-size" role="radiogroup" aria-label="Page size">
+        {SIZES.map((z) => (
+          <button key={z.id} type="button" role="radio" aria-checked={size === z.id} className="secondary-btn" onClick={() => { applySize(z.id); setSize(z.id) }}>
+            {z.label}
+          </button>
+        ))}
+      </div>
 
       <h2 id="shop">Themes and shop</h2>
       <p className="game-help">You have <b>{wallet.coins}</b> coins. Every game you play earns coins (5 per run, 20 for a win, 70 for a daily win). Coins are play money with no cash value.</p>

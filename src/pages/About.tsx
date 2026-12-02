@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { OfflineStatus } from '../components/OfflineStatus'
+import { ReportProblem } from '../components/ReportProblem'
 import { usePageMeta } from '../lib/pageMeta'
 import { SITE_NAME } from '../site'
 
@@ -17,8 +19,14 @@ export function About() {
       <h2>Sent to a server</h2>
       <p>Only the online features use a server: private rooms, and the optional leaderboard. A room shares moves between the two players. The leaderboard stores a word-list nickname you choose and a hash of an anonymous token, never free text, and only when you opt in. Single-player games and pass-the-device play never contact a server, and every font and asset is served from this site.</p>
 
+      <h2>Offline</h2>
+      <OfflineStatus />
+      <p>Once saved, every game works without a connection: playing the computer, passing the device between friends, daily challenges and your passport. These need the internet: private online rooms, quick match and the leaderboards.</p>
+
       <h2>Play money</h2>
       <p>Blackjack and Poker use play chips with no cash value. There is no real-money play, no purchases and no prizes.</p>
+
+      <ReportProblem />
 
       <p><Link to="/">Back to all games</Link></p>
     </main>
