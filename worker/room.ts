@@ -1,5 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import { createLimiter } from '../src/lib/ratelimit'
+import { isReaction } from '../src/lib/reactions'
+import { isRoomCode } from '../src/lib/roomcode'
 import { dayKey, isNick, isRankedGame, weekKey, type Nick } from '../src/lib/leaderboard'
 import { sha256Hex } from './hash'
 import type { Leaderboard } from './leaderboard'
@@ -11,6 +13,8 @@ export const MAX_MESSAGE_BYTES = 2048
 const IDLE_MS = 2 * 60 * 60 * 1000
 /** Messages a socket may send: 20 in 5 seconds. Real play sends one every second or two. */
 const messageLimit = createLimiter(20, 5000)
+/** Reactions are chatty by nature: three every three seconds per seat, the rest are dropped without an error. */
+const reactionLimit = createLimiter(3, 3000)
 const TOKEN = /^[A-Za-z0-9_-]{16,64}$/
 
 type Attachment = { seat: number }
@@ -82,6 +86,15 @@ export class Room extends DurableObject<Env> {
     const seat = (ws.deserializeAttachment() as Attachment | null)?.seat
     if (seat === undefined) return ws.close(1008, 'no seat')
     if (!messageLimit.hit(`${this.ctx.id.toString()}:${seat}`, Date.now())) return void ws.send(JSON.stringify({ type: 'error', code: 'slow-down' }))
+    // Two relays that carry no game state: a preset reaction, and an offer to play something else in a new room.
+    if (data.type === 'react') {
+      if (isReaction(data.id) && reactionLimit.hit(`${this.ctx.id.toString()}:${seat}`, Date.now())) this.relay(ws, { type: 'react', seat, id: data.id })
+      return
+    }
+    if (data.type === 'next') {
+      if (isRoomCode(data.code) && typeof data.game === 'string' && ONLINE_GAME_IDS.includes(data.game)) this.relay(ws, { type: 'next', seat, code: data.code, game: data.game })
+      return
+    }
     if (data.type === 'nick') {
       // Opt-in leaderboard nickname: three word-list indices, or anything else to opt out.
       const nicks = (await this.ctx.storage.get<Nicks>('nicks')) ?? []
@@ -144,6 +157,12 @@ export class Room extends DurableObject<Env> {
       /* already closed */
     }
     await this.broadcast()
+  }
+
+  /** Sends a small message to everyone in the room except the sender. */
+  private relay(from: WebSocket, message: object): void {
+    const text = JSON.stringify(message)
+    for (const ws of this.ctx.getWebSockets()) if (ws !== from && ws.readyState === WebSocket.READY_STATE_OPEN) ws.send(text)
   }
 
   /** Idle rooms delete themselves, which frees the code and the storage. */
