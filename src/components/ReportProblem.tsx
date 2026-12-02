@@ -8,7 +8,7 @@ const context = (path: string): ReportContext => ({
   userAgent: navigator.userAgent,
   screen: `${innerWidth}x${innerHeight} @${devicePixelRatio}x`,
   online: navigator.onLine,
-  standalone: matchMedia('(display-mode: standalone)').matches,
+  standalone: typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches,
 })
 
 /** A report needs no account on this site: it opens a pre-filled GitHub issue (only when clicked) or copies the text to send anywhere. */
