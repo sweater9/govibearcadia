@@ -693,6 +693,19 @@ export const registry: GameEntry[] = [
   },
   {
     meta: {
+      id: 'neon-circuit',
+      title: 'Neon Circuit',
+      description: 'Flip switches to guide coloured sparks along a circuit to the port with their shape. An original puzzle for quick reflexes.',
+      category: 'Arcade',
+      accent: 'from-cyan-400 to-fuchsia-500',
+      glyph: '⚡',
+      estimated: '3–6 min',
+      original: true,
+    },
+    Component: lazy(() => import('./NeonCircuit').then((m) => ({ default: m.NeonCircuit }))),
+  },
+  {
+    meta: {
       id: 'pixel-run',
       title: 'Pixel Run',
       description: 'Run, jump and squash walkers through three pixel levels to the flag. Mind the spikes and pits.',

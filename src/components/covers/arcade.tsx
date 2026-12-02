@@ -231,6 +231,19 @@ const mazeRunner: Cover = (u, f) => <g>
   <Shadow u={u} cx={80} cy={84} rx={46} ry={3} o={0.4} />
 </g>
 
+/** Neon Circuit: a small circuit of switches with a circle, a square and a triangle spark. */
+const neonCircuit: Cover = () => <g>
+  <rect width="160" height="90" fill="#0b1220" />
+  <path d="M16 20H56L76 45H144M16 45H56M16 70H56L76 45M56 70H80L144 70M76 45L96 20H144" fill="none" stroke="#6fd3ff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+  {[[56, 20], [56, 45], [56, 70], [76, 45], [96, 20]].map(([x, y]) => <circle key={x + '-' + y} cx={x} cy={y} r="5" fill="#16233a" stroke="#6fd3ff" strokeWidth="1.6" />)}
+  <circle cx="30" cy="20" r="6" fill="#22d3ee" />
+  <rect x="25" y="40" width="10" height="10" rx="1.5" fill="#f472b6" />
+  <path d="M30 63l6 11H24z" fill="#facc15" />
+  <circle cx="148" cy="20" r="6" fill="#22d3ee" opacity=".85" />
+  <rect x="142" y="39" width="12" height="12" rx="1.5" fill="#f472b6" opacity=".85" />
+  <path d="M148 63l7 12h-14z" fill="#facc15" opacity=".85" />
+</g>
+
 /** Marble Maze: a maze with a marble, a hole and the green goal. */
 const marbleMaze: Cover = (u, f) => <g>
   <rect width="160" height="90" fill="#0e1420" />
@@ -288,4 +301,4 @@ export const ARCADE_COVERS: Record<string, Cover> = {
   'lane-hopper': laneHopper,
   'mole-mash': moleMash,
   'traffic-dodger': trafficDodger,
-  'pulse-tap': pulseTap, 'neon-snake': neonSnake, 'brick-breaker': brickBreaker, 'neon-pong': neonPong, 'space-defender': spaceDefender, 'gravity-flip': gravityFlip, 'asteroid-assault': asteroidAssault, pinball, 'rhythm-master': rhythmMaster, 'marble-maze': marbleMaze, 'maze-runner': mazeRunner, 'pixel-run': pixelRun, 'tower-defense': towerDefense }
+  'pulse-tap': pulseTap, 'neon-snake': neonSnake, 'brick-breaker': brickBreaker, 'neon-pong': neonPong, 'space-defender': spaceDefender, 'gravity-flip': gravityFlip, 'asteroid-assault': asteroidAssault, pinball, 'rhythm-master': rhythmMaster, 'marble-maze': marbleMaze, 'neon-circuit': neonCircuit, 'maze-runner': mazeRunner, 'pixel-run': pixelRun, 'tower-defense': towerDefense }

@@ -56,6 +56,7 @@ export const GAMES = [
   { id: 'rhythm-master', title: 'Rhythm Master', category: 'Arcade', chunk: 'RhythmMaster' },
   { id: 'slap-pile', title: 'Slap Pile', category: 'Cards', chunk: 'SlapPile' },
   { id: 'marble-maze', title: 'Marble Maze', category: 'Arcade', chunk: 'MarbleMaze' },
+  { id: 'neon-circuit', title: 'Neon Circuit', category: 'Arcade', chunk: 'NeonCircuit' },
   { id: 'pixel-run', title: 'Pixel Run', category: 'Arcade', chunk: 'PixelRun' },
 ] as const
 
