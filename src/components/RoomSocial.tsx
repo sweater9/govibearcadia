@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ONLINE_GAME_LIST, createRoom } from '../lib/online'
 import { REACTIONS, REACTION_LABELS } from '../lib/reactions'
