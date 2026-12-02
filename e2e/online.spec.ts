@@ -160,3 +160,36 @@ test('a room offers a QR code that holds the invite link', async ({ page }) => {
   await expect(qr).toBeVisible()
   await expect(qr.locator('svg')).toHaveCount(1)
 })
+
+test('a watcher sees the moves live but cannot play, is not counted as a player, and hidden-information games cannot be watched', async ({ browser, baseURL, isMobile }) => {
+  const { a, b, code } = await twoPlayers(browser, baseURL!, !!isMobile)
+  await expect(status(a)).toHaveText('Your move')
+  await a.getByText('Copy watch link').waitFor()
+
+  const watcher = await (await browser.newContext({ baseURL: baseURL! })).newPage()
+  await watcher.goto(`/room/${code}?g=connect-four&w=1`)
+  await expect(status(watcher)).toHaveText('red to move')
+  await expect(watcher.getByText('You are watching')).toBeVisible()
+  await expect(watcher.getByRole('button', { name: 'Copy invite link' })).toHaveCount(0)
+  await expect(a.getByText('1 watching.')).toBeVisible()
+  for (let n = 1; n <= 7; n++) await expect(col(watcher, n)).toBeDisabled()
+
+  await col(a, 4).click()
+  await expect(status(watcher)).toHaveText('yellow to move')
+  await expect(watcher.locator('.c4-cell[data-p="1"]')).toHaveCount(1)
+  // The watcher did not take a seat: a third visitor trying to play is still turned away, and the players are unaffected.
+  await expect(status(b)).toHaveText('Your move')
+  const third = await (await browser.newContext({ baseURL: baseURL! })).newPage()
+  await third.goto(`/room/${code}`)
+  await expect(third.getByText('Could not join this room')).toBeVisible()
+
+  // A room that does not exist, and a game with hidden fleets, cannot be watched.
+  await third.goto('/room/K7M2PQ?g=connect-four&w=1')
+  await expect(third.getByText('This room cannot be watched')).toBeVisible()
+  await a.goto('/online?g=battleship')
+  await a.getByRole('button', { name: 'Create a room' }).click()
+  await expect(a).toHaveURL(/g=battleship/)
+  const bsCode = a.url().split('/').pop()!.split('?')[0]
+  await third.goto(`/room/${bsCode}?g=battleship&w=1`)
+  await expect(third.getByText('This room cannot be watched')).toBeVisible()
+})

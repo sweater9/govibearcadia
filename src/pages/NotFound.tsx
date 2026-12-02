@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { useT } from '../i18n'
 import { usePageMeta } from '../lib/pageMeta'
 
 /** Shown for any address the arcade does not have. Tells search engines not to index it. */
 export function NotFound() {
+  const { t } = useT()
   usePageMeta('Page not found | GoVibeArcade', 'This page does not exist.', '/')
   useEffect(() => {
     const meta = document.createElement('meta')
@@ -14,11 +16,11 @@ export function NotFound() {
   }, [])
   return (
     <main id="main" className="info-page">
-      <p className="eyebrow">Error 404</p>
-      <h1>That page is not in the arcade</h1>
-      <p>The address may be mistyped, or the game may have moved. Your scores and progress are safe on this device.</p>
+      <p className="eyebrow">{t('nf.eyebrow')}</p>
+      <h1>{t('nf.h1')}</h1>
+      <p>{t('nf.p')}</p>
       <p>
-        <Link className="primary-btn" to="/">Back to all games</Link>
+        <Link className="primary-btn" to="/">{t('ab.back')}</Link>
       </p>
     </main>
   )

@@ -1,4 +1,5 @@
 import '../games/morris/morris.css'
+import '../components/roomwatch.css'
 import { ArrowLeft } from 'lucide-react'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
@@ -22,6 +23,7 @@ import { recordPlay } from '../lib/db'
 import { ARRIVE_WAIT_MS } from '../lib/matchmaking'
 import { ONLINE_GAME_LIST, gameFromParam, getNick, roomSocketUrl, type OnlineGameId } from '../lib/online'
 import { REACTIONS } from '../lib/reactions'
+import { WATCHABLE_GAMES } from '../lib/watch'
 import { isRoomCode } from '../lib/roomcode'
 
 const WorldTripRoom = lazy(() => import('../games/WorldTripRoom'))
@@ -30,7 +32,7 @@ const GhataRoom = lazy(() => import('../games/GhataRoom'))
 type Connected = boolean[]
 /** Connect Four sends its board flat (cells, line, moves); the other games nest it under `board`. */
 type Common = Pick<View, 'you' | 'yourColour' | 'turn' | 'winner' | 'draw' | 'round' | 'wins' | 'rematch'>
-type StateMessage = Common & Partial<Pick<View, 'cells' | 'line' | 'moves'>> & { type: 'state'; connected: Connected; board?: unknown }
+type StateMessage = Common & { watching?: boolean; watchers?: number } & Partial<Pick<View, 'cells' | 'line' | 'moves'>> & { type: 'state'; connected: Connected; board?: unknown }
 type Status = 'connecting' | 'open' | 'reconnecting' | 'failed' | 'replaced' | 'expired'
 
 const RECONNECT_MS = [500, 1000, 2000, 4000]
@@ -72,6 +74,7 @@ export function RoomPage() {
   const { code = '' } = useParams()
   const [params] = useSearchParams()
   const game = gameFromParam(params.get('g'))
+  const watching = params.get('w') === '1' && WATCHABLE_GAMES.includes(game)
   const [picked, setPicked] = useState<number | null>(null)
   const valid = isRoomCode(code)
   const [status, setStatus] = useState<Status>('connecting')
@@ -92,14 +95,14 @@ export function RoomPage() {
     let timer: ReturnType<typeof setTimeout> | undefined
 
     const connect = () => {
-      const ws = new WebSocket(roomSocketUrl(code, game))
+      const ws = new WebSocket(roomSocketUrl(code, game, location.origin, watching))
       socket.current = ws
       ws.onopen = () => {
         everOpen.current = true
         attempt = 0
         setStatus('open')
         // Opted into the leaderboards on this device: tell the room which nickname to rank a win under.
-        const nick = getNick()
+        const nick = watching ? null : getNick()
         if (nick) ws.send(JSON.stringify({ type: 'nick', ...nick }))
       }
       ws.onmessage = (event) => {
@@ -129,13 +132,13 @@ export function RoomPage() {
       clearTimeout(timer)
       socket.current?.close(1000)
     }
-  }, [code, valid, game])
+  }, [code, valid, game, watching])
 
   // Record each finished round once on this device.
   useEffect(() => {
     if (!state || state.turn !== null) return
     if (state.winner === null && !state.draw) return
-    if ((state as { playing?: boolean }).playing === false) return // a spectator has no result to record
+    if ((state as { playing?: boolean }).playing === false || state.watching) return // a spectator has no result to record
     if (alreadyRecorded(`${code}:${state.round}`)) return
     void recordPlay(game, {
       score: scoreOf(game, state),
@@ -152,7 +155,7 @@ export function RoomPage() {
 
   const you = state?.you
   const opp = you === undefined ? undefined : ((1 - you) as 0 | 1)
-  const oppHere = state && opp !== undefined ? state.connected[opp] : false
+  const oppHere = state && opp !== undefined ? (watching ? state.connected[0] && state.connected[1] : state.connected[opp]) : false
   // A quick-match room whose opponent has not arrived after 15 seconds offers to look for someone else.
   const quick = params.get('q') === '1'
   const [noShow, setNoShow] = useState(false)
@@ -173,22 +176,25 @@ export function RoomPage() {
   const battleship = (game === 'battleship' && state?.board ? state : emptyBattleship) as unknown as BattleshipView
   const checkers = (game === 'checkers' && state?.board ? (state.board as CState) : newCheckers()) as CState
   const targets = new Set<number>()
-  if (game === 'checkers' && state && state.turn === state.you) {
+  if (game === 'checkers' && state && !watching && state.turn === state.you) {
     const from = checkers.chain ?? picked
     if (from !== null) for (const m of legalStepsFor(checkers)) if (m.from === from) targets.add(m.to)
   }
 
   const morris = (game === 'nine-mens-morris' && state?.board ? (state.board as MState) : newMorris()) as MState
   const morrisYou = (state?.yourColour ?? 1) as 1 | 2
-  const morrisTurn = !!state && state.turn === state.you && !state.draw
+  const morrisTurn = !watching && !!state && state.turn === state.you && !state.draw
   const morrisTargets = morrisTurn ? slideTargets(morris, picked) : new Set<number>()
   const morrisTake = new Set(morrisTurn && morrisPhase(morris) === 'remove' ? morrisRemovable(morris) : [])
 
   if (!valid) return <Navigate to="/online" replace />
 
   const over = !!state && state.turn === null
-  const myTurn = !!state && state.turn === state.you
+  const myTurn = !watching && !!state && state.turn === state.you
   const link = `${location.origin}/room/${code}?g=${game}`
+  const watchLink = `${link}&w=1`
+  const colourName = (colour: number) => COLOURS[game][colour - 1]
+  const seatColour = (seat: number) => (state ? (seat === state.you ? state.yourColour : 3 - state.yourColour) : 1)
   const title = ONLINE_GAME_LIST.find((g) => g.id === game)!.title
 
   const headline =
@@ -200,6 +206,14 @@ export function RoomPage() {
         ? 'This room was opened in another tab'
         : !state
           ? 'Connecting…'
+          : watching && over
+            ? state.draw
+              ? 'Draw'
+              : `${colourName(seatColour(state.winner ?? 0))} wins`
+          : watching
+            ? !oppHere
+              ? 'Waiting for the players…'
+              : `${colourName(seatColour(state.turn ?? 0))} to move`
           : over
             ? state.draw
               ? 'Draw'
@@ -225,15 +239,15 @@ export function RoomPage() {
         </Link>
       </div>
       <div className="play-title room-title">
-        <p className="eyebrow">Private room</p>
+        <p className="eyebrow">{watching ? 'Watching a room' : 'Private room'}</p>
         <h1 aria-label={`Room ${code}`}>{code}</h1>
-        <ShareButton text={link} label="Copy invite link" />
+        {watching ? null : <ShareButton text={link} label="Copy invite link" />}
       </div>
       <section className="game-shell" aria-label={`Online ${title}`}>
         {status === 'failed' || status === 'expired' ? (
           <div className="game-over">
             <h3>{headline}</h3>
-            <p>{status === 'expired' ? 'Rooms close after two hours without a move. Make a new one to keep playing.' : 'The room may be full, may have expired, may be a different game (check you picked the same one as your friend), or online play may be unavailable.'}</p>
+            <p>{status === 'expired' ? 'Rooms close after two hours without a move. Make a new one to keep playing.' : watching ? 'This room cannot be watched. It may not exist yet, may be a different game, or may already have ten watchers.' : 'The room may be full, may have expired, may be a different game (check you picked the same one as your friend), or online play may be unavailable.'}</p>
             <Link className="primary-btn" to="/online">
               Back to rooms
             </Link>
@@ -319,14 +333,14 @@ export function RoomPage() {
               />
             )}
             <p className="game-help" role="status">
-              {notice || (state ? `You are ${COLOURS[game][state.yourColour - 1]}.${oppHere ? '' : away ? ' Your friend has been gone a while. You can keep waiting, share the link again, or leave the room.' : ' Share the code or link so your friend can join.'}` : '')}
+              {watching ? 'You are watching. Moves appear as they are played.' : notice || (state ? `You are ${COLOURS[game][state.yourColour - 1]}.${oppHere ? '' : away ? ' Your friend has been gone a while. You can keep waiting, share the link again, or leave the room.' : ' Share the code or link so your friend can join.'}` : '')}
             </p>
             {quick && noShow && !oppHere && !over ? (
               <p>
                 Your opponent has not arrived yet. <Link className="secondary-btn" to={`/online?g=${game}&find=1`}>Find another opponent</Link>
               </p>
             ) : null}
-            {over ? (
+            {over && !watching ? (
               <div className="game-over">
                 <h3>{headline}</h3>
                 <button className="primary-btn" onClick={() => send({ type: 'rematch' })} disabled={state.rematch[state.you]}>
@@ -338,7 +352,7 @@ export function RoomPage() {
         )}
       </section>
       {offer ? <NextInvite offer={offer} onDismiss={() => setOffer(null)} /> : null}
-      {status === 'open' && state ? (
+      {status === 'open' && state && !watching ? (
         <>
           <ReactionBubbles bubbles={bubbles} />
           <ReactionBar
@@ -350,11 +364,19 @@ export function RoomPage() {
           {over ? <PlayElse current={game} onOffer={(c, g) => send({ type: 'next', code: c, game: g })} /> : null}
         </>
       ) : null}
-      <details className="qr-more">
-        <summary>Show QR code</summary>
-        <QrCode text={link} label={`QR code that opens room ${code}`} />
-        <small>A friend nearby can point their phone camera at this to join.</small>
-      </details>
+      {!watching && WATCHABLE_GAMES.includes(game) ? (
+        <p className="watch-invite">
+          <ShareButton text={watchLink} label="Copy watch link" />
+          <small>{state?.watchers ? `${state.watchers} watching.` : 'Anyone with this link can watch, but not play.'}</small>
+        </p>
+      ) : null}
+      {watching ? null : (
+        <details className="qr-more">
+          <summary>Show QR code</summary>
+          <QrCode text={link} label={`QR code that opens room ${code}`} />
+          <small>A friend nearby can point their phone camera at this to join.</small>
+        </details>
+      )}
     </main>
   )
 }

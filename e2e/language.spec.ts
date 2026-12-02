@@ -32,3 +32,17 @@ test.describe('a browser set to Arabic opens in Arabic', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('ألعاب بلا إعلانات.')
   })
 })
+
+test('the online lobby, About and the not-found page follow the chosen language without overflowing', async ({ page }) => {
+  await page.goto('/online')
+  await page.getByRole('contentinfo').getByLabel('Language').selectOption('ar')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('الغرف على الإنترنت')
+  await expect(page.getByRole('button', { name: 'أنشئ غرفة' })).toBeVisible()
+  expect(await overflowsHorizontally(page)).toBe(false)
+  await page.goto('/about')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('حول الموقع والخصوصية')
+  expect(await overflowsHorizontally(page)).toBe(false)
+  await page.getByRole('contentinfo').getByLabel('اللغة').selectOption('hi')
+  await page.goto('/no-such-page')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('यह पेज आर्केड में नहीं है')
+})

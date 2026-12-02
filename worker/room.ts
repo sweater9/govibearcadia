@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { createLimiter } from '../src/lib/ratelimit'
 import { isReaction } from '../src/lib/reactions'
 import { isRoomCode } from '../src/lib/roomcode'
+import { MAX_WATCHERS, WATCHABLE_GAMES } from '../src/lib/watch'
 import { dayKey, isNick, isRankedGame, weekKey, type Nick } from '../src/lib/leaderboard'
 import { sha256Hex } from './hash'
 import type { Leaderboard } from './leaderboard'
@@ -15,6 +16,8 @@ const IDLE_MS = 2 * 60 * 60 * 1000
 const messageLimit = createLimiter(20, 5000)
 /** Reactions are chatty by nature: three every three seconds per seat, the rest are dropped without an error. */
 const reactionLimit = createLimiter(3, 3000)
+/** The seat number a watcher's socket carries. A watcher has no seat in the game. */
+const WATCHER = -1
 const TOKEN = /^[A-Za-z0-9_-]{16,64}$/
 
 type Attachment = { seat: number }
@@ -42,6 +45,7 @@ export class Room extends DurableObject<Env> {
 
     const storedGame = await this.ctx.storage.get<string>('game')
     if (storedGame && storedGame !== game) return json({ error: 'wrong-game' }, 409)
+    if (url.searchParams.get('w') === '1') return this.watch(storedGame, game)
     const impl = ONLINE_GAMES[game]
     const seats = (await this.ctx.storage.get<Seats>('seats')) ?? Array.from({ length: impl.seats ?? 2 }, () => null)
     let seat: number | undefined = seats.findIndex((t) => t === token)
@@ -71,6 +75,19 @@ export class Room extends DurableObject<Env> {
     return new Response(null, { status: 101, webSocket: client })
   }
 
+  /** A read-only connection: no seat, no moves, no leaderboard. The room must already exist and be a game with nothing hidden. */
+  private async watch(storedGame: string | undefined, game: string): Promise<Response> {
+    if (!storedGame) return json({ error: 'no-room' }, 404)
+    if (!WATCHABLE_GAMES.includes(game)) return json({ error: 'not-watchable' }, 403)
+    if (this.watcherCount() >= MAX_WATCHERS) return json({ error: 'room-full' }, 409)
+    const pair = new WebSocketPair()
+    const [client, server] = Object.values(pair)
+    this.ctx.acceptWebSocket(server)
+    server.serializeAttachment({ seat: WATCHER } satisfies Attachment)
+    await this.broadcast()
+    return new Response(null, { status: 101, webSocket: client })
+  }
+
   async webSocketMessage(ws: WebSocket, message: string | ArrayBuffer): Promise<void> {
     const size = typeof message === 'string' ? new TextEncoder().encode(message).byteLength : message.byteLength
     if (size > MAX_MESSAGE_BYTES) return ws.close(1009, 'message too big')
@@ -85,6 +102,7 @@ export class Room extends DurableObject<Env> {
     }
     const seat = (ws.deserializeAttachment() as Attachment | null)?.seat
     if (seat === undefined) return ws.close(1008, 'no seat')
+    if (seat === WATCHER) return // watchers only listen
     if (!messageLimit.hit(`${this.ctx.id.toString()}:${seat}`, Date.now())) return void ws.send(JSON.stringify({ type: 'error', code: 'slow-down' }))
     // Two relays that carry no game state: a preset reaction, and an offer to play something else in a new room.
     if (data.type === 'react') {
@@ -159,6 +177,10 @@ export class Room extends DurableObject<Env> {
     await this.broadcast()
   }
 
+  private watcherCount(): number {
+    return this.ctx.getWebSockets().filter((ws) => ws.readyState === WebSocket.READY_STATE_OPEN && (ws.deserializeAttachment() as Attachment | null)?.seat === WATCHER).length
+  }
+
   /** Sends a small message to everyone in the room except the sender. */
   private relay(from: WebSocket, message: object): void {
     const text = JSON.stringify(message)
@@ -187,10 +209,14 @@ export class Room extends DurableObject<Env> {
     const room = known ?? game.impl.parse(await this.ctx.storage.get('room'))
     if (!room) return
     const ctx = await this.seatContext()
-    for (const ws of this.ctx.getWebSockets()) {
+    const sockets = this.ctx.getWebSockets()
+    const watchers = this.watcherCount()
+    for (const ws of sockets) {
       const seat = (ws.deserializeAttachment() as Attachment | null)?.seat
       if (seat === undefined || ws.readyState !== WebSocket.READY_STATE_OPEN) continue
-      ws.send(JSON.stringify({ type: 'state', v: 1, game: game.id, connected: ctx.connected, ...game.impl.view(room, seat, ctx) }))
+      // A watcher gets the first player's view (identical to the second's apart from "you"), marked as watching.
+      const view = game.impl.view(room, seat === WATCHER ? 0 : seat, ctx)
+      ws.send(JSON.stringify({ type: 'state', v: 1, game: game.id, connected: ctx.connected, watchers, ...(seat === WATCHER ? { watching: true } : {}), ...view }))
     }
   }
 
@@ -200,7 +226,7 @@ export class Room extends DurableObject<Env> {
     const connected = seats.map(() => false)
     for (const ws of this.ctx.getWebSockets()) {
       const seat = (ws.deserializeAttachment() as Attachment | null)?.seat
-      if (seat !== undefined && ws.readyState === WebSocket.READY_STATE_OPEN) connected[seat] = true
+      if (seat !== undefined && seat >= 0 && ws.readyState === WebSocket.READY_STATE_OPEN) connected[seat] = true
     }
     return { seated: seats.map((t) => t !== null), connected }
   }

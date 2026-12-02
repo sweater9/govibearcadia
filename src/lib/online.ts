@@ -25,8 +25,8 @@ export function playerToken(): string {
   return memoryToken
 }
 
-export const roomSocketUrl = (code: string, game: string, origin: string = location.origin): string =>
-  `${origin.replace(/^http/, 'ws')}/api/rooms/${code}/ws?g=${encodeURIComponent(game)}&t=${playerToken()}`
+export const roomSocketUrl = (code: string, game: string, origin: string = location.origin, watch = false): string =>
+  `${origin.replace(/^http/, 'ws')}/api/rooms/${code}/ws?g=${encodeURIComponent(game)}&t=${playerToken()}${watch ? '&w=1' : ''}`
 
 export const matchSocketUrl = (game: string, origin: string = location.origin): string =>
   `${origin.replace(/^http/, 'ws')}/api/match/${encodeURIComponent(game)}/ws?t=${playerToken()}`
