@@ -150,3 +150,13 @@ test('players can send preset reactions, and after a match offer a different gam
   await expect(b).toHaveURL(/\/room\/[A-Z2-9]{6}\?g=tic-tac-toe$/)
   await expect(a).toHaveURL(/\/room\/[A-Z2-9]{6}\?g=tic-tac-toe$/)
 })
+
+test('a room offers a QR code that holds the invite link', async ({ page }) => {
+  await page.goto('/online')
+  await page.getByRole('button', { name: 'Create a room' }).click()
+  await expect(page).toHaveURL(/\/room\/[A-Z0-9]{6}/)
+  await page.getByText('Show QR code').click()
+  const qr = page.getByRole('img', { name: /QR code that opens room/ })
+  await expect(qr).toBeVisible()
+  await expect(qr.locator('svg')).toHaveCount(1)
+})

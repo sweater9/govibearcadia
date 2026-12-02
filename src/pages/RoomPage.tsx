@@ -3,6 +3,7 @@ import { ArrowLeft } from 'lucide-react'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { NextInvite, PlayElse, ReactionBar, ReactionBubbles, useBubbles, type NextOffer } from '../components/RoomSocial'
+import { QrCode } from '../components/QrCode'
 import { ShareButton } from '../components/ShareButton'
 import { COLS } from '../games/connect4/rules'
 import type { View } from '../games/connect4/online'
@@ -349,6 +350,11 @@ export function RoomPage() {
           {over ? <PlayElse current={game} onOffer={(c, g) => send({ type: 'next', code: c, game: g })} /> : null}
         </>
       ) : null}
+      <details className="qr-more">
+        <summary>Show QR code</summary>
+        <QrCode text={link} label={`QR code that opens room ${code}`} />
+        <small>A friend nearby can point their phone camera at this to join.</small>
+      </details>
     </main>
   )
 }

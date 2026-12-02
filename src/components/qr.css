@@ -1,0 +1,5 @@
+.qr-code{background:#fff;border-radius:12px;padding:6px;width:min(220px,60vw);line-height:0}
+.qr-code svg{width:100%;height:auto;display:block}
+.qr-more{margin-top:8px}
+.qr-more summary{cursor:pointer;color:var(--primary,#6fd3ff);font-weight:600}
+.qr-more[open] .qr-code{margin-top:10px}
