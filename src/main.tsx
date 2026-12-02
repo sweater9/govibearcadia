@@ -6,11 +6,14 @@ import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import './styles.css'
 import './styles/comfort.css'
+import './styles/i18n.css'
+import { initLang } from './i18n'
 import { applyTheme, storedTheme } from './lib/themes'
 import { applySize, storedSize } from './lib/textSize'
 
 // Apply the saved theme before the first paint. App re-checks it against the player's level once history loads.
 applyTheme(storedTheme() ?? 'neon', false)
+initLang()
 applySize(storedSize(), false)
 
 registerSW({ immediate: true })

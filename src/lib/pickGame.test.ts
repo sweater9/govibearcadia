@@ -46,7 +46,7 @@ describe('pickGame', () => {
     const history = [run('short', '2026-03-01T10:00:00Z')]
     // pool for 15 min: short (played, weight 1), mid (new, 3), mix (new, 3); a draw at the very end lands on the last
     const p = pickGame(GAMES, history, [], { minutes: 15, company: 'solo' }, [], () => 0.99)
-    expect(p).toEqual({ gameId: 'mix', reason: "You haven't tried this one" })
-    expect(pickGame(GAMES, [run('quick', '2026-03-01T09:00:00Z'), run('mix', '2026-03-01T10:00:00Z'), run('mid', '2026-03-01T11:00:00Z'), run('short', '2026-03-01T12:00:00Z')], ['quick'], { minutes: 15, company: 'solo' }, [], first)?.reason).toBe('One of your favourites')
+    expect(p).toEqual({ gameId: 'mix', reason: 'new' })
+    expect(pickGame(GAMES, [run('quick', '2026-03-01T09:00:00Z'), run('mix', '2026-03-01T10:00:00Z'), run('mid', '2026-03-01T11:00:00Z'), run('short', '2026-03-01T12:00:00Z')], ['quick'], { minutes: 15, company: 'solo' }, [], first)?.reason).toBe('fav')
   })
 })

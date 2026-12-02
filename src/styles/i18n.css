@@ -1,0 +1,10 @@
+/* Language picker in the footer, and right-to-left tweaks for Arabic. Fonts: the page uses the device's own Arabic and Devanagari fonts (nothing is downloaded). */
+.lang-pick{display:inline-flex;align-items:center;gap:8px;font-size:.9rem}
+.lang-pick select{background:#e4ebf60d;color:inherit;border:1px solid #dbe3f02a;border-radius:10px;padding:6px 10px;min-height:36px;font:inherit}
+html[dir=rtl] body{text-align:start}
+html[dir=rtl] .hero-actions,html[dir=rtl] .pn-choices,html[dir=rtl] .pn-actions{direction:rtl}
+html[dir=rtl] svg.lucide-arrow-right{transform:scaleX(-1)}
+html[dir=rtl] .hero-copy{text-align:right}
+html[lang=ar] body,html[lang=hi] body{line-height:1.7}
+html[lang=ar] h1,html[lang=ar] h2,html[lang=hi] h1,html[lang=hi] h2{letter-spacing:0}
+.footer-inner nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}

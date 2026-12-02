@@ -6,6 +6,7 @@ import { GameRow } from '../components/GameRow'
 import { SHELVES, shelfGames } from '../lib/rows'
 import { categories, games } from '../data/games'
 import { db, toggleFavorite } from '../lib/db'
+import { useT } from '../i18n'
 import { PlayNow } from '../components/PlayNow'
 import { ONLINE_GAME_LIST } from '../lib/online'
 import { dailyChallenge, hoursLeftToday, streakBonus, summarise, today } from '../lib/passport'
@@ -29,6 +30,7 @@ const onlineNames = (() => {
 })()
 
 export function Home() {
+  const { t, tn } = useT()
   usePageMeta(null, null, '/')
   const [favorites, setFavorites] = useState<GameId[]>([])
   const [progress, setProgress] = useState<GameProgress[]>([])
@@ -66,15 +68,15 @@ export function Home() {
     <main id="main">
       <section className="hero">
         <div className="hero-copy">
-          <p className="trust">No tracking, no account, works offline once loaded, progress stays on your device.</p>
-          <h1>The arcade with no ads.</h1>
-          <p className="lead">{games.length} free games for quick escapes and long streaks. No ads, no sign-up. Play alone, or with friends online or on one device.</p>
+          <p className="trust">{t('foot.trust')}</p>
+          <h1>{t('home.h1')}</h1>
+          <p className="lead">{t('home.lead', { n: games.length })}</p>
           <div className="hero-actions">
             <Link className="primary-btn" to={`/play/${recent?.id ?? games[0].id}`}>
-              {recent ? 'Continue playing' : 'Start playing'} <ArrowRight size={20} strokeWidth={1.5} />
+              {recent ? t('home.continue') : t('home.start')} <ArrowRight size={20} strokeWidth={1.5} />
             </Link>
             <a className="secondary-btn" href="#library">
-              Explore the arcade
+              {t('home.explore')}
             </a>
           </div>
         </div>
@@ -86,43 +88,43 @@ export function Home() {
           ))}
         </div>
       </section>
-      <ul className="promise" aria-label="What you get">
-        <li><Ban size={20} strokeWidth={1.5} /><span><b>No ads</b>Never, not between games</span></li>
-        <li><Gift size={20} strokeWidth={1.5} /><span><b>No sign-up</b>Press play, that is it</span></li>
-        <li><CloudOff size={20} strokeWidth={1.5} /><span><b>Works offline</b>Once loaded, no connection needed</span></li>
-        <li><ShieldCheck size={20} strokeWidth={1.5} /><span><b>Yours to keep</b>Progress stays on your device</span></li>
+      <ul className="promise" aria-label={t('promise.label')}>
+        <li><Ban size={20} strokeWidth={1.5} /><span><b>{t('promise.ads.t')}</b>{t('promise.ads.d')}</span></li>
+        <li><Gift size={20} strokeWidth={1.5} /><span><b>{t('promise.signup.t')}</b>{t('promise.signup.d')}</span></li>
+        <li><CloudOff size={20} strokeWidth={1.5} /><span><b>{t('promise.offline.t')}</b>{t('promise.offline.d')}</span></li>
+        <li><ShieldCheck size={20} strokeWidth={1.5} /><span><b>{t('promise.own.t')}</b>{t('promise.own.d')}</span></li>
       </ul>
       <div className="install-slot"><InstallPrompt /></div>
       {history ? <PlayNow games={games} history={history} favorites={favorites} /> : null}
       <div className="today">
-        <section className="home-daily daily-card" aria-label="Daily challenge">
+        <section className="home-daily daily-card" aria-label={t('daily.label')}>
           <div>
-            <p className="eyebrow">Daily challenge · {challenge.day}</p>
+            <p className="eyebrow">{t('daily.eyebrow', { day: challenge.day })}</p>
             <h2>{challengeGame.title}</h2>
             {doneToday ? (
-              <p><Flame size={16} aria-hidden="true" /> Done today. {streak}-day streak. Come back tomorrow to keep it going.</p>
+              <p><Flame size={16} aria-hidden="true" /> {t('daily.done', { n: streak })}</p>
             ) : streak > 0 ? (
-              <p><Flame size={16} aria-hidden="true" /> {streak}-day streak. Win today to keep it: +50 XP and +{streakBonus(streak + 1)} bonus coins. It ends in about {hoursLeftToday()} {hoursLeftToday() === 1 ? 'hour' : 'hours'}.</p>
+              <p><Flame size={16} aria-hidden="true" /> {t('daily.risk', { n: streak, coins: streakBonus(streak + 1), hours: tn('time.hours', hoursLeftToday()) })}</p>
             ) : (
-              <p>Same puzzle for everyone today. Win it for +50 XP, and win again tomorrow to start a streak.</p>
+              <p>{t('daily.fresh')}</p>
             )}
           </div>
           <Link className="primary-btn" to={`/play/${challenge.gameId}?seed=${challenge.seed}&daily=${challenge.day}`}>
-            {doneToday ? 'Play it again' : "Play today's challenge"} <ArrowRight size={20} strokeWidth={1.5} />
+            {doneToday ? t('daily.again') : t('daily.start')} <ArrowRight size={20} strokeWidth={1.5} />
           </Link>
         </section>
-        <section className="home-daily" aria-label="Play online">
+        <section className="home-daily" aria-label={t('online.label')}>
           <div>
-            <p className="eyebrow">Play with a friend</p>
-            <h2>Private online rooms</h2>
-            <p>{onlineNames} Send a code, no account needed.</p>
+            <p className="eyebrow">{t('online.eyebrow')}</p>
+            <h2>{t('online.h2')}</h2>
+            <p>{t('online.blurb', { games: onlineNames })}</p>
           </div>
           <div className="today-links">
             <Link className="secondary-btn" to="/online">
-              Play online <ArrowRight size={20} strokeWidth={1.5} />
+              {t('online.play')} <ArrowRight size={20} strokeWidth={1.5} />
             </Link>
             <Link className="secondary-btn" to="/leaderboard">
-              Leaderboards
+              {t('online.boards')}
             </Link>
           </div>
         </section>
@@ -130,14 +132,14 @@ export function Home() {
       {recent ? (
         <section className="continue">
           <div>
-            <p className="eyebrow">Continue your run</p>
+            <p className="eyebrow">{t('cont.eyebrow')}</p>
             <h2>{recent.title}</h2>
             <p>
-              {progress[0].plays} {progress[0].plays === 1 ? 'play' : 'plays'} · Best {progress[0].highScore.toLocaleString()}
+              {tn('cont.plays', progress[0].plays)} · {t('cont.best', { score: progress[0].highScore.toLocaleString() })}
             </p>
           </div>
           <Link className="primary-btn" to={`/play/${recent.id}`}>
-            Jump back in <ArrowRight size={20} strokeWidth={1.5} />
+            {t('cont.jump')} <ArrowRight size={20} strokeWidth={1.5} />
           </Link>
         </section>
       ) : null}
@@ -167,14 +169,14 @@ export function Home() {
       <section id="library" className="library">
         <div className="section-head">
           <div>
-            <p className="eyebrow">The collection</p>
-            <h2>Pick your portal</h2>
+            <p className="eyebrow">{t('lib.eyebrow')}</p>
+            <h2>{t('lib.h2')}</h2>
           </div>
           <div className="library-tools">
             <input
               type="search"
-              aria-label="Search games"
-              placeholder="Search games"
+              aria-label={t('lib.search')}
+              placeholder={t('lib.search')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               className="search"

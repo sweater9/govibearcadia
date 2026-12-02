@@ -1,9 +1,10 @@
 /** "Play something now": pick one game that fits the time someone has. Local and explainable, pure so it can be tested. */
-import type { GameId, GameMeta, PlayRecord } from '../types'
+import type { GameId, PlayRecord } from '../types'
 
 export type Minutes = 2 | 5 | 15 | 30
 export type Company = 'solo' | 'friends'
-export type Suggestion = { gameId: GameId; reason: string }
+export type Reason = 'new' | 'fav' | 'friends' | 'fit'
+export type Suggestion = { gameId: GameId; reason: Reason }
 
 /** "10–20 min" -> [10, 20]; "30 sec" -> [0.5, 0.5]; anything unreadable -> null. */
 export function parseMinutes(estimated: string): [number, number] | null {
@@ -27,7 +28,7 @@ export function fits(estimated: string, minutes: Minutes): boolean {
  * just played, and games they have not tried or have favourited are likelier. `random` is injected, so tests are exact.
  */
 export function pickGame(
-  games: readonly Pick_<GameMeta>[],
+  games: readonly Pick_[],
   history: readonly PlayRecord[],
   favorites: readonly GameId[],
   want: { minutes: Minutes; company: Company },
@@ -41,12 +42,12 @@ export function pickGame(
   // Friends: if the time filter leaves nothing, any online game is better than no answer.
   const options = pool.length || want.company === 'solo' ? pool : games.filter((g) => onlineIds.includes(g.id) && !skip.includes(g.id))
   if (!options.length) return null
-  const weight = (g: Pick_<GameMeta>) => 1 + (played.has(g.id) ? 0 : 2) + (favorites.includes(g.id) ? 1 : 0)
+  const weight = (g: Pick_) => 1 + (played.has(g.id) ? 0 : 2) + (favorites.includes(g.id) ? 1 : 0)
   const total = options.reduce((n, g) => n + weight(g), 0)
   let at = random() * total
   const chosen = options.find((g) => (at -= weight(g)) < 0) ?? options[options.length - 1]
-  const reason = !played.has(chosen.id) ? "You haven't tried this one" : favorites.includes(chosen.id) ? 'One of your favourites' : want.company === 'friends' ? 'Good with a friend' : 'A good fit for the time you have'
+  const reason: Reason = !played.has(chosen.id) ? 'new' : favorites.includes(chosen.id) ? 'fav' : want.company === 'friends' ? 'friends' : 'fit'
   return { gameId: chosen.id, reason }
 }
 
-type Pick_<_> = { id: GameId; estimated: string }
+type Pick_ = { id: GameId; estimated: string }
