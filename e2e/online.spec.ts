@@ -132,3 +132,21 @@ for (const [game, board] of [['connect-four', '.c4-board'], ['tic-tac-toe', '.tt
     }
   })
 }
+
+test('players can send preset reactions, and after a match offer a different game that the friend can join', async ({ browser, baseURL, isMobile }) => {
+  const { a, b } = await twoPlayers(browser, baseURL!, !!isMobile)
+  await expect(status(a)).toHaveText('Your move')
+  await a.getByRole('button', { name: 'Fire' }).click()
+  await expect(a.getByRole('status').filter({ hasText: 'You reacted' })).toBeAttached()
+  await expect(b.getByRole('status').filter({ hasText: 'Your friend reacted: 🔥' })).toBeAttached()
+
+  for (const [p, n] of [[a, 1], [b, 2], [a, 1], [b, 2], [a, 1], [b, 2], [a, 1]] as const) await col(p, n).click()
+  await expect(status(a)).toHaveText('You win!')
+  await expect(a.getByText('Play a different game together')).toBeVisible()
+  await a.getByText('Play a different game together').click()
+  await a.getByRole('button', { name: 'Tic-Tac-Toe' }).click()
+  await expect(b.getByText('Your friend wants to play Tic-Tac-Toe.')).toBeVisible()
+  await b.getByRole('link', { name: 'Join' }).click()
+  await expect(b).toHaveURL(/\/room\/[A-Z2-9]{6}\?g=tic-tac-toe$/)
+  await expect(a).toHaveURL(/\/room\/[A-Z2-9]{6}\?g=tic-tac-toe$/)
+})

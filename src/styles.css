@@ -996,3 +996,6 @@ html.screen-locked .play-page.locked .gb-board{width:min(100%,calc(100svh - 330p
 /* Daily streak line on the Home card and after a daily win. */
 .daily-card p svg,.daily-done svg{display:inline-block;vertical-align:-3px;margin-right:4px;color:#ff9f43}
 .daily-done{margin:12px 0 0;padding:10px 14px;border-radius:12px;border:1px solid #ff9f4366;background:#ff9f4314;font-weight:600}
+
+/* Online room header: the share links and their hint (shown where there is no phone share sheet) pushed the board about 15px below the fold at laptop heights. */
+@media(max-height:900px){.room-title .share-hint{display:none}.room-title .share-links{flex-wrap:nowrap;gap:4px}.room-title .share-link{padding:3px 9px;min-height:28px;font-size:.8rem}}

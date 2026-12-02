@@ -2,6 +2,7 @@ import '../games/morris/morris.css'
 import { ArrowLeft } from 'lucide-react'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { NextInvite, PlayElse, ReactionBar, ReactionBubbles, useBubbles, type NextOffer } from '../components/RoomSocial'
 import { ShareButton } from '../components/ShareButton'
 import { COLS } from '../games/connect4/rules'
 import type { View } from '../games/connect4/online'
@@ -19,6 +20,7 @@ import type { GhataMessage } from '../games/GhataRoom'
 import { recordPlay } from '../lib/db'
 import { ARRIVE_WAIT_MS } from '../lib/matchmaking'
 import { ONLINE_GAME_LIST, gameFromParam, getNick, roomSocketUrl, type OnlineGameId } from '../lib/online'
+import { REACTIONS } from '../lib/reactions'
 import { isRoomCode } from '../lib/roomcode'
 
 const WorldTripRoom = lazy(() => import('../games/WorldTripRoom'))
@@ -77,6 +79,10 @@ export function RoomPage() {
   const socket = useRef<WebSocket | null>(null)
   const startedAt = useRef(Date.now())
   const everOpen = useRef(false)
+  const { bubbles, add: addBubble } = useBubbles()
+  const [offer, setOffer] = useState<NextOffer | null>(null)
+  const addBubbleRef = useRef(addBubble)
+  addBubbleRef.current = addBubble
 
   useEffect(() => {
     if (!valid) return
@@ -96,13 +102,15 @@ export function RoomPage() {
         if (nick) ws.send(JSON.stringify({ type: 'nick', ...nick }))
       }
       ws.onmessage = (event) => {
-        let msg: { type?: string; code?: string }
+        let msg: { type?: string; code?: string; id?: number; game?: string }
         try {
           msg = JSON.parse(String(event.data))
         } catch {
           return
         }
         if (msg.type === 'state') setState(msg as unknown as StateMessage)
+        else if (msg.type === 'react' && typeof msg.id === 'number' && msg.id >= 0 && msg.id < REACTIONS.length) addBubbleRef.current(msg.id, false)
+        else if (msg.type === 'next' && typeof msg.code === 'string' && isRoomCode(msg.code) && typeof msg.game === 'string') setOffer({ code: msg.code, game: msg.game })
         else if (msg.type === 'error') setNotice(msg.code === 'not-your-turn' ? 'Wait for your turn.' : msg.code === 'illegal-move' ? (game === 'connect-four' ? 'That column is full.' : 'That move is not allowed.') : msg.code === 'slow-down' ? 'Slow down a little.' : msg.code === 'wrong-phase' ? 'Not yet.' : '')
       }
       ws.onclose = (event) => {
@@ -328,6 +336,19 @@ export function RoomPage() {
           </div>
         )}
       </section>
+      {offer ? <NextInvite offer={offer} onDismiss={() => setOffer(null)} /> : null}
+      {status === 'open' && state ? (
+        <>
+          <ReactionBubbles bubbles={bubbles} />
+          <ReactionBar
+            onSend={(id) => {
+              addBubble(id, true)
+              send({ type: 'react', id })
+            }}
+          />
+          {over ? <PlayElse current={game} onOffer={(c, g) => send({ type: 'next', code: c, game: g })} /> : null}
+        </>
+      ) : null}
     </main>
   )
 }
