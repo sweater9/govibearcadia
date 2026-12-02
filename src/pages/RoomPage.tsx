@@ -2,6 +2,7 @@ import '../games/morris/morris.css'
 import { ArrowLeft } from 'lucide-react'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
+import { QrCode } from '../components/QrCode'
 import { ShareButton } from '../components/ShareButton'
 import { COLS } from '../games/connect4/rules'
 import type { View } from '../games/connect4/online'
@@ -219,6 +220,11 @@ export function RoomPage() {
         <p className="eyebrow">Private room</p>
         <h1 aria-label={`Room ${code}`}>{code}</h1>
         <ShareButton text={link} label="Copy invite link" />
+        <details className="qr-more">
+          <summary>Show QR code</summary>
+          <QrCode text={link} label={`QR code that opens room ${code}`} />
+          <small>A friend nearby can point their phone camera at this to join.</small>
+        </details>
       </div>
       <section className="game-shell" aria-label={`Online ${title}`}>
         {status === 'failed' || status === 'expired' ? (

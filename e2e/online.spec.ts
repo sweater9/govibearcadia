@@ -132,3 +132,13 @@ for (const [game, board] of [['connect-four', '.c4-board'], ['tic-tac-toe', '.tt
     }
   })
 }
+
+test('a room offers a QR code that holds the invite link', async ({ page }) => {
+  await page.goto('/online')
+  await page.getByRole('button', { name: 'Create a room' }).click()
+  await expect(page).toHaveURL(/\/room\/[A-Z0-9]{6}/)
+  await page.getByText('Show QR code').click()
+  const qr = page.getByRole('img', { name: /QR code that opens room/ })
+  await expect(qr).toBeVisible()
+  await expect(qr.locator('svg')).toHaveCount(1)
+})
