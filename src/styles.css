@@ -999,3 +999,5 @@ html.screen-locked .play-page.locked .gb-board{width:min(100%,calc(100svh - 330p
 
 /* Online room header: the share links and their hint (shown where there is no phone share sheet) pushed the board about 15px below the fold at laptop heights. */
 @media(max-height:900px){.room-title .share-hint{display:none}.room-title .share-links{flex-wrap:nowrap;gap:4px}.room-title .share-link{padding:3px 9px;min-height:28px;font-size:.8rem}}
+/* Controller use: a clear focus ring for the whole page while a gamepad is driving it (a mouse, finger or key resets it). */
+html[data-input="pad"] :focus{outline:3px solid var(--primary);outline-offset:3px}
