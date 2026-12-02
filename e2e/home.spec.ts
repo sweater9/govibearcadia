@@ -93,3 +93,22 @@ test('the online rooms tile names every game that has online rooms', async ({ pa
   await expect(tile).toContainText("Nine Men's Morris")
   for (const title of ['Connect Four', 'Tic-Tac-Toe', 'Checkers', 'Battleship']) await expect(tile).toContainText(title)
 })
+
+test('Play something now picks a game that fits, remembers the choice, and can switch to a friend game', async ({ page }) => {
+  await page.goto('/')
+  const box = page.getByLabel('Play something now')
+  await box.getByRole('button', { name: '2 min' }).click()
+  await box.getByRole('button', { name: 'Pick a game for me' }).click()
+  const play = box.getByRole('link', { name: /^Play/ })
+  await expect(play).toHaveAttribute('href', /^\/play\/[a-z0-9-]+$/)
+  await box.getByRole('button', { name: 'Try another' }).click()
+  await expect(play).toBeVisible()
+
+  await box.getByRole('button', { name: 'With a friend online' }).click()
+  await box.getByRole('button', { name: 'Pick a game for me' }).click()
+  await expect(box.getByRole('link', { name: /Make a room/ })).toHaveAttribute('href', /^\/online\?g=(connect-four|tic-tac-toe|checkers|nine-mens-morris|battleship|world-trip|ghata-bara)$/)
+
+  await page.reload()
+  await expect(page.getByLabel('Play something now').getByRole('button', { name: '2 min' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel('Play something now').getByRole('button', { name: 'With a friend online' })).toHaveAttribute('aria-pressed', 'true')
+})
