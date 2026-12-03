@@ -184,7 +184,7 @@ test('a watcher sees the moves live but cannot play, is not counted as a player,
   await expect(third.getByText('Could not join this room')).toBeVisible()
 
   // A room that does not exist, and a game with hidden fleets, cannot be watched.
-  await third.goto('/room/K7M2PQ?g=connect-four&w=1')
+  await third.goto('/room/WQXWQX?g=connect-four&w=1')
   await expect(third.getByText('This room cannot be watched')).toBeVisible()
   await a.goto('/online?g=battleship')
   await a.getByRole('button', { name: 'Create a room' }).click()

@@ -85,7 +85,7 @@ export function Online() {
           <h2>Tournament</h2>
           <p className="text-white/70">Three to eight friends, knockout rounds, every match a private room. Pick a game, then share the link.</p>
           <div className="online-actions">
-            <select aria-label="Tournament game" value={isTournamentGame(game) ? game : 'connect-four'} onChange={(e) => setGame(e.target.value as OnlineGameId)}>
+            <select aria-label="Play the tournament in" value={isTournamentGame(game) ? game : 'connect-four'} onChange={(e) => setGame(e.target.value as OnlineGameId)}>
               {ONLINE_GAME_LIST.filter((g) => TOURNAMENT_GAMES.includes(g.id as never)).map((g) => (
                 <option key={g.id} value={g.id}>{g.title}</option>
               ))}
