@@ -75,6 +75,8 @@ export function RoomPage() {
   const [params] = useSearchParams()
   const game = gameFromParam(params.get('g'))
   const wantsWatch = params.get('w') === '1'
+  const tourParam = params.get('tour')
+  const tour = tourParam && isRoomCode(tourParam) ? tourParam : null // set when this room is a tournament match
   const watching = wantsWatch && WATCHABLE_GAMES.includes(game)
   const [picked, setPicked] = useState<number | null>(null)
   const valid = isRoomCode(code)
@@ -235,15 +237,15 @@ export function RoomPage() {
   return (
     <main id="main" className="play-page">
       <div className="play-head">
-        <Link to="/online" className="back">
+        <Link to={tour ? `/tournament/${tour}` : '/online'} className="back">
           <ArrowLeft />
-          Leave room
+          {tour ? 'Back to the tournament' : 'Leave room'}
         </Link>
       </div>
       <div className="play-title room-title">
-        <p className="eyebrow">{watching ? 'Watching a room' : 'Private room'}</p>
+        <p className="eyebrow">{watching ? 'Watching a room' : tour ? 'Tournament match' : 'Private room'}</p>
         <h1 aria-label={`Room ${code}`}>{code}</h1>
-        {watching ? null : <ShareButton text={link} label="Copy invite link" />}
+        {watching || tour ? null : <ShareButton text={link} label="Copy invite link" />}
       </div>
       <section className="game-shell" aria-label={`Online ${title}`}>
         {status === 'failed' || status === 'expired' ? (
@@ -345,9 +347,13 @@ export function RoomPage() {
             {over && !watching ? (
               <div className="game-over">
                 <h3>{headline}</h3>
+                {tour && !state.draw ? (
+                  <Link className="primary-btn" to={`/tournament/${tour}`}>Back to the bracket</Link>
+                ) : (
                 <button className="primary-btn" onClick={() => send({ type: 'rematch' })} disabled={state.rematch[state.you]}>
-                  {state.rematch[state.you] ? 'Waiting for your friend…' : state.rematch[1 - state.you] ? 'Accept rematch' : 'Rematch'}
+                  {state.rematch[state.you] ? 'Waiting for your friend…' : state.rematch[1 - state.you] ? 'Accept rematch' : tour ? 'Drawn: play it again' : 'Rematch'}
                 </button>
+                )}
               </div>
             ) : null}
           </div>
@@ -363,16 +369,16 @@ export function RoomPage() {
               send({ type: 'react', id })
             }}
           />
-          {over ? <PlayElse current={game} onOffer={(c, g) => send({ type: 'next', code: c, game: g })} /> : null}
+          {over && !tour ? <PlayElse current={game} onOffer={(c, g) => send({ type: 'next', code: c, game: g })} /> : null}
         </>
       ) : null}
-      {!watching && WATCHABLE_GAMES.includes(game) ? (
+      {!watching && !tour && WATCHABLE_GAMES.includes(game) ? (
         <p className="watch-invite">
           <ShareButton text={watchLink} label="Copy watch link" />
           <small>{state?.watchers ? `${state.watchers} watching.` : 'Anyone with this link can watch, but not play.'}</small>
         </p>
       ) : null}
-      {watching ? null : (
+      {watching || tour ? null : (
         <details className="qr-more">
           <summary>Show QR code</summary>
           <QrCode text={link} label={`QR code that opens room ${code}`} />

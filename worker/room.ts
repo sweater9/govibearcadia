@@ -6,6 +6,7 @@ import { MAX_WATCHERS, WATCHABLE_GAMES } from '../src/lib/watch'
 import { dayKey, isNick, isRankedGame, weekKey, type Nick } from '../src/lib/leaderboard'
 import { sha256Hex } from './hash'
 import type { Leaderboard } from './leaderboard'
+import type { Tournament } from './tournament'
 import { ONLINE_GAMES, ONLINE_GAME_IDS, type OnlineGame, type SeatContext } from '../src/games/onlineGames'
 
 /** Largest message a client may send. Anything bigger closes the socket (protocol error). */
@@ -32,9 +33,30 @@ const json = (body: unknown, status: number) => new Response(JSON.stringify(body
  * The room state lives in Durable Object storage (so it survives hibernation) and every move is validated by the
  * same pure rules the client uses. Clients send intentions; the server decides.
  */
-type Env = { LEADERBOARD: DurableObjectNamespace<Leaderboard> }
+type Env = { LEADERBOARD: DurableObjectNamespace<Leaderboard>; TOURNAMENTS: DurableObjectNamespace<Tournament> }
+type TournamentTie = { tournament: string; match: number }
+type PendingReport = { match: number; winner: string }
 
 export class Room extends DurableObject<Env> {
+  /**
+   * Called by a tournament (never by a client) to turn this room into one of its matches: the two seats are reserved
+   * for two player-token hashes, and the result is reported back. Safe to call again: a room that exists is left alone.
+   */
+  async configure(spec: { game: string; tournament: string; match: number; players: [string, string] }): Promise<boolean> {
+    if (!ONLINE_GAME_IDS.includes(spec.game) || spec.players.length !== 2) return false
+    if (await this.ctx.storage.get('game')) return (await this.ctx.storage.get('reserved')) !== undefined
+    const impl = ONLINE_GAMES[spec.game]
+    await this.ctx.storage.put({
+      game: spec.game,
+      seats: Array.from({ length: impl.seats ?? 2 }, () => null),
+      room: impl.newRoom(),
+      reserved: spec.players,
+      tie: { tournament: spec.tournament, match: spec.match } satisfies TournamentTie,
+    })
+    await this.touch()
+    return true
+  }
+
   async fetch(request: Request): Promise<Response> {
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 })
     const url = new URL(request.url)
@@ -48,8 +70,12 @@ export class Room extends DurableObject<Env> {
     if (url.searchParams.get('w') === '1') return this.watch(storedGame, game)
     const impl = ONLINE_GAMES[game]
     const seats = (await this.ctx.storage.get<Seats>('seats')) ?? Array.from({ length: impl.seats ?? 2 }, () => null)
-    let seat: number | undefined = seats.findIndex((t) => t === token)
-    if (seat < 0) {
+    // A tournament match belongs to its two players: seat 0 and 1 are reserved for their token hashes.
+    const reserved = await this.ctx.storage.get<string[]>('reserved')
+    const reservedSeat = reserved ? reserved.indexOf(await sha256Hex(token)) : -1
+    if (reserved && reservedSeat < 0) return json({ error: 'not-in-match' }, 403)
+    let seat: number | undefined = reserved ? reservedSeat : seats.findIndex((t) => t === token)
+    if (!reserved && seat < 0) {
       // A new traveller: only while the game still lets seats be claimed (World Trip closes at the start).
       const room = storedGame ? impl.parse(await this.ctx.storage.get('room')) : null
       if (storedGame && room && impl.open && !impl.open(room)) return json({ error: 'room-full' }, 409)
@@ -71,6 +97,7 @@ export class Room extends DurableObject<Env> {
     this.ctx.acceptWebSocket(server)
     server.serializeAttachment({ seat } satisfies Attachment)
     await this.touch()
+    await this.flushReport()
     await this.broadcast()
     return new Response(null, { status: 101, webSocket: client })
   }
@@ -128,7 +155,11 @@ export class Room extends DurableObject<Env> {
     let outcome
     const ctx = await this.seatContext()
     if (data.type === 'move') outcome = game.impl.move(room, seat, data)
-    else if (data.type === 'rematch') outcome = game.impl.rematch(room, seat, ctx)
+    else if (data.type === 'rematch') {
+      // A tournament match that has a winner is over for good; a draw can still be replayed.
+      if (await this.ctx.storage.get('decided')) return void ws.send(JSON.stringify({ type: 'error', code: 'match-over' }))
+      outcome = game.impl.rematch(room, seat, ctx)
+    }
     else if (typeof data.type === 'string' && game.impl.extra?.includes(data.type) && game.impl.act) outcome = game.impl.act(room, seat, data, ctx)
     else return void ws.send(JSON.stringify({ type: 'error', code: 'unknown-message' }))
 
@@ -137,6 +168,37 @@ export class Room extends DurableObject<Env> {
     await this.touch()
     await this.broadcast(outcome.room)
     await this.recordIfWon(game, room, outcome.room)
+    await this.reportIfDecided(game, room, outcome.room)
+  }
+
+  /** In a tournament match, a round that ends with a winner is reported to the tournament. A draw is not. */
+  private async reportIfDecided(game: { id: string; impl: OnlineGame }, before: unknown, after: unknown): Promise<void> {
+    try {
+      const tie = await this.ctx.storage.get<TournamentTie>('tie')
+      const reserved = await this.ctx.storage.get<string[]>('reserved')
+      if (!tie || !reserved) return
+      const ctx = await this.seatContext()
+      const was = game.impl.view(before, 0, ctx) as { turn: number | null }
+      const now = game.impl.view(after, 0, ctx) as { turn: number | null; winner: number | null }
+      if (was.turn === null || now.turn !== null || now.winner === null) return
+      await this.ctx.storage.put({ decided: true, pending: { match: tie.match, winner: reserved[now.winner] } satisfies PendingReport })
+      await this.flushReport()
+    } catch {
+      /* retried when a player next connects */
+    }
+  }
+
+  /** Sends the result to the tournament, and keeps it to try again if that fails. */
+  private async flushReport(): Promise<void> {
+    const pending = await this.ctx.storage.get<PendingReport>('pending')
+    const tie = await this.ctx.storage.get<TournamentTie>('tie')
+    if (!pending || !tie) return
+    try {
+      await this.env.TOURNAMENTS.get(this.env.TOURNAMENTS.idFromString(tie.tournament)).report(pending.match, pending.winner)
+      await this.ctx.storage.delete('pending')
+    } catch {
+      /* stays pending */
+    }
   }
 
   /** When a move ends a round with a winner who opted in, tell the leaderboard. Never lets a failure reach the game. */

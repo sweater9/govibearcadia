@@ -2,15 +2,20 @@ import { isRoomCode, makeRoomCode } from '../src/lib/roomcode'
 import { createLimiter } from '../src/lib/ratelimit'
 import { weekKey, isRankedGame } from '../src/lib/leaderboard'
 import { MATCH_GAMES, isMatchGame } from '../src/lib/matchmaking'
+import { isTournamentGame } from '../src/lib/tournament'
 import { sha256Hex } from './hash'
 export { Room } from './room'
 export { Leaderboard } from './leaderboard'
 export { Matchmaker } from './matchmaker'
+export { Tournament } from './tournament'
 
 interface Env {
   ROOMS: DurableObjectNamespace
   LEADERBOARD: DurableObjectNamespace<import('./leaderboard').Leaderboard>
   MATCHMAKER: DurableObjectNamespace<import('./matchmaker').Matchmaker>
+  TOURNAMENTS: DurableObjectNamespace<import('./tournament').Tournament>
+  /** "off" switches tournaments off (see wrangler.jsonc): every tournament route answers 503. */
+  TOURNAMENTS_MODE?: string
   /** "off" turns quick match off (see wrangler.jsonc). */
   MATCHMAKING?: string
 }
@@ -27,6 +32,7 @@ const who = (request: Request) => {
 const matchLimit = createLimiter(10, 60_000) // quick-match joins per visitor per minute
 const viewLimit = createLimiter(60, 60_000) // leaderboard reads per visitor per minute
 const forgetLimit = createLimiter(10, 60_000)
+const tournamentLimit = createLimiter(3, 60 * 60_000) // new tournaments per visitor per hour
 const TOKEN = /^[A-Za-z0-9_-]{16,64}$/
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } })
@@ -83,6 +89,26 @@ export default {
         const ip = who(request)
         if (ip && !matchLimit.hit(ip, Date.now())) return json({ error: 'slow-down' }, 429)
         return env.MATCHMAKER.get(env.MATCHMAKER.idFromName(parts[2])).fetch(request)
+      }
+      return json({ error: 'not-found' }, 404)
+    }
+
+    if (parts[1] === 'tournaments') {
+      if (url.pathname === '/api/tournaments/status') return json({ enabled: env.TOURNAMENTS_MODE !== 'off' })
+      if (env.TOURNAMENTS_MODE === 'off') return json({ error: 'unavailable' }, 503)
+      // POST /api/tournaments?g=<game>: a fresh code. The tournament itself is created by the host's first connection.
+      if (url.pathname === '/api/tournaments' && request.method === 'POST') {
+        if (!isTournamentGame(url.searchParams.get('g'))) return json({ error: 'bad-game' }, 400)
+        const ip = who(request)
+        if (ip && !tournamentLimit.hit(ip, Date.now())) return json({ error: 'slow-down' }, 429)
+        return json({ code: makeRoomCode((bytes) => crypto.getRandomValues(bytes)) }, 201)
+      }
+      // /api/tournaments/<CODE>/ws
+      if (parts.length === 4 && parts[3] === 'ws') {
+        if (!isRoomCode(parts[2])) return json({ error: 'bad-code' }, 400)
+        const ip = who(request)
+        if (ip && !connectLimit.hit(ip, Date.now())) return json({ error: 'slow-down' }, 429)
+        return env.TOURNAMENTS.get(env.TOURNAMENTS.idFromName(parts[2])).fetch(request)
       }
       return json({ error: 'not-found' }, 404)
     }

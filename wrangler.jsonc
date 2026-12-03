@@ -9,17 +9,20 @@
     "run_worker_first": ["/api/*"]
   },
   // Kill switch for quick match: set to "off" and redeploy, and /api/match/* answers 503. Nothing else changes.
-  "vars": { "MATCHMAKING": "on" },
+  // Same idea for tournaments. Ships "off" first so the new Durable Object migration can be checked on its own; set to "on" in a second deploy.
+  "vars": { "MATCHMAKING": "on", "TOURNAMENTS_MODE": "off" },
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "Room" },
       { "name": "LEADERBOARD", "class_name": "Leaderboard" },
-      { "name": "MATCHMAKER", "class_name": "Matchmaker" }
+      { "name": "MATCHMAKER", "class_name": "Matchmaker" },
+      { "name": "TOURNAMENTS", "class_name": "Tournament" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Room"] },
     { "tag": "v2", "new_sqlite_classes": ["Leaderboard"] },
-    { "tag": "v3", "new_sqlite_classes": ["Matchmaker"] }
+    { "tag": "v3", "new_sqlite_classes": ["Matchmaker"] },
+    { "tag": "v4", "new_sqlite_classes": ["Tournament"] }
   ]
 }

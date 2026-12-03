@@ -54,6 +54,32 @@ export async function createRoom(): Promise<string | null> {
   }
 }
 
+/** Is the tournament feature switched on? (The Worker answers `enabled: false` when its kill switch is off.) Unreachable counts as off. */
+export async function tournamentsEnabled(): Promise<boolean> {
+  try {
+    const r = await fetch('/api/tournaments/status')
+    return r.ok && ((await r.json()) as { enabled?: unknown }).enabled === true
+  } catch {
+    return false
+  }
+}
+
+/** Asks for a fresh tournament code for this game. */
+export async function createTournament(game: string): Promise<string | null> {
+  try {
+    const r = await fetch(`/api/tournaments?g=${encodeURIComponent(game)}`, { method: 'POST' })
+    if (!r.ok) return null
+    const body = (await r.json()) as { code?: unknown }
+    return typeof body.code === 'string' ? body.code : null
+  } catch {
+    return null
+  }
+}
+
+/** The tournament socket. `create` is sent only by the person who just made the tournament. */
+export const tournamentSocketUrl = (code: string, game: string | null, create: boolean, origin: string = location.origin): string =>
+  `${origin.replace(/^http/, 'ws')}/api/tournaments/${code}/ws?t=${playerToken()}${create && game ? `&c=1&g=${encodeURIComponent(game)}` : ''}`
+
 /** Games that can be played in an online room. The Worker's own list (src/games/onlineGames.ts) must match. */
 export const ONLINE_GAME_LIST = [
   { id: 'connect-four', title: 'Connect Four' },

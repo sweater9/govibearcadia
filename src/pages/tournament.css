@@ -1,0 +1,16 @@
+.tournament{max-width:960px;margin:0 auto;display:grid;gap:12px}
+.tour-code{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tour-code strong{letter-spacing:.2em;font-size:20px}
+.tour-players{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:4px}
+.tour-players li{padding:6px 10px;border-radius:8px;background:#ffffff0d}
+.tour-champion{display:flex;gap:8px;align-items:center;font-size:20px;font-weight:700;color:#ffd166}
+.tour-rounds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:14px;overflow-x:auto;padding-bottom:6px}
+.tour-round{display:grid;align-content:space-around;gap:12px}
+.tour-round h2{font-size:15px;margin:0;color:#9fb0c8}
+.tour-match{border:1px solid #2c3f5c;border-radius:12px;padding:8px 10px;background:#0f1a2b;display:grid;gap:4px}
+.tour-side{margin:0;padding:2px 6px;border-radius:6px}
+.tour-side[data-winner]{background:#1e4d3a;font-weight:700}
+.tour-side[data-loser]{opacity:.55;text-decoration:line-through}
+.tour-match small{color:#9fb0c8}
+.tour-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tour-actions button{padding:4px 8px;min-height:0;font-size:12px}
+@media(max-width:640px){.tour-rounds{grid-auto-flow:row;grid-auto-columns:auto}}

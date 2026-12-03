@@ -1,15 +1,26 @@
 import { Users } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useT } from '../i18n'
+import { TOURNAMENT_GAMES, isTournamentGame } from '../lib/tournament'
 import { QuickMatch } from '../components/QuickMatch'
-import { ONLINE_GAME_LIST, createRoom, gameFromParam, type OnlineGameId } from '../lib/online'
+import { ONLINE_GAME_LIST, createRoom, createTournament, gameFromParam, tournamentsEnabled, type OnlineGameId } from '../lib/online'
 import { isMatchGame } from '../lib/matchmaking'
 import { isRoomCode, normaliseRoomCode } from '../lib/roomcode'
 
 export function Online() {
   const navigate = useNavigate()
   const { t } = useT()
+  const [tournaments, setTournaments] = useState(false)
+  useEffect(() => {
+    void tournamentsEnabled().then(setTournaments)
+  }, [])
+  async function startTournament(g: string) {
+    setError('')
+    const made = await createTournament(g)
+    if (made) navigate(`/tournament/${made}?g=${g}&c=1`)
+    else setError(t('ol.err.down'))
+  }
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -69,6 +80,20 @@ export function Online() {
           </button>
         </form>
       </div>
+      {tournaments ? (
+        <section className="online-tournament" aria-label="Tournament">
+          <h2>Tournament</h2>
+          <p className="text-white/70">Three to eight friends, knockout rounds, every match a private room. Pick a game, then share the link.</p>
+          <div className="online-actions">
+            <select aria-label="Tournament game" value={isTournamentGame(game) ? game : 'connect-four'} onChange={(e) => setGame(e.target.value as OnlineGameId)}>
+              {ONLINE_GAME_LIST.filter((g) => TOURNAMENT_GAMES.includes(g.id as never)).map((g) => (
+                <option key={g.id} value={g.id}>{g.title}</option>
+              ))}
+            </select>
+            <button className="secondary-btn" onClick={() => void startTournament(isTournamentGame(game) ? game : 'connect-four')}>Start a tournament</button>
+          </div>
+        </section>
+      ) : null}
       <p role="alert" className="online-error">
         {error}
       </p>
