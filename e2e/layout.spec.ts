@@ -27,6 +27,7 @@ const PLAY_AREA = {
   'rhythm-master': '.rm-field',
   'marble-maze': '.mz-board',
   'neon-circuit': '.nc-board',
+  cricket: '.cri-field',
   'pixel-run': '.pr-field',
   'gravity-flip': '.gf',
   vibeline: '.vl',

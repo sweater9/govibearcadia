@@ -296,7 +296,20 @@ const towerDefense: Cover = (u, f) => <g>
   <ellipse cx="80" cy="87" rx="40" ry="3" fill="#000" opacity=".3" filter={`url(#${u}-soft)`} />
 </g>
 
+/** Cricket: a green oval with a pitch, stumps, a dashed bat ring and a red ball on its way. */
+const cricket: Cover = () => <g>
+  <rect width="160" height="90" fill="#0b1a14" />
+  <ellipse cx="80" cy="45" rx="74" ry="40" fill="#1c5a3a" />
+  <ellipse cx="80" cy="45" rx="54" ry="27" fill="none" stroke="#ffffff40" strokeWidth="1" strokeDasharray="3 3" />
+  <rect x="66" y="8" width="28" height="74" rx="3" fill="#c9a86a" />
+  <ellipse cx="80" cy="64" rx="15" ry="6" fill="none" stroke="#fff" strokeWidth="1.6" strokeDasharray="3 2.5" />
+  {[74, 80, 86].map((x) => <rect key={x} x={x - 1} y="70" width="2" height="9" fill="#f3e8d6" />)}
+  {[74, 80, 86].map((x) => <rect key={x} x={x - 1} y="11" width="2" height="8" fill="#f3e8d6" />)}
+  <circle cx="82" cy="40" r="4.5" fill="#d33a42" stroke="#ffb3b3" strokeWidth="1" />
+</g>
+
 export const ARCADE_COVERS: Record<string, Cover> = {
+  cricket,
   'stack-tower': stackTower,
   'lane-hopper': laneHopper,
   'mole-mash': moleMash,

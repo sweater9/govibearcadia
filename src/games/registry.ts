@@ -717,6 +717,19 @@ export const registry: GameEntry[] = [
     },
     Component: lazy(() => import('./PixelRun').then((m) => ({ default: m.PixelRun }))),
   },
+  {
+    meta: {
+      id: 'cricket',
+      title: 'Cricket',
+      description: 'Chase a target in twelve balls. Pick a shot and time it as each delivery reaches the bat. An original batting game.',
+      category: 'Arcade',
+      accent: 'from-emerald-400 to-amber-400',
+      glyph: '🏏',
+      estimated: '2–4 min',
+      original: true,
+    },
+    Component: lazy(() => import('./Cricket').then((m) => ({ default: m.Cricket }))),
+  },
 ]
 
 export const getGame = (id?: string): GameEntry | undefined => registry.find((entry) => entry.meta.id === id)

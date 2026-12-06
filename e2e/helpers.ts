@@ -58,6 +58,7 @@ export const GAMES = [
   { id: 'marble-maze', title: 'Marble Maze', category: 'Arcade', chunk: 'MarbleMaze' },
   { id: 'neon-circuit', title: 'Neon Circuit', category: 'Arcade', chunk: 'NeonCircuit' },
   { id: 'pixel-run', title: 'Pixel Run', category: 'Arcade', chunk: 'PixelRun' },
+  { id: 'cricket', title: 'Cricket', category: 'Arcade', chunk: 'Cricket' },
 ] as const
 
 type Row = Record<string, unknown>
