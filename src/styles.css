@@ -1001,3 +1001,7 @@ html.screen-locked .play-page.locked .gb-board{width:min(100%,calc(100svh - 330p
 @media(max-height:900px){.room-title .share-hint{display:none}.room-title .share-links{flex-wrap:nowrap;gap:4px}.room-title .share-link{padding:3px 9px;min-height:28px;font-size:.8rem}}
 /* Controller use: a clear focus ring for the whole page while a gamepad is driving it (a mouse, finger or key resets it). */
 html[data-input="pad"] :focus{outline:3px solid var(--primary);outline-offset:3px}
+.gb-win{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:#0e141ef2;border:2px solid #ffc247;box-shadow:0 8px 30px #000000b0,0 0 24px #ffc24755;font-weight:800;font-size:clamp(16px,4.5vw,22px);white-space:nowrap;pointer-events:none;animation:gb-win-in .35s ease-out}
+@keyframes gb-win-in{from{opacity:0;transform:translate(-50%,-44%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%)}}
+.gb-win .gb-key{flex:none}
+@media(prefers-reduced-motion:reduce){.gb-win{animation:none}}

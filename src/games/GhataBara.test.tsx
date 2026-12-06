@@ -48,6 +48,7 @@ describe('GhataBara', () => {
     fireEvent.click(container.querySelector(`[data-square="${innerKey(0, 5)}"]`)!) // pick the pawn
     fireEvent.click(container.querySelector('[data-square="c"]')!) // move Home
     expect(screen.getByRole('status')).toHaveTextContent('Violet wins!')
+    expect(document.querySelector('.gb-board .gb-win')).toHaveTextContent('Violet wins!')
     expect(onFinish).toHaveBeenCalledTimes(1)
     expect(onFinish.mock.calls[0][0]).toMatchObject({ won: true, score: 100 * 6 + 400 })
     expect(localStorage.getItem(KEY)).toBeNull()

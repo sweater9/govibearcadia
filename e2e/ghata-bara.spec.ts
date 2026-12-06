@@ -133,6 +133,14 @@ test('a whole four-player game can be played to the end, and the result is saved
   }
   const text = await page.getByRole('status').innerText()
   expect(text).toMatch(/\w+ wins!/)
+  // The winner banner sits in the middle of the board.
+  const board = (await page.locator('.gb-board').boundingBox())!
+  const banner = (await page.locator('.gb-win').boundingBox())!
+  expect(await page.locator('.gb-win').innerText()).toMatch(/\w+ wins!/)
+  expect(Math.abs(banner.x + banner.width / 2 - (board.x + board.width / 2))).toBeLessThan(4)
+  expect(Math.abs(banner.y + banner.height / 2 - (board.y + board.height / 2))).toBeLessThan(4)
+  expect(banner.x).toBeGreaterThanOrEqual(board.x)
+  expect(banner.x + banner.width).toBeLessThanOrEqual(board.x + board.width)
   await expectRows(page, 'history', 1)
   const row = (await readTable(page, 'history'))[0] as { gameId: string; won: boolean; score: number }
   expect(row.gameId).toBe('ghata-bara')

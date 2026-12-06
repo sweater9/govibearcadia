@@ -316,6 +316,12 @@ export function GhataBara({ onFinish, seed }: GameProps) {
           }),
         )}
         <DiceStage dice={faces} id={rollId} rolling={rolling} label={rollBy} />
+        {over ? (
+          <div className="gb-win" data-seat={game.winner!} aria-hidden="true">
+            <span className="gb-key" data-seat={game.winner!}><TokenIcon token={tokens[game.winner!]} /></span>
+            {SEAT_INFO[game.winner!].name} wins!
+          </div>
+        ) : null}
       </div>
 
       <div className="gb-controls">
