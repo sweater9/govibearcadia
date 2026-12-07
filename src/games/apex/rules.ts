@@ -33,9 +33,9 @@ type CircuitDef = { name: string; blurb: string; rx: number; ry: number; hx: Har
 
 /** Invented circuits. `skill` is the range of the bots' pace as a share of the reference driver's. */
 export const CIRCUITS: Record<CircuitId, CircuitDef> = {
-  harbour: { name: 'Harbour Loop', blurb: 'Wide and flowing. A good first race.', rx: 36, ry: 20, hx: [{ m: 3, a: 5.5, p: 0.4 }], hy: [{ m: 3, a: 4.5, p: 1.5 }], skill: [0.84, 0.92] },
-  ridge: { name: 'Ridge Run', blurb: 'Fast sweepers and a tight chicane.', rx: 37, ry: 20.5, hx: [{ m: 2, a: 4, p: 0.9 }, { m: 3, a: 3, p: 2 }], hy: [{ m: 3, a: 4.5, p: 0.3 }], skill: [0.88, 0.94] },
-  peak: { name: 'Peak Circuit', blurb: 'Tight and twisty. Brake early.', rx: 36, ry: 21, hx: [{ m: 3, a: 4.2, p: 0.2 }, { m: 5, a: 1, p: 1.4 }], hy: [{ m: 2, a: 3.5, p: 2 }, { m: 4, a: 1.3, p: 0.7 }], skill: [0.91, 0.95] },
+  harbour: { name: 'Harbour Loop', blurb: 'Wide and flowing. A good first race.', rx: 35.5, ry: 19.4, hx: [{ m: 3, a: 6.5, p: 0.48 }, { m: 2, a: 1.7, p: 3.59 }], hy: [{ m: 3, a: 6.1, p: 0.01 }], skill: [0.87, 0.93] },
+  ridge: { name: 'Ridge Run', blurb: 'Fast sweepers and a tight chicane.', rx: 35.5, ry: 20, hx: [{ m: 3, a: 5.9, p: 0.87 }, { m: 2, a: 3.7, p: 4.27 }], hy: [{ m: 3, a: 5.3, p: 1.4 }, { m: 4, a: 1.3, p: 2.1 }], skill: [0.88, 0.94] },
+  peak: { name: 'Peak Circuit', blurb: 'Tight and twisty. Brake early.', rx: 37.8, ry: 21.7, hx: [{ m: 3, a: 6.9, p: 1.63 }, { m: 2, a: 2.3, p: 0.9 }], hy: [{ m: 3, a: 6.8, p: 0.82 }, { m: 4, a: 1.4, p: 4.77 }], skill: [0.91, 0.95] },
 }
 export const CIRCUIT_IDS = Object.keys(CIRCUITS) as CircuitId[]
 
@@ -149,7 +149,7 @@ export type State = {
 const NAMES = ['Lumen', 'Vector', 'Orbit']
 
 /** Lap times of the reference driver (see autopilot.ts), in seconds. A test keeps these honest. */
-export const REFERENCE_LAP: Record<CircuitId, number> = { harbour: 17.77, ridge: 17.33, peak: 16.75 }
+export const REFERENCE_LAP: Record<CircuitId, number> = { harbour: 18.75, ridge: 18.52, peak: 20.05 }
 
 export function newRace(seed: string, circuit: CircuitId): State {
   const random = createRandom(`${seed}:${circuit}:race`)

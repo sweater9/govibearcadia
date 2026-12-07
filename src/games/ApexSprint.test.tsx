@@ -5,8 +5,23 @@ import { ApexSprint } from './ApexSprint'
 import { drive } from './apex/autopilot'
 import { GRID_TICKS, NO_INPUT, newRace, step, type Input } from './apex/rules'
 
-beforeEach(() => vi.useFakeTimers())
-afterEach(() => vi.useRealTimers())
+/** A canvas context that accepts every call, so the drawing code runs for real in jsdom. */
+const fakeContext = () =>
+  new Proxy({} as Record<string, unknown>, {
+    get: (t, k) => (k in t ? t[k as string] : k === 'createLinearGradient' ? () => ({ addColorStop: () => {} }) : () => {}),
+    set: (t, k, v) => ((t[k as string] = v), true),
+  })
+
+beforeEach(() => {
+  vi.useFakeTimers()
+  HTMLCanvasElement.prototype.getContext = (() => fakeContext()) as never
+  vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => setTimeout(() => cb(0), 16) as unknown as number)
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id))
+})
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+})
 
 const SEED = 'apex-component'
 

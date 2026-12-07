@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
-import { BOOSTS, CIRCUITS, CIRCUIT_IDS, GRID_TICKS, LAPS, ROAD, TICK_MS, V_TOP, bestLap, buildTrack, lapOf, newRace, pointAt, raceScore, standings, step, type CircuitId, type Input, type State } from './apex/rules'
+import { BOOSTS, CIRCUITS, CIRCUIT_IDS, GRID_TICKS, LAPS, TICK_MS, V_TOP, bestLap, buildTrack, lapOf, newRace, raceScore, standings, step, type CircuitId, type Input, type State } from './apex/rules'
+import { drawFrame } from './apex/draw'
+import { VIEW_H, VIEW_W } from './apex/view'
 import './apex/apex.css'
 
 type Hold = 'left' | 'right' | 'brake'
@@ -11,9 +13,6 @@ const BOOST_KEYS = new Set(['ArrowUp', 'w', 'b', 'Shift'])
 
 const seconds = (x: number | null) => (x === null ? '–' : x.toFixed(2) + 's')
 const ordinal = (n: number) => ['1st', '2nd', '3rd', '4th'][n - 1]
-/** Each rival has its own shape and letter as well as a colour, so nothing depends on colour alone. */
-const RIVAL_STYLE = [{ fill: '#ffb347', shape: 'circle' }, { fill: '#7bd88f', shape: 'square' }, { fill: '#c792ff', shape: 'diamond' }] as const
-
 export function ApexSprint({ onFinish, seed }: GameProps) {
   const base = useMemo(() => seed ?? String(Math.floor(createRandom()() * 1e9)), [seed])
   const [circuit, setCircuit] = useState<CircuitId>('harbour')
@@ -34,6 +33,9 @@ export function ApexSprint({ onFinish, seed }: GameProps) {
 
   const track = useMemo(() => buildTrack(circuit), [circuit])
   const finished = game.status === 'finished'
+  const canvas = useRef<HTMLCanvasElement>(null)
+  /** The last two ticks, so the picture can glide between them at the screen's own frame rate. */
+  const snap = useRef({ at: 0, prev: game, cur: game, steer: 0 as -1 | 0 | 1 })
   const ticking = started && !paused && !finished
 
   const restart = useCallback(
@@ -64,6 +66,40 @@ export function ApexSprint({ onFinish, seed }: GameProps) {
     }, TICK_MS)
     return () => clearInterval(id)
   }, [ticking])
+
+  useEffect(() => {
+    const sn = snap.current
+    sn.prev = sn.cur.circuit === game.circuit && game.tick > sn.cur.tick ? sn.cur : game
+    sn.cur = game
+    sn.at = performance.now()
+  }, [game])
+
+  useEffect(() => {
+    const ctx = canvas.current?.getContext('2d') ?? null
+    if (!ctx) return
+    let raf = 0
+    const t0 = performance.now()
+    const paint = () => {
+      const sn = snap.current
+      const t = ticking ? Math.min(1, (performance.now() - sn.at) / TICK_MS) : 1
+      const mix = (a: number, b: number) => a + (b - a) * t
+      const steer = held.current.left === held.current.right ? 0 : held.current.left ? -1 : 1
+      drawFrame(ctx, track, {
+        s: mix(sn.prev.s, sn.cur.s),
+        lat: mix(sn.prev.lat, sn.cur.lat),
+        speed: sn.cur.v,
+        steer,
+        boosting: sn.cur.boostTicks > 0,
+        sliding: sn.cur.slid,
+        rivals: sn.cur.rivals.map((r, i) => ({ name: r.name, s: mix(sn.prev.rivals[i]?.s ?? r.s, r.s) })),
+        time: (performance.now() - t0) / 1000,
+        circuit,
+      })
+      raf = requestAnimationFrame(paint)
+    }
+    paint()
+    return () => cancelAnimationFrame(raf)
+  }, [track, circuit, ticking])
 
   useEffect(() => {
     if (!finished || reported.current) return
@@ -128,7 +164,6 @@ export function ApexSprint({ onFinish, seed }: GameProps) {
   const lightsLeft = Math.max(0, Math.ceil((GRID_TICKS - game.tick) / 20))
   const goFlash = game.status === 'racing' && game.tick - GRID_TICKS < 16
   const banner = !started ? null : finished ? (game.position === 1 ? 'You win!' : `Finished ${ordinal(game.position!)}`) : game.status === 'grid' ? String(lightsLeft) : goFlash ? 'Go!' : null
-  const you = pointAt(track, game.s, game.lat)
   const message = finished
     ? `${game.position === 1 ? 'You won the race' : `You finished ${ordinal(game.position!)}`}. Best lap ${seconds(bestLap(game))}. Score ${raceScore(game)}.`
     : paused
@@ -140,13 +175,6 @@ export function ApexSprint({ onFinish, seed }: GameProps) {
           : game.tyre < 35
             ? 'Tyres are worn out. Brake earlier to save them.'
             : 'Keep to the inside of corners, and brake before them.'
-
-  const roadPath = useMemo(() => track.x.map((x, i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${track.y[i].toFixed(2)}`).join('') + 'Z', [track])
-  const line = useMemo(() => {
-    const a = pointAt(track, 0, -1)
-    const b = pointAt(track, 0, 1)
-    return { a, b }
-  }, [track])
 
   return (
     <div className="ax">
@@ -180,27 +208,7 @@ export function ApexSprint({ onFinish, seed }: GameProps) {
       </div>
 
       <div className="ax-field" role="group" aria-label="Race track" data-status={game.status} data-started={started} data-tick={game.tick} data-lap={lap} data-place={finished ? game.position! : place} data-tyre={Math.round(game.tyre)} data-boosts={game.boosts} data-lat={game.lat.toFixed(2)} data-speed={game.v.toFixed(1)} data-circuit={circuit} data-position={game.position ?? ''}>
-        <svg viewBox="0 0 100 60" className="ax-map" aria-hidden="true">
-          <rect width="100" height="60" className="ax-bg" />
-          <path d={roadPath} className="ax-curb" strokeWidth={ROAD * 2 + 1} />
-          <path d={roadPath} className="ax-road" strokeWidth={ROAD * 2} />
-          <path d={roadPath} className="ax-mid" />
-          <line x1={line.a.x} y1={line.a.y} x2={line.b.x} y2={line.b.y} className="ax-start" />
-          {game.rivals.map((r, i) => {
-            const p = pointAt(track, r.s, i === 1 ? 0.45 : i === 0 ? -0.45 : 0)
-            const st = RIVAL_STYLE[i]
-            return (
-              <g key={r.name} transform={`translate(${p.x} ${p.y})`} className="ax-rival">
-                {st.shape === 'circle' ? <circle r="1.5" fill={st.fill} /> : st.shape === 'square' ? <rect x="-1.4" y="-1.4" width="2.8" height="2.8" fill={st.fill} /> : <path d="M0-1.9L1.9 0 0 1.9-1.9 0Z" fill={st.fill} />}
-                <text y=".7" textAnchor="middle" className="ax-letter">{r.name[0]}</text>
-              </g>
-            )
-          })}
-          <g transform={`translate(${you.x} ${you.y})`} className="ax-you">
-            <circle r="2.1" className="ax-you-ring" />
-            <circle r="1.5" className="ax-you-dot" />
-          </g>
-        </svg>
+        <canvas ref={canvas} className="ax-view" width={VIEW_W} height={VIEW_H} aria-hidden="true" />
         {banner ? <div className="ax-pop" data-kind={finished ? 'end' : 'go'} aria-hidden="true">{banner}</div> : null}
       </div>
 
