@@ -730,6 +730,19 @@ export const registry: GameEntry[] = [
     },
     Component: lazy(() => import('./Cricket').then((m) => ({ default: m.Cricket }))),
   },
+  {
+    meta: {
+      id: 'apex-sprint',
+      title: 'Apex Sprint',
+      description: 'A three-lap open-wheel race against three rivals on invented circuits. Take the inside line, brake before corners, save your tyres. An original racing game.',
+      category: 'Arcade',
+      accent: 'from-rose-400 to-sky-400',
+      glyph: '🏎️',
+      estimated: '1–2 min',
+      original: true,
+    },
+    Component: lazy(() => import('./ApexSprint').then((m) => ({ default: m.ApexSprint }))),
+  },
 ]
 
 export const getGame = (id?: string): GameEntry | undefined => registry.find((entry) => entry.meta.id === id)

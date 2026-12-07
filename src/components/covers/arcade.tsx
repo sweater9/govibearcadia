@@ -308,7 +308,18 @@ const cricket: Cover = () => <g>
   <circle cx="82" cy="40" r="4.5" fill="#d33a42" stroke="#ffb3b3" strokeWidth="1" />
 </g>
 
+/** Apex Sprint: a looping circuit with a start line and a red car ahead of an amber rival. */
+const apexSprint: Cover = () => <g>
+  <rect width="160" height="90" fill="#17402c" />
+  <path d="M30 60C22 40 40 20 70 22S120 14 132 36 118 70 88 68 40 78 30 60Z" fill="none" stroke="#e9e4d6" strokeWidth="15" strokeDasharray="3 3" />
+  <path d="M30 60C22 40 40 20 70 22S120 14 132 36 118 70 88 68 40 78 30 60Z" fill="none" stroke="#39414f" strokeWidth="12" />
+  <path d="M30 60C22 40 40 20 70 22S120 14 132 36 118 70 88 68 40 78 30 60Z" fill="none" stroke="#ffffff55" strokeWidth="1" strokeDasharray="4 5" />
+  <line x1="86" y1="62" x2="86" y2="74" stroke="#fff" strokeWidth="2.5" strokeDasharray="2 2" />
+  <circle cx="122" cy="26" r="5.5" fill="#ffb347" /><circle cx="108" cy="21" r="5.5" fill="#ff4f6d" stroke="#fff" strokeWidth="1.6" />
+</g>
+
 export const ARCADE_COVERS: Record<string, Cover> = {
+  'apex-sprint': apexSprint,
   cricket,
   'stack-tower': stackTower,
   'lane-hopper': laneHopper,

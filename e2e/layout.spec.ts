@@ -28,6 +28,7 @@ const PLAY_AREA = {
   'marble-maze': '.mz-board',
   'neon-circuit': '.nc-board',
   cricket: '.cri-field',
+  'apex-sprint': '.ax-field',
   'pixel-run': '.pr-field',
   'gravity-flip': '.gf',
   vibeline: '.vl',
