@@ -51,7 +51,7 @@ function quad(ctx: CanvasRenderingContext2D, x1: number, y1: number, w1: number,
   ctx.fill()
 }
 
-function sky(ctx: CanvasRenderingContext2D, p: Palette, steerX: number) {
+function sky(ctx: CanvasRenderingContext2D, p: Palette, steerX: number, time: number) {
   const g = ctx.createLinearGradient(0, 0, 0, HORIZON_Y)
   g.addColorStop(0, p.skyTop)
   g.addColorStop(1, p.skyLow)
@@ -61,6 +61,17 @@ function sky(ctx: CanvasRenderingContext2D, p: Palette, steerX: number) {
   ctx.beginPath()
   ctx.arc(VIEW_W * 0.74 - steerX * 0.05, HORIZON_Y - 70, 34, 0, Math.PI * 2)
   ctx.fill()
+  // Soft clouds drifting slowly, sliding a little with the bend of the road.
+  ctx.fillStyle = '#ffffff40'
+  for (let n = 0; n < 5; n++) {
+    const cx = ((n * 211 + time * (4 + n) - steerX * (0.1 + n * 0.02)) % (VIEW_W + 240)) - 120
+    const cy = 30 + ((n * 47) % 90)
+    for (const [dx, dy, r] of [[0, 0, 26], [28, 6, 20], [-26, 8, 18], [8, -10, 18]] as const) {
+      ctx.beginPath()
+      ctx.ellipse(cx + dx, cy + dy, r * 1.5, r * 0.62, 0, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  }
   // Two ridges of hills that slide with the bend of the road.
   const ridge = (colour: string, amp: number, lift: number, shift: number, seedA: number) => {
     ctx.fillStyle = colour
@@ -99,6 +110,38 @@ function tree(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, s
   ctx.lineTo(x - w * 0.62, y - h * 0.16)
   ctx.closePath()
   ctx.fill()
+}
+
+function lamp(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, side: number) {
+  const h = 5.2 * scale
+  ctx.fillStyle = '#2b323d'
+  ctx.fillRect(x - 0.12 * scale, y - h, 0.24 * scale, h)
+  ctx.fillRect(x - (side > 0 ? 1.1 : 0) * scale, y - h, 1.1 * scale, 0.22 * scale)
+  const hx = x - side * 0.95 * scale
+  ctx.fillStyle = '#fff6c8'
+  ctx.beginPath()
+  ctx.arc(hx, y - h + 0.3 * scale, 0.3 * scale, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.fillStyle = '#fff6c833'
+  ctx.beginPath()
+  ctx.arc(hx, y - h + 0.3 * scale, 0.9 * scale, 0, Math.PI * 2)
+  ctx.fill()
+}
+
+function gantry(ctx: CanvasRenderingContext2D, x: number, y: number, w: number) {
+  const reach = w * 1.28
+  const h = w * 1.25
+  ctx.fillStyle = '#20262f'
+  ctx.fillRect(x - reach - w * 0.05, y - h, w * 0.1, h)
+  ctx.fillRect(x + reach - w * 0.05, y - h, w * 0.1, h)
+  const bh = w * 0.34
+  const cells = 24
+  for (let c = 0; c < cells; c++) {
+    ctx.fillStyle = c % 2 ? '#10141c' : '#ffffff'
+    ctx.fillRect(x - reach + (c * 2 * reach) / cells, y - h, (2 * reach) / cells + 1, bh / 2)
+    ctx.fillStyle = c % 2 ? '#ffffff' : '#10141c'
+    ctx.fillRect(x - reach + (c * 2 * reach) / cells, y - h + bh / 2, (2 * reach) / cells + 1, bh / 2)
+  }
 }
 
 function board(ctx: CanvasRenderingContext2D, x: number, y: number, scale: number, hue: number) {
@@ -150,6 +193,21 @@ export function drawCar(ctx: CanvasRenderingContext2D, x: number, y: number, w: 
   for (const sx of [-1, 1]) ctx.fillRect(sx > 0 ? 30 * u : -42 * u, -33 * u, 12 * u, 3 * u)
   // Body: a wide floor tapering up to the airbox.
   ctx.fillStyle = body
+  ctx.beginPath()
+  ctx.moveTo(-28 * u, -4 * u)
+  ctx.lineTo(28 * u, -4 * u)
+  ctx.lineTo(20 * u, -34 * u)
+  ctx.lineTo(8 * u, -52 * u)
+  ctx.lineTo(-8 * u, -52 * u)
+  ctx.lineTo(-20 * u, -34 * u)
+  ctx.closePath()
+  ctx.fill()
+  // A highlight down the top of the body so it reads as a rounded, glossy shell.
+  const gloss = ctx.createLinearGradient(0, -52 * u, 0, -4 * u)
+  gloss.addColorStop(0, '#ffffff66')
+  gloss.addColorStop(0.5, '#ffffff10')
+  gloss.addColorStop(1, '#00000040')
+  ctx.fillStyle = gloss
   ctx.beginPath()
   ctx.moveTo(-28 * u, -4 * u)
   ctx.lineTo(28 * u, -4 * u)
@@ -216,7 +274,7 @@ export function drawFrame(ctx: CanvasRenderingContext2D, track: Track, f: Frame)
   const horizonShift = slices[Math.min(60, slices.length - 1)].x - VIEW_W / 2
 
   ctx.clearRect(0, 0, VIEW_W, VIEW_H)
-  sky(ctx, p, horizonShift)
+  sky(ctx, p, horizonShift, f.time)
   ctx.fillStyle = p.grassA
   ctx.fillRect(0, HORIZON_Y, VIEW_W, VIEW_H - HORIZON_Y)
 
@@ -233,8 +291,28 @@ export function drawFrame(ctx: CanvasRenderingContext2D, track: Track, f: Frame)
     const kerbA = band ? '#d8352f' : '#f1f1f1'
     quad(ctx, b.x, b.y, b.w * 1.16, a.x, a.y + 1, a.w * 1.16, kerbA)
     quad(ctx, b.x, b.y, b.w, a.x, a.y + 1, a.w, band ? '#3b4351' : '#373f4c')
+    // Solid white edge lines inside the kerbs, and a darker band where tyres polish the racing line.
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = '#ffffffb0'
+      ctx.beginPath()
+      ctx.moveTo(b.x + side * b.w * 0.93, b.y)
+      ctx.lineTo(b.x + side * b.w * 0.98, b.y)
+      ctx.lineTo(a.x + side * a.w * 0.98, a.y + 1)
+      ctx.lineTo(a.x + side * a.w * 0.93, a.y + 1)
+      ctx.closePath()
+      ctx.fill()
+    }
+    quad(ctx, b.x, b.y, b.w * 0.36, a.x, a.y + 1, a.w * 0.36, '#00000018')
     // Racing line: faint darker strip where tyres wear the surface, and dashes down the middle.
     if (Math.floor(k / 3) % 2 === 0) quad(ctx, b.x, b.y, b.w * 0.022, a.x, a.y + 1, a.w * 0.022, '#ffffffaa')
+    // Distance haze: far slices melt into the colour of the sky.
+    const haze = Math.pow(i / (slices.length - 1), 2) * 0.75
+    if (haze > 0.02) {
+      ctx.globalAlpha = haze
+      ctx.fillStyle = p.skyLow
+      ctx.fillRect(0, b.y, VIEW_W, Math.max(1, a.y - b.y) + 1)
+      ctx.globalAlpha = 1
+    }
     // Start/finish line.
     const sOnLap = ((slices[i].s % length) + length) % length
     if (sOnLap < SEG * 1.2 || sOnLap > length - SEG * 0.2) {
@@ -268,10 +346,20 @@ export function drawFrame(ctx: CanvasRenderingContext2D, track: Track, f: Frame)
     sprites.push({
       z: i,
       draw: () => {
-        if (kind < 0.8) tree(ctx, p, x, sl.y, sl.scale, hash(k + 3))
+        if (kind < 0.7) tree(ctx, p, x, sl.y, sl.scale, hash(k + 3))
+        else if (kind < 0.85) lamp(ctx, x - side * 0.4 * ROAD * sl.scale, sl.y, sl.scale, side)
         else board(ctx, x - side * 0.5 * ROAD * sl.scale, sl.y, sl.scale, Math.floor(hash(k + 5) * 360))
       },
     })
+  }
+  // The start gantry straddling the road at the line, when it is in view.
+  for (let i = 1; i < slices.length - 1; i++) {
+    const on = ((slices[i].s % length) + length) % length
+    if (on < SEG * 1.2 || on > length - SEG * 0.2) {
+      const sl = slices[i]
+      sprites.push({ z: i, draw: () => gantry(ctx, sl.x, sl.y, sl.w) })
+      break
+    }
   }
   f.rivals.forEach((r, idx) => {
     // The shortest way round the lap, so a rival just behind or just ahead is placed correctly.
@@ -311,12 +399,25 @@ export function drawFrame(ctx: CanvasRenderingContext2D, track: Track, f: Frame)
   const bob = f.speed > 1 ? Math.sin(f.time * 38) * 1.2 : 0
   drawCar(ctx, VIEW_W / 2, VIEW_H - 18 + bob, 210, '#ff4f6d', '#6b1020', { steer: f.steer, boosting: f.boosting, braking: false, you: true })
   if (f.sliding) {
-    ctx.fillStyle = '#e8e8e855'
+    // Tyre smoke: puffs that rise and fade, restarting every half second.
     for (const sx of [-1, 1]) {
-      ctx.beginPath()
-      ctx.ellipse(VIEW_W / 2 + sx * 86, VIEW_H - 20, 34, 12, 0, 0, Math.PI * 2)
-      ctx.fill()
+      for (let n = 0; n < 5; n++) {
+        const t = ((f.time * 2 + n / 5 + (sx > 0 ? 0.1 : 0)) % 1)
+        ctx.fillStyle = `rgba(232,232,232,${0.45 * (1 - t)})`
+        ctx.beginPath()
+        ctx.arc(VIEW_W / 2 + sx * (80 + t * 26), VIEW_H - 22 - t * 34, 12 + t * 22, 0, Math.PI * 2)
+        ctx.fill()
+      }
     }
+  }
+  // The faster you go, the more the edges of the picture darken and the world rushes past.
+  const rush = Math.min(1, Math.max(0, f.speed / 18))
+  if (rush > 0.35) {
+    const v = ctx.createRadialGradient(VIEW_W / 2, VIEW_H * 0.55, VIEW_H * 0.35, VIEW_W / 2, VIEW_H * 0.55, VIEW_W * 0.62)
+    v.addColorStop(0, '#00000000')
+    v.addColorStop(1, `rgba(0,0,0,${0.5 * (rush - 0.3)})`)
+    ctx.fillStyle = v
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H)
   }
 
   drawMap(ctx, track, f)
