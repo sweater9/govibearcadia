@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { createRandom } from '../lib/rng'
+import { playSound, startEngine } from '../lib/sound'
 import type { GameProps } from '../types'
-import { BOOSTS, CIRCUITS, CIRCUIT_IDS, GRID_TICKS, LAPS, TICK_MS, V_TOP, bestLap, buildTrack, lapOf, newRace, raceScore, standings, step, type CircuitId, type Input, type State } from './apex/rules'
+import { BOOSTS, CIRCUITS, CIRCUIT_IDS, GRID_TICKS, LAPS, TICK_MS, V_TOP, BOOST_TICKS, bestLap, buildTrack, lapOf, newRace, raceScore, standings, step, type CircuitId, type Input, type State } from './apex/rules'
 import { drawFrame } from './apex/draw'
 import { VIEW_H, VIEW_W } from './apex/view'
 import './apex/apex.css'
@@ -111,6 +112,31 @@ export function ApexSprint({ onFinish, seed }: GameProps) {
       stats: { circuit: CIRCUIT_IDS.indexOf(game.circuit), position: game.position ?? 0, bestLapMs: Math.round((bestLap(game) ?? 0) * 1000), tyres: Math.round(game.tyre), boostsLeft: game.boosts, laps: LAPS },
     })
   }, [finished, game, onFinish])
+
+  // Sound: the engine follows speed while racing; lights, go, boost and slides each get a cue.
+  const engine = useRef<ReturnType<typeof startEngine> | null>(null)
+  useEffect(() => {
+    if (!ticking) return
+    engine.current = startEngine()
+    return () => {
+      engine.current?.stop()
+      engine.current = null
+    }
+  }, [ticking])
+  useEffect(() => {
+    engine.current?.set(game.status === 'racing' ? game.v / V_TOP : 0)
+  }, [game.v, game.status])
+  useEffect(() => {
+    if (!started) return
+    if (game.status === 'grid' && game.tick % 20 === 0) playSound('tap')
+    else if (game.status === 'racing' && game.tick === GRID_TICKS) playSound('power')
+  }, [started, game.tick, game.status])
+  useEffect(() => {
+    if (game.slid) playSound('hit')
+  }, [game.slid, game.tick])
+  useEffect(() => {
+    if (game.boostTicks === BOOST_TICKS - 1) playSound('power')
+  }, [game.boostTicks])
 
   useEffect(() => {
     const isField = (e: KeyboardEvent) => e.target instanceof Element && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)

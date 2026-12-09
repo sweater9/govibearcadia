@@ -161,3 +161,48 @@ export function attachGameSound(root: HTMLElement): () => void {
     observer.disconnect()
   }
 }
+
+/**
+ * A continuous engine note for racing games: a low saw wave whose pitch follows speed. Only runs while sound is on;
+ * `set` can be called every frame. Call `stop` when the race ends or the game unmounts.
+ */
+export function startEngine(): { set: (speed01: number) => void; stop: () => void } {
+  const none = { set: () => {}, stop: () => {} }
+  if (!isSoundOn()) return none
+  const Ctor = typeof window === 'undefined' ? undefined : (window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)
+  if (!Ctor) return none
+  try {
+    ctx ??= new Ctor()
+    void ctx.resume()
+    const c = ctx
+    const osc = c.createOscillator()
+    const filter = c.createBiquadFilter()
+    const gain = c.createGain()
+    osc.type = 'sawtooth'
+    osc.frequency.value = 55
+    filter.type = 'lowpass'
+    filter.frequency.value = 420
+    gain.gain.value = 0.0001
+    osc.connect(filter).connect(gain).connect(c.destination)
+    osc.start()
+    return {
+      set: (v) => {
+        const x = Math.max(0, Math.min(1.4, v))
+        const t = c.currentTime
+        osc.frequency.setTargetAtTime(55 + x * 120, t, 0.05)
+        filter.frequency.setTargetAtTime(380 + x * 900, t, 0.05)
+        gain.gain.setTargetAtTime(0.025 + x * 0.04, t, 0.05)
+      },
+      stop: () => {
+        try {
+          gain.gain.setTargetAtTime(0.0001, c.currentTime, 0.04)
+          osc.stop(c.currentTime + 0.3)
+        } catch {
+          /* already stopped */
+        }
+      },
+    }
+  } catch {
+    return none
+  }
+}

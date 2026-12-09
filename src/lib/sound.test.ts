@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { attachGameSound, isSoundOn, isWinText, playSound, setSoundOn } from './sound'
+import { attachGameSound, isSoundOn, isWinText, playSound, setSoundOn, startEngine } from './sound'
 
 afterEach(() => localStorage.clear())
 
@@ -39,5 +39,12 @@ describe('sound', () => {
   it('plays the new board sounds without throwing when there is no audio support', () => {
     setSoundOn(true)
     for (const n of ['clack', 'capture', 'rattle'] as const) expect(() => playSound(n)).not.toThrow()
+  })
+  it('the engine does nothing while sound is off, and is safe without audio support when on', () => {
+    const quiet = startEngine()
+    expect(() => { quiet.set(1); quiet.stop() }).not.toThrow()
+    setSoundOn(true)
+    const e = startEngine()
+    expect(() => { e.set(0.5); e.stop() }).not.toThrow()
   })
 })
