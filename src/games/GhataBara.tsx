@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
+import { Celebrate } from '../components/Celebrate'
 import { randomSeed } from '../lib/challenge'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
@@ -316,6 +317,7 @@ export function GhataBara({ onFinish, seed }: GameProps) {
           }),
         )}
         <DiceStage dice={faces} id={rollId} rolling={rolling} label={rollBy} />
+        <Celebrate active={over} />
         {over ? (
           <div className="gb-win" data-seat={game.winner!} aria-hidden="true">
             <span className="gb-key" data-seat={game.winner!}><TokenIcon token={tokens[game.winner!]} /></span>
