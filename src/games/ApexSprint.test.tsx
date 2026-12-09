@@ -8,7 +8,7 @@ import { GRID_TICKS, NO_INPUT, newRace, step, type Input } from './apex/rules'
 /** A canvas context that accepts every call, so the drawing code runs for real in jsdom. */
 const fakeContext = () =>
   new Proxy({} as Record<string, unknown>, {
-    get: (t, k) => (k in t ? t[k as string] : k === 'createLinearGradient' ? () => ({ addColorStop: () => {} }) : () => {}),
+    get: (t, k) => (k in t ? t[k as string] : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop: () => {} }) : () => {}),
     set: (t, k, v) => ((t[k as string] = v), true),
   })
 
