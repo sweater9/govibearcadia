@@ -72,6 +72,8 @@ test('a seeded race is won with real key presses on a paused clock, and the save
   await expect(f).toHaveAttribute('data-tyre', String(Math.round(final.tyre)))
   await expect(f).toHaveAttribute('data-boosts', String(final.boosts))
   await expect(page.locator('.ax-pop')).toContainText('You win!')
+  // The play page throws confetti over the game on any win.
+  await expect(page.locator('.game-shell canvas.celebrate')).toHaveCount(1)
 
   await expectRows(page, 'history', 1)
   expect((await readTable(page, 'history'))[0]).toMatchObject({ gameId: 'apex-sprint', won: true, score: raceScore(final) })

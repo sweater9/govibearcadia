@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
-import { Celebrate } from '../components/Celebrate'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
 import { BOOSTS, CIRCUITS, CIRCUIT_IDS, GRID_TICKS, LAPS, TICK_MS, V_TOP, bestLap, buildTrack, lapOf, newRace, raceScore, standings, step, type CircuitId, type Input, type State } from './apex/rules'
@@ -210,7 +209,6 @@ export function ApexSprint({ onFinish, seed }: GameProps) {
 
       <div className="ax-field" role="group" aria-label="Race track" data-status={game.status} data-started={started} data-tick={game.tick} data-lap={lap} data-place={finished ? game.position! : place} data-tyre={Math.round(game.tyre)} data-boosts={game.boosts} data-lat={game.lat.toFixed(2)} data-speed={game.v.toFixed(1)} data-circuit={circuit} data-shake={game.slid || undefined} data-position={game.position ?? ''}>
         <canvas ref={canvas} className="ax-view" width={VIEW_W} height={VIEW_H} aria-hidden="true" />
-        <Celebrate active={finished && game.position === 1} />
         {banner ? <div className="ax-pop" data-kind={finished ? 'end' : 'go'} aria-hidden="true">{banner}</div> : null}
       </div>
 

@@ -6,7 +6,7 @@ import { ROAD, curvatureAt, type Track } from './rules'
  */
 
 export const VIEW_W = 960
-export const VIEW_H = 600
+export const VIEW_H = 480
 /** Length of one slice of road, in track units, and how many slices are drawn. */
 export const SEG = 0.5
 export const SEGS = 100

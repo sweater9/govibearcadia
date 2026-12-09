@@ -1,3 +1,4 @@
+import { Celebrate } from '../components/Celebrate'
 import { ArrowLeft, Flame, Heart, Lock, Unlock } from 'lucide-react'
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
@@ -45,6 +46,8 @@ export function Play() {
   const [dailyWin, setDailyWin] = useState<GameResult | null>(null)
   const [dailyStreak, setDailyStreak] = useState(0)
   const [coinsWon, setCoinsWon] = useState(0)
+  /** Counts wins, so each one gets its own burst of confetti over the game. */
+  const [winBursts, setWinBursts] = useState(0)
   const [lastRun, setLastRun] = useState<{ score: number; won: boolean; passed?: boolean } | null>(null)
   // Levels: only for the score-chase games, and never for a daily challenge or a friend's challenge link.
   const leveled = !!gameId && isLeveled(gameId) && !daily && !incoming
@@ -102,6 +105,7 @@ export function Play() {
       }
       setLastRun({ score: result.score, won: !!result.won, passed })
       setCoinsWon(coinsFor({ won: result.won, daily }))
+      if (result.won) setWinBursts((n) => n + 1)
     },
     [gameId, daily, leveled, level],
   )
@@ -168,6 +172,7 @@ export function Play() {
             <Game key={`${seed ?? ''}:${level}:${run}`} onFinish={finish} seed={seed} level={leveled ? level : undefined} computer={computer ?? undefined} />
           </Suspense>
         </GameBoundary>
+        {winBursts > 0 ? <Celebrate key={winBursts} active /> : null}
       </section>
       {coinsWon > 0 ? <p className="coin-earned" aria-live="polite">+{coinsWon} coins earned</p> : null}
       {meta.challenge && lastRun && seed ? (
