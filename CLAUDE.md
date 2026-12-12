@@ -1,4 +1,4 @@
-# GoVibeArcadia: working rules
+# GoVibeArcade: working rules
 
 Independent, free-to-play, local-first browser arcade. The long-term plan is in `docs/ROADMAP.md`.
 

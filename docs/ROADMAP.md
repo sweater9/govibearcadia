@@ -1,4 +1,4 @@
-# GoVibeArcadia Roadmap
+# GoVibeArcade Roadmap
 
 **Tagline:** Play Instantly. Explore Endlessly.
 
@@ -62,7 +62,7 @@ Highest priority after launch.
 
 | Feature | Priority |
 |---------|----------|
-| Arcadia Passport (local player profile: progress, achievements, stats) | P0 |
+| Arcade Passport (local player profile: progress, achievements, stats) | P0 |
 | XP and levels | P0 |
 | Daily challenges (deterministic, seeded by date) | P0 |
 | Daily streaks | P0 |

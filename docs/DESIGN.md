@@ -1,6 +1,6 @@
-# DESIGN.md: GoVibeArcadia
+# DESIGN.md: GoVibeArcade
 
-Direction: warm and soft (replaced the earlier midnight/neon look). Cream ground (`--bg #faf3e8`), brown ink (`--text #3b2a1e`), one terracotta for actions (`--primary #b4542c`), a darker amber used sparingly, sage for success, no glows or neon, and a grotesque display face with no gradient text. Light page chrome; game boards that need contrast (snake, pong, bricks, board games) use a warm dark brown surface. Theme choices (ocean, forest, ember) keep working with darker primaries. Source of truth for the canvas "GoVibeArcadia Redesign".
+Direction: warm and soft (replaced the earlier midnight/neon look). Cream ground (`--bg #faf3e8`), brown ink (`--text #3b2a1e`), one terracotta for actions (`--primary #b4542c`), a darker amber used sparingly, sage for success, no glows or neon, and a grotesque display face with no gradient text. Light page chrome; game boards that need contrast (snake, pong, bricks, board games) use a warm dark brown surface. Theme choices (ocean, forest, ember) keep working with darker primaries. Source of truth for the canvas "GoVibeArcade Redesign".
 
 Note: not based on real-site references. Choices follow the brief and what exists on the live site.
 
@@ -80,7 +80,7 @@ Measure: paragraphs max 34em. Headline max 12ch in the hero.
 - Board well: --surface-inset, 1px --border, 16px radius, 12px padding.
 - Leaderboard: top three as cards (rank 1 has an amber border), ranks 4+ as rows with rank, nickname, date and score. Filter by game with chips.
 - Inputs: --surface-inset, 1px --border, 6px radius, 44px high, placeholder --text-muted.
-- Navigation: wordmark left (GoVibe in --text, Arcadia in --primary), links in --text-muted, current page underlined in --primary, Online status chip, one primary button on the home page.
+- Navigation: wordmark left (GoVibe in --text, Arcade in --primary), links in --text-muted, current page underlined in --primary, Online status chip, one primary button on the home page.
 - Footer: --surface-inset, one line of reassurance copy, a few links.
 - Focus: 2px --primary outline, 2px offset, on every interactive element.
 
