@@ -318,8 +318,23 @@ const apexSprint: Cover = () => <g>
   <circle cx="122" cy="26" r="5.5" fill="#ffb347" /><circle cx="108" cy="21" r="5.5" fill="#ff4f6d" stroke="#fff" strokeWidth="1.6" />
 </g>
 
+/** Solaris Rush: a sunset coast road with palms and a sports car heading for the horizon. */
+const solarisRush: Cover = () => <g>
+  <rect width="160" height="90" fill="#2b8fc4" />
+  <rect y="46" width="160" height="44" fill="#1b6ca8" />
+  <circle cx="118" cy="40" r="14" fill="#ffb066" />
+  <rect y="40" width="160" height="8" fill="#ff9a62" opacity=".55" />
+  <path d="M-10 90L72 46H88L170 90Z" fill="#3a4250" />
+  <path d="M80 90L80 46" stroke="#fff" strokeWidth="2" strokeDasharray="5 6" />
+  <path d="M-10 90L72 46" stroke="#d8352f" strokeWidth="3" />
+  <path d="M170 90L88 46" stroke="#f1f1f1" strokeWidth="3" />
+  <path d="M26 56c0-12 4-18 4-18s2 6 -4 18z" fill="#2e7d4f" /><path d="M24 56L28 36M28 36l-8 4M28 36l8 3M28 36l-5-7M28 36l6-6" stroke="#2e7d4f" strokeWidth="3" strokeLinecap="round" fill="none" />
+  <g transform="translate(66 62)"><rect width="28" height="10" rx="3" fill="#e0453a" /><rect x="5" y="-5" width="18" height="7" rx="2" fill="#9ad8ff" /><circle cx="6" cy="11" r="3.5" fill="#10141c" /><circle cx="22" cy="11" r="3.5" fill="#10141c" /></g>
+</g>
+
 export const ARCADE_COVERS: Record<string, Cover> = {
   'apex-sprint': apexSprint,
+  'solaris-rush': solarisRush,
   cricket,
   'stack-tower': stackTower,
   'lane-hopper': laneHopper,

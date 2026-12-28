@@ -20,3 +20,9 @@ THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRI
 AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Solaris Rush (embedded game bundle)
+
+`public/games/solaris-rush/` is a pre-built web bundle added as supplied, with no source in this repository. It
+bundles Three.js (MIT License, Copyright 2010-2025 Three.js Authors, https://threejs.org), whose licence text is
+kept in the bundle's own header comments. The bundle makes no network requests and uses system fonts.

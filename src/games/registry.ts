@@ -743,6 +743,18 @@ export const registry: GameEntry[] = [
     },
     Component: lazy(() => import('./ApexSprint').then((m) => ({ default: m.ApexSprint }))),
   },
+  {
+    meta: {
+      id: 'solaris-rush',
+      title: 'Solaris Rush',
+      description: 'A fast 3D coastal arcade racer. Steer, drift through the corners and save your nitro for the straights as you chase the checkered flag along the Turquoise Coast.',
+      category: 'Arcade',
+      accent: 'from-orange-400 to-cyan-400',
+      glyph: '🌴',
+      estimated: '2–5 min',
+    },
+    Component: lazy(() => import('./SolarisRush').then((m) => ({ default: m.SolarisRush }))),
+  },
 ]
 
 export const getGame = (id?: string): GameEntry | undefined => registry.find((entry) => entry.meta.id === id)

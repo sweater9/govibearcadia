@@ -46,7 +46,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       // Multiplayer lives behind /api (a Worker); the service worker must never answer those requests.
-      workbox: { navigateFallbackDenylist: [/^\/api\//, /^\/(robots\.txt|sitemap\.xml|og-image\.png)$/], globPatterns: ['**/*.{js,css,html,woff2}'], globIgnores: ['play/**'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
+      workbox: { navigateFallbackDenylist: [/^\/api\//, /^\/games\//, /^\/(robots\.txt|sitemap\.xml|og-image\.png)$/], globPatterns: ['**/*.{js,css,html,woff2}'], globIgnores: ['play/**'], maximumFileSizeToCacheInBytes: 4 * 1024 * 1024 },
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'GoVibeArcade',

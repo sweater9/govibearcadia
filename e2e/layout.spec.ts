@@ -29,6 +29,7 @@ const PLAY_AREA = {
   'neon-circuit': '.nc-board',
   cricket: '.cri-field',
   'apex-sprint': '.ax-field',
+  'solaris-rush': '.sr-embed',
   'pixel-run': '.pr-field',
   'gravity-flip': '.gf',
   vibeline: '.vl',
