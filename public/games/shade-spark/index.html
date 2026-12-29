@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Shade &amp; Spark — Neon Stealth</title>
+  <link rel="stylesheet" href="./shade-spark.css" />
+</head>
+<body>
+  <div id="shell">
+    <div id="hud">
+      <div class="hud-group">
+        <span class="hud-pill">SEC <b id="hud-sector">1</b></span>
+        <span class="hud-pill">NODES <b id="hud-nodes">0/0</b></span>
+        <span class="hud-pill">BEST <b id="hud-best">1</b></span>
+      </div>
+      <div class="hud-group">
+        <span class="hud-pill">DASH <span id="dash-bar"><div id="dash-fill"></div></span></span>
+        <button id="edit-btn" type="button">STUDIO</button>
+        <button id="mute-btn" type="button">SFX ON</button>
+      </div>
+    </div>
+
+    <div id="editor-bar">
+      <div class="ed-group">
+        <button class="ed-btn selected" data-tool="wall" type="button">WALL</button>
+        <button class="ed-btn" data-tool="erase" type="button">ERASE</button>
+        <button class="ed-btn" data-tool="node" type="button">NODE ◆</button>
+        <button class="ed-btn" data-tool="enemy" type="button">DRONE ●</button>
+      </div>
+      <div class="ed-group">
+        <button class="ed-btn" id="ed-open" type="button">OPEN</button>
+        <button class="ed-btn" id="ed-dense" type="button">DENSE</button>
+        <button class="ed-btn" id="ed-save" type="button">SAVE</button>
+        <button class="ed-btn" id="ed-load" type="button">LOAD</button>
+        <button class="ed-btn run" id="ed-play" type="button">RUN ▶</button>
+      </div>
+    </div>
+
+    <div id="canvas-wrap">
+      <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+      <div id="start-overlay" class="overlay">
+        <h1>Shade &amp; Spark</h1>
+        <p>Slip through sentinel sightlines, hack every golden <strong>Data Node</strong>, then reach the glowing <strong>Exit Gate</strong>. Use walls as cover and tap <strong>Dash</strong> to cross open gaps.</p>
+        <button id="startBtn" class="btn-primary" type="button">Start Infiltration</button>
+      </div>
+
+      <div id="status-overlay" class="overlay hidden">
+        <h1 id="status-title">Detected</h1>
+        <p id="status-sub">A sentinel drone locked onto your signal.</p>
+        <button id="status-btn" class="btn-primary" type="button">Retry Sector</button>
+      </div>
+
+      <div id="touch-controls">
+        <div class="dpad">
+          <span></span>
+          <button class="tbtn" data-key="ArrowUp" type="button">▲</button>
+          <span></span>
+          <button class="tbtn" data-key="ArrowLeft" type="button">◀</button>
+          <span></span>
+          <button class="tbtn" data-key="ArrowRight" type="button">▶</button>
+          <span></span>
+          <button class="tbtn" data-key="ArrowDown" type="button">▼</button>
+          <span></span>
+        </div>
+        <button class="tbtn dash" data-dash="1" type="button">DASH</button>
+      </div>
+    </div>
+
+    <div id="controls-hint">WASD / Arrows: Move · Space / Shift: Shade Dash · M: Mute · R: Restart</div>
+  </div>
+
+  <script src="./shade-spark.js"></script>
+</body>
+</html>

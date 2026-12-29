@@ -9,6 +9,8 @@ export type GameMeta = {
   accent: string
   glyph: string
   estimated: string
+  /** Recently added: shown with a New badge. */
+  isNew?: boolean
   /** Made for this arcade rather than a classic: shown with an Original badge. */
   original?: boolean
   /** Eligible for the daily challenge: seeded, solvable, and reports `won`. */

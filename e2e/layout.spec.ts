@@ -30,6 +30,7 @@ const PLAY_AREA = {
   cricket: '.cri-field',
   'apex-sprint': '.ax-field',
   'solaris-rush': '.sr-embed',
+  'shade-spark': '.ss-wrap',
   'pixel-run': '.pr-field',
   'gravity-flip': '.gf',
   vibeline: '.vl',

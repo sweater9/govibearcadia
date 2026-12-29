@@ -1,0 +1,286 @@
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 20%, #10202e 0%, #090d14 60%, #040609 100%);
+      color: #dffef7;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #shell {
+      position: relative;
+      width: min(96vw, 840px, calc((100dvh - 104px) * 4 / 3));
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    }
+
+    #hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: rgba(8, 16, 26, 0.78);
+      border: 1px solid rgba(0, 255, 213, 0.22);
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #8afbe7;
+      font-weight: 700;
+    }
+
+    .hud-pill b {
+      color: #fff;
+    }
+
+    #dash-bar {
+      width: 68px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    #dash-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00f5ff, #00ff9d);
+      transition: width 60ms linear;
+    }
+
+    #mute-btn, #edit-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #c8fff4;
+      border: 1px solid rgba(0, 255, 213, 0.28);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    #edit-btn.active {
+      background: rgba(255, 224, 102, 0.22);
+      border-color: rgba(255, 224, 102, 0.72);
+      color: #ffe066;
+    }
+
+    #editor-bar {
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(10, 20, 32, 0.88);
+      border: 1px solid rgba(255, 224, 102, 0.34);
+      font-size: 11px;
+    }
+
+    #editor-bar.active {
+      display: flex;
+    }
+
+    .ed-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ed-btn {
+      background: rgba(255, 255, 255, 0.07);
+      color: #d7fff6;
+      border: 1px solid rgba(155, 224, 255, 0.22);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ed-btn.selected {
+      background: rgba(0, 245, 255, 0.22);
+      border-color: #00f5ff;
+      color: #fff;
+    }
+
+    .ed-btn.run {
+      background: linear-gradient(135deg, #00ff9d, #00e5ff);
+      color: #04131c;
+      border-color: transparent;
+    }
+
+    #canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 255, 0.28);
+      box-shadow: 0 0 36px rgba(0, 255, 213, 0.16), 0 18px 40px rgba(0, 0, 0, 0.55);
+      background: #0a0f16;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 20px;
+      background: rgba(5, 10, 18, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 44px);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #00f5ff, #00ff9d, #ffe066);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 24px rgba(0, 255, 213, 0.25);
+    }
+
+    .overlay p {
+      margin: 0;
+      max-width: 460px;
+      color: rgba(220, 245, 240, 0.82);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .btn-primary {
+      margin-top: 6px;
+      padding: 13px 34px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00ff9d, #00e5ff);
+      color: #04131c;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(0, 255, 180, 0.35);
+      transition: transform 100ms ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.95);
+    }
+
+    #controls-hint {
+      font-size: 11px;
+      color: rgba(180, 225, 220, 0.6);
+      text-align: center;
+      letter-spacing: 0.04em;
+    }
+
+    /* Mobile Touch Controls */
+    #touch-controls {
+      display: none;
+      position: absolute;
+      inset: auto 10px 10px 10px;
+      align-items: flex-end;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    @media (pointer: coarse), (max-width: 720px) {
+      #touch-controls.active {
+        display: flex;
+      }
+      #controls-hint {
+        display: none;
+      }
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 44px);
+      grid-template-rows: repeat(3, 44px);
+      gap: 4px;
+      pointer-events: none;
+    }
+
+    .tbtn {
+      pointer-events: auto;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 255, 213, 0.35);
+      background: rgba(8, 22, 34, 0.62);
+      color: #c8fff4;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      touch-action: none;
+    }
+
+    .tbtn.dash {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      border-color: rgba(0, 245, 255, 0.6);
+      background: rgba(0, 180, 210, 0.34);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+    }
+/* Narrow frames (phones): let the status bar wrap instead of running off the edge. */
+@media (max-width: 720px) {
+  #hud { flex-wrap: wrap; justify-content: center; padding: 6px 8px; font-size: 11px; gap: 4px 8px; }
+  .hud-group { gap: 8px; flex-wrap: wrap; justify-content: center; }
+  #dash-bar { width: 44px; }
+}

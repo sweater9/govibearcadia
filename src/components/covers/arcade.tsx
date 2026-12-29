@@ -318,6 +318,17 @@ const apexSprint: Cover = () => <g>
   <circle cx="122" cy="26" r="5.5" fill="#ffb347" /><circle cx="108" cy="21" r="5.5" fill="#ff4f6d" stroke="#fff" strokeWidth="1.6" />
 </g>
 
+/** Shade & Spark: a dark neon grid with a sentinel's vision cone sweeping towards a cyan runner. */
+const shadeSpark: Cover = () => <g>
+  <rect width="160" height="90" fill="#080e16" />
+  <path d="M0 30H160M0 60H160M40 0V90M80 0V90M120 0V90" stroke="#00ffd5" strokeOpacity=".1" />
+  <rect x="96" y="10" width="20" height="20" fill="#152233" stroke="#00f5ff" strokeOpacity=".4" /><rect x="20" y="62" width="40" height="18" fill="#152233" stroke="#00f5ff" strokeOpacity=".4" />
+  <path d="M128 40L64 24L64 64Z" fill="#ffc43d" opacity=".28" />
+  <circle cx="128" cy="44" r="8" fill="#ff5252" /><circle cx="123" cy="44" r="2.5" fill="#fff" />
+  <circle cx="40" cy="44" r="7" fill="#00f5ff" /><circle cx="43" cy="44" r="3" fill="#fff" />
+  <rect x="76" y="68" width="9" height="9" fill="#ffe066" transform="rotate(45 80 72)" />
+</g>
+
 /** Solaris Rush: a sunset coast road with palms and a sports car heading for the horizon. */
 const solarisRush: Cover = () => <g>
   <rect width="160" height="90" fill="#2b8fc4" />
@@ -334,6 +345,7 @@ const solarisRush: Cover = () => <g>
 
 export const ARCADE_COVERS: Record<string, Cover> = {
   'apex-sprint': apexSprint,
+  'shade-spark': shadeSpark,
   'solaris-rush': solarisRush,
   cricket,
   'stack-tower': stackTower,

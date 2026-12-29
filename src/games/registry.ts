@@ -745,6 +745,19 @@ export const registry: GameEntry[] = [
   },
   {
     meta: {
+      id: 'shade-spark',
+      title: 'Shade & Spark',
+      description: 'A neon stealth game. Slip past sentinel drones, hack every data node and reach the exit gate, using walls as cover and a dash to cross open gaps.',
+      category: 'Arcade',
+      accent: 'from-cyan-400 to-emerald-400',
+      glyph: '🛰️',
+      estimated: '2–5 min',
+      isNew: true,
+    },
+    Component: lazy(() => import('./ShadeSpark').then((m) => ({ default: m.ShadeSpark }))),
+  },
+  {
+    meta: {
       id: 'solaris-rush',
       title: 'Solaris Rush',
       description: 'A fast 3D coastal arcade racer. Steer, drift through the corners and save your nitro for the straights as you chase the checkered flag along the Turquoise Coast.',

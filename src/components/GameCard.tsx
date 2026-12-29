@@ -18,6 +18,7 @@ export function GameCard({ game, favorite, onFavorite }: { game: GameMeta; favor
           {game.category} · {game.estimated}
         </span>
         <span className="badges">
+          {game.isNew ? <em className="badge badge-new">New</em> : null}
           {game.original ? <em className="badge badge-original">Original</em> : null}
           {online ? <em className="badge badge-online online-badge">Online</em> : null}
         </span>
