@@ -7,6 +7,8 @@ import {
   BULLET_H, BULLET_W, ENEMY_H, ENEMY_W, H, SHIP_H, SHIP_W, SHIP_Y, SHOT_W, W, WAVES,
   aliveCount, enemyPos, moveShip, newGame, start, step, type DefenderState,
 } from './defender/rules'
+import { DefenderCanvas } from './defender/DefenderCanvas'
+import './defender/defender.css'
 
 /** Physics runs at a fixed rate, whatever the frame rate. */
 const FIXED_MS = 1000 / 120
@@ -160,17 +162,22 @@ export function SpaceDefender({ onFinish, seed, level = 1 }: GameProps) {
           <RotateCcw size={15} />
         </button>
       </div>
+      {/* The whole stage aims the ship; past the field's walls it simply stops at the edge. */}
+      <div
+        className="sd-stage"
+        onPointerMove={pointerTo}
+        onPointerDown={(e) => {
+          pointerTo(e)
+          begin()
+        }}
+      >
+      <DefenderCanvas state={current} frozen={paused} field={field} />
       <div
         ref={field}
         className="sd-field"
         role="group"
         aria-label={`Space Defender field, ${alive} invaders left`}
         data-status={paused && game.status === 'playing' ? 'paused' : game.status}
-        onPointerMove={pointerTo}
-        onPointerDown={(e) => {
-          pointerTo(e)
-          begin()
-        }}
       >
         {game.enemies.map((up, i) => {
           if (!up) return null
@@ -199,6 +206,7 @@ export function SpaceDefender({ onFinish, seed, level = 1 }: GameProps) {
         />
         {game.status === 'ready' ? <div className="sd-hint">Move to aim, then tap, click or press Space. Your ship fires on its own.</div> : null}
         {paused && game.status === 'playing' ? <div className="sd-hint">Paused</div> : null}
+      </div>
       </div>
       <p className="game-help">Mouse or finger moves the ship; ←/→ or A/D too. Clear {WAVES} waves to win.</p>
       {over ? (

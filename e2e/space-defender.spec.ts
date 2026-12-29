@@ -86,6 +86,8 @@ test('a touch tap moves the ship there and starts the fight', async ({ page, isM
 })
 
 test('an unattended ship is overrun; the run is saved once and Play again starts clean', async ({ page, isMobile }) => {
+  // Minutes of play are stepped through frame by frame, and every frame is painted without a GPU here.
+  test.setTimeout(90_000)
   await open(page)
   if (isMobile) {
     const { x, y } = await fieldPoint(page, 0.97)
@@ -108,4 +110,32 @@ test('an unattended ship is overrun; the run is saved once and Play again starts
   await expect(page.getByLabel('3 lives')).toBeVisible()
   expect(await enemies(page)).toBe(24)
   await expectRows(page, 'history', 1)
+})
+
+test('the picture fills the panel at full sharpness, without sideways scroll', async ({ page }) => {
+  await page.goto('/play/space-defender')
+  const canvas = page.locator('.sd-canvas')
+  await expect.poll(() => canvas.evaluate((c: HTMLCanvasElement) => c.width / c.getBoundingClientRect().width)).toBeGreaterThan(0.99 * Math.min(2, await page.evaluate(() => devicePixelRatio)))
+  const shell = (await page.locator('.game-shell').boundingBox())!
+  const box = (await canvas.boundingBox())!
+  expect(box.width).toBeGreaterThan(shell.width * 0.85)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})
+
+test('aiming past the side wall keeps the ship at the edge', async ({ page, isMobile }) => {
+  test.skip(!!isMobile, 'the field spans a phone screen')
+  await open(page)
+  const stage = (await page.locator('.sd-stage').boundingBox())!
+  await page.mouse.move(stage.x + 8, stage.y + stage.height * 0.8)
+  expect(await num(page, '.sd-ship', 'data-x')).toBe(13)
+})
+
+test('with reduced motion the sky and invaders hold still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/play/space-defender')
+  const shot = () => page.locator('.sd-canvas').evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  await page.waitForTimeout(500)
+  const first = await shot()
+  await page.waitForTimeout(700)
+  expect(await shot()).toBe(first)
 })
