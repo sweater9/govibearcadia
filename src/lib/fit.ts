@@ -20,7 +20,8 @@ export type Fit = {
 }
 
 export const FITS: Partial<Record<GameId, Fit>> = {
-  'neon-merge': { board: '.merge-board' },
+  // The pad under these two is an extra for a mouse, so it may sit below the fold.
+  'neon-merge': { board: '.merge-board', controls: '.game-toolbar button' },
   'memory-grid': { board: '.memory-grid' },
   minesweeper: { board: '.mines-grid' },
   'neon-snake': { board: '.snake-board' },
@@ -64,7 +65,7 @@ export const FITS: Partial<Record<GameId, Fit>> = {
   'mole-mash': { board: '.mm-board', prop: '--s' },
   chess: { board: '.ch-board', prop: '--b', below: 40 },
   ludo: { board: '.ld-board', below: 60 },
-  'maze-runner': { board: '.mz-board' },
+  'maze-runner': { board: '.mz-board', controls: '.game-toolbar button' },
 }
 
 const EDGE = 16

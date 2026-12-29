@@ -29,6 +29,7 @@ async function finishTrip(page: Page, afterFirstRoll?: () => Promise<void>) {
 test('plays a complete match offline, resumes after a reload and records the result once', async ({ page, context }) => {
   test.setTimeout(240_000) // each human roll now walks the piece square by square
   await page.goto('/')
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
   await context.setOffline(true)
   await page.goto('/play/world-trip?seed=trip-test')

@@ -8,6 +8,7 @@ test('the seeded deal is the one the rules produce: your two cards and the blind
   await page.goto(`/play/poker?seed=${seed}`)
   await page.getByLabel('Opponents').selectOption('2')
   await page.getByRole('button', { name: 'Start tournament' }).click()
+  await expect(page.locator('.pk-me .pk-card')).toHaveCount(2)
   const labels = await page.locator('.pk-me .pk-card').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
   expect(labels).toHaveLength(2)
   const names = s.players[0].hole.map(cardName)
