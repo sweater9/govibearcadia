@@ -15,7 +15,7 @@
       overflow: hidden;
       background: radial-gradient(circle at 50% 20%, #10202e 0%, #090d14 60%, #040609 100%);
       color: #dffef7;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -223,7 +223,7 @@
 
     #controls-hint {
       font-size: 11px;
-      color: rgba(180, 225, 220, 0.6);
+      color: rgba(205, 238, 233, 0.86);
       text-align: center;
       letter-spacing: 0.04em;
     }

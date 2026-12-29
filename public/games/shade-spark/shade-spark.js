@@ -32,7 +32,9 @@
       let usingCustomMap = false;
       let sector = 1;
       let bestSector = Math.max(1, parseInt(localStorage.getItem(BEST_KEY) || '1', 10) || 1);
+      // The arcade keeps one sound setting for every game; start from it so the label tells the truth.
       let muted = false;
+      try { muted = localStorage.getItem('govibearcadia.sound') !== 'on'; } catch {}
       let elapsed = 0;
 
       const keys = Object.create(null);
@@ -918,6 +920,7 @@
       startBtn.addEventListener('click', () => { usingCustomMap = false; startGame(false); });
       statusBtn.addEventListener('click', () => startGame(false));
 
+      muteBtn.textContent = muted ? 'SFX OFF' : 'SFX ON';
       // Initialize preview map behind start screen
       generateSector(sector);
       requestAnimationFrame(loop);

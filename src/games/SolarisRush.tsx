@@ -1,4 +1,4 @@
-import { useCallback, useRef, type ComponentType } from 'react'
+import { useCallback, useMemo, useRef, useState, type ComponentType } from 'react'
 import { Maximize2 } from 'lucide-react'
 import type { GameProps } from '../types'
 import './solaris/solaris.css'
@@ -11,6 +11,16 @@ import './solaris/solaris.css'
 export const SolarisRush: ComponentType<GameProps> = () => {
   const wrap = useRef<HTMLDivElement>(null)
   const frame = useRef<HTMLIFrameElement>(null)
+  const [loaded, setLoaded] = useState(false)
+  // The 3D view needs WebGL; say so plainly if this browser has none, rather than showing a blank frame.
+  const webgl = useMemo(() => {
+    try {
+      const c = document.createElement('canvas')
+      return !!(c.getContext('webgl2') || c.getContext('webgl'))
+    } catch {
+      return false
+    }
+  }, [])
 
   // Keys only reach the game while its frame has focus.
   const focusGame = useCallback(() => frame.current?.contentWindow?.focus(), [])
@@ -28,8 +38,9 @@ export const SolarisRush: ComponentType<GameProps> = () => {
           src="/games/solaris-rush/index.html"
           allow="autoplay; fullscreen"
           sandbox="allow-scripts allow-same-origin"
-          onLoad={focusGame}
+          onLoad={() => { setLoaded(true); focusGame() }}
         />
+        {!loaded || !webgl ? <div className="sr-loading" role="status">{webgl ? 'Loading Solaris Rush…' : 'Solaris Rush needs WebGL, which this browser has turned off or does not support. Try another browser or device.'}</div> : null}
       </div>
       <button type="button" className="btn btn-ghost sr-full" onClick={fullscreen}>
         <Maximize2 size={16} aria-hidden="true" /> Full screen

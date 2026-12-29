@@ -39,12 +39,15 @@ test('keys turn the ship, pause freezes it, and the touch buttons work', async (
   expect(await field.getAttribute('data-angle')).toBe(angle)
   await page.keyboard.press('p')
   await expect(field).toHaveAttribute('data-status', 'playing')
-  const before = Number(await field.getAttribute('data-angle'))
-  const left = page.getByRole('button', { name: 'Turn left' })
-  const box = (await left.boundingBox())!
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-  await page.mouse.down()
-  await page.clock.runFor(300)
-  await page.mouse.up()
-  expect(Number(await field.getAttribute('data-angle'))).toBeLessThan(before)
+  // The on-screen buttons are for touch screens and are hidden for a mouse, so only the phone project holds one.
+  if (test.info().project.name === 'phone') {
+    const before = Number(await field.getAttribute('data-angle'))
+    const left = page.getByRole('button', { name: 'Turn left' })
+    const box = (await left.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.clock.runFor(300)
+    await page.mouse.up()
+    expect(Number(await field.getAttribute('data-angle'))).toBeLessThan(before)
+  }
 })

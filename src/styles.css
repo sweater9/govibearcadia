@@ -1015,3 +1015,10 @@ html[data-input="pad"] :focus{outline:3px solid var(--primary);outline-offset:3p
 .thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff2e 50%,transparent 65%);transform:translateX(-120%);pointer-events:none}
 .game-card:hover .thumb::after,.game-card:focus-within .thumb::after{transform:translateX(120%);transition:transform .7s ease}
 @media(prefers-reduced-motion:reduce){.ax-field[data-shake=true] .ax-view{animation:none}.thumb::after{display:none}}
+
+/* Phone controls only show on touch devices: a mouse and keyboard already have the keys. */
+@media (hover:hover) and (pointer:fine){.dpad,.aa-pad,.mz-tilt{display:none!important}}
+
+/* Start hints sit in a dark strip at the bottom of the board, so they stay readable and never cover the snake, ball or ship. */
+.snake-hint{inset:auto 10px 10px;display:block;place-items:unset;background:#0a0f17ea;color:#eaf1fb;border-radius:10px;padding:8px 12px;font-size:13px}
+.brk-hint,.pong-hint,.sd-hint{top:auto;bottom:10px;left:10px;right:10px;background:#0a0f17ea;color:#eaf1fb;border-radius:10px;padding:8px 12px}
