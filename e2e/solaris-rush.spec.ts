@@ -17,6 +17,8 @@ test('Solaris Rush loads in its frame, starts a race and makes no outside reques
   await page.goto('/play/solaris-rush')
   const frame = page.frameLocator('iframe[title^="Solaris Rush"]')
   await expect(frame.getByText('SOLARIS RUSH').first()).toBeVisible({ timeout: 30_000 })
+  // The Share button's script is a separate file, so the strict CSP lets it run.
+  await expect(frame.getByRole('button', { name: /share/i })).toBeVisible()
   await frame.getByRole('button', { name: 'PLAY' }).click()
   // The race HUD appears once the countdown is over.
   await expect(frame.getByRole('button', { name: 'NITRO' })).toBeVisible({ timeout: 20_000 })

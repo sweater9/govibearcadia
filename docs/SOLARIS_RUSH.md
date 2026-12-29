@@ -8,7 +8,7 @@ the files exactly as supplied (`index.html` plus `assets/`). There is no source 
 - `src/games/SolarisRush.tsx` shows it in a same-origin `<iframe>` (`/games/solaris-rush/index.html`) with a full-screen button.
 - `public/_headers` allows framing for `/games/solaris-rush/*` only (`X-Frame-Options: SAMEORIGIN`, `frame-ancestors 'self'`);
   every other page keeps `DENY` / `'none'`.
-- The service worker precaches the bundle, so it works offline. Its size is about 770 KB.
+- The service worker precaches the bundle, so it works offline. Its size is about 770 KB. The page has a Share button (its script is `share.js`, kept out of the HTML so the strict CSP holds); it shares the arcade link only.
 - Checked at the time of adding: no requests outside the arcade's own origin, no analytics, fonts fall back to system fonts.
 
 ## What it does not do
