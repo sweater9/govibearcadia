@@ -4,6 +4,7 @@ import type { GameProps } from '../types'
 import { BOARD, CELLS, CENTRE_COST, GRID, GROUP_COLOURS, isClaimable, type Space } from './worldtrip/board'
 import { actor, chooseAction } from './worldtrip/bot'
 import { PLAYER_COLOURS } from './worldtrip/colours'
+import { BoardCanvas } from './worldtrip/BoardCanvas'
 import { Deed } from './worldtrip/Deed'
 import { LandmarkArt } from './worldtrip/Landmark'
 import { activePlayer, ALLOWANCE, applyAction, AUCTION_STEP, canBuildCentre, canMortgage, canRedeem, DEFAULT_TURNS, feeAt, HOTEL_FEE, MAX_PLAYERS, MIN_PLAYERS, money, mortgageValue, newGame, offerProblem, redeemCost, standings, START_CASH, TURN_CHOICES, type Action, type State } from './worldtrip/rules'
@@ -26,6 +27,7 @@ function Die({ n }: { n: number }) {
 function Board({ state, selected, onSelect, status, name }: { state: State; selected: number; onSelect: (i: number) => void; status: string; name: (i: number) => string }) {
   const current = activePlayer(state)
   return <ol className="wt-board" aria-label="Board in travel order">
+    <li style={{ display: 'contents' }} aria-hidden="true"><BoardCanvas state={state} selected={selected} current={current} codes={BOARD.map(code)} /></li>
     {BOARD.map((space, i) => {
       const [row, col] = CELLS[i]
       const holding = state.holdings[i]
