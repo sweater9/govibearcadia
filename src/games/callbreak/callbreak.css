@@ -26,5 +26,6 @@
 .cb-over table{border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
 .cb-over th,.cb-over td{padding:3px 8px;text-align:right;color:#b9cade;font-weight:500}
 .cb-total th,.cb-total td{color:#7fd8ff;font-weight:700;border-top:1px solid #2a3f58}
-@media (max-height:820px){.play-page:has(.cb) .play-head{margin-bottom:0}.play-page:has(.cb) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.cb) .eyebrow{display:none}}
+/* Phones only: the short header leaves room for the board. */
+@media (max-width:700px) and (max-height:820px){.play-page:has(.cb) .play-head{margin-bottom:0}.play-page:has(.cb) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.cb) .eyebrow{display:none}}
 @media (prefers-reduced-motion:reduce){.cb-card{transition:none}}

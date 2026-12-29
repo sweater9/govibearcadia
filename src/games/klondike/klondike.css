@@ -30,5 +30,6 @@
 .kl-help{margin:0;color:#8ea2ba;font-size:.82rem;text-align:center}
 @media (max-height:760px){.kl-help{display:none}.kl{gap:8px}}
 @media (prefers-reduced-motion:no-preference){.kl-card{transition:box-shadow .12s ease}}
-@media (max-height:820px){.play-page:has(.kl) .play-head{margin-bottom:0}.play-page:has(.kl) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.kl) .eyebrow{display:none}}
+/* Phones only: the short header leaves room for the board. */
+@media (max-width:700px) and (max-height:820px){.play-page:has(.kl) .play-head{margin-bottom:0}.play-page:has(.kl) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.kl) .eyebrow{display:none}}
 @media (max-width:600px){.kl{--w:clamp(30px,min(calc((100vw - 52px) / 8.8),calc((100dvh - 275px) / 10.3)),86px)}}

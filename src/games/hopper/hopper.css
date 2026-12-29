@@ -15,5 +15,6 @@
 .hp-over strong{font-size:1.5rem}.hp-over span{font-size:.9rem;color:#b9cade}
 .hp-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:calc(var(--h) * 7 / 9);max-width:100%}
 .hp-pad button{min-height:52px;border-radius:12px;background:#16263a;border:1px solid #2e4764;color:#d8f3ff;font-size:1.2rem;touch-action:manipulation}
-@media (max-height:820px){.play-page:has(.hp) .play-head{margin-bottom:0}.play-page:has(.hp) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.hp) .eyebrow{display:none}}
+/* Phones only: the short header leaves room for the board. */
+@media (max-width:700px) and (max-height:820px){.play-page:has(.hp) .play-head{margin-bottom:0}.play-page:has(.hp) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.hp) .eyebrow{display:none}}
 @media (prefers-reduced-motion:reduce){.hp-me{transition:none}}

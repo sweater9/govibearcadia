@@ -85,6 +85,16 @@ export function ApexSprint({ onFinish, seed }: GameProps) {
       const t = ticking ? Math.min(1, (performance.now() - sn.at) / TICK_MS) : 1
       const mix = (a: number, b: number) => a + (b - a) * t
       const steer = held.current.left === held.current.right ? 0 : held.current.left ? -1 : 1
+      // Draw at the screen's own sharpness, whatever size the board is shown at.
+      const view = canvas.current
+      if (view?.clientWidth) {
+        const w = Math.round(view.clientWidth * Math.min(2, window.devicePixelRatio || 1))
+        if (view.width !== w) {
+          view.width = w
+          view.height = Math.round((w * VIEW_H) / VIEW_W)
+        }
+        ctx.setTransform(w / VIEW_W, 0, 0, w / VIEW_W, 0, 0)
+      }
       drawFrame(ctx, track, {
         s: mix(sn.prev.s, sn.cur.s),
         lat: mix(sn.prev.lat, sn.cur.lat),

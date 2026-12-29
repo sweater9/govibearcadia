@@ -29,6 +29,8 @@
 .td-over strong{font-size:1.3rem}.td-over span{font-size:.85rem;color:#b9cade;max-width:46ch}
 .td-levels{display:flex;gap:6px}
 .td-info{display:flex;gap:10px;align-items:center;justify-content:center;min-height:30px;color:#9fb2c8;font-size:.9rem}
-@media (max-height:820px){.play-page:has(.td) .play-head{margin-bottom:0}.play-page:has(.td) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.td) .eyebrow{display:none}.td{--h:clamp(190px,calc(100dvh - 380px),480px);gap:6px}}
+/* Phones only: the short header leaves room for the board. */
+@media (max-width:700px) and (max-height:820px){.play-page:has(.td) .play-head{margin-bottom:0}.play-page:has(.td) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.td) .eyebrow{display:none}}
+@media (max-height:820px){.td{--h:clamp(190px,calc(100dvh - 380px),480px);gap:6px}}
 @media (max-width:520px){.td-over span{font-size:.75rem}.td-over{gap:5px;padding:8px}}
 .td-levels{pointer-events:auto}

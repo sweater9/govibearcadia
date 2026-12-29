@@ -8,7 +8,8 @@
 .mm-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:#08121a;color:#e9f6ff}
 .mm-over strong{font-size:1.5rem}.mm-over span{font-size:.9rem;color:#b9cade}
 @keyframes mm-up{from{transform:translateY(60%)}to{transform:none}}
-@media (max-height:820px){.play-page:has(.mm) .play-head{margin-bottom:0}.play-page:has(.mm) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.mm) .eyebrow{display:none}}
+/* Phones only: the short header leaves room for the board. */
+@media (max-width:700px) and (max-height:820px){.play-page:has(.mm) .play-head{margin-bottom:0}.play-page:has(.mm) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.mm) .eyebrow{display:none}}
 @media (prefers-reduced-motion:reduce){.mm-pop{animation:none}}
 
 .mm-target{position:relative;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#0f1a26;border:2px solid var(--mc);color:#f1f6ff;font-size:.9rem;overflow:hidden}

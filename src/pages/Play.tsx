@@ -1,6 +1,6 @@
 import { Celebrate } from '../components/Celebrate'
 import { ArrowLeft, Flame, Heart, Lock, Unlock } from 'lucide-react'
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { GameBoundary } from '../components/GameBoundary'
 import { getGame } from '../games/registry'
@@ -8,6 +8,7 @@ import { db, recordPlay, toggleFavorite } from '../lib/db'
 import { SoundToggle } from '../components/SoundToggle'
 import { attachGameSound } from '../lib/sound'
 import { attachGameEffects } from '../lib/effects'
+import { attachFit } from '../lib/fit'
 import { coinsFor } from '../lib/wallet'
 import { GameRow } from '../components/GameRow'
 import { games } from '../data/games'
@@ -23,7 +24,7 @@ import { getNick } from '../lib/online'
 import { usePageMeta } from '../lib/pageMeta'
 import { computerLabel, parseComputer } from '../lib/computerPlayers'
 import { dailyChallenge, shareDaily, streakBonus, summarise, today } from '../lib/passport'
-import type { GameResult } from '../types'
+import type { GameId, GameResult } from '../types'
 
 export function Play() {
   const { id } = useParams()
@@ -88,6 +89,8 @@ export function Play() {
 
   useEffect(() => (shellRef.current ? attachGameSound(shellRef.current) : undefined), [gameId])
   useEffect(() => (shellRef.current ? attachGameEffects(shellRef.current) : undefined), [gameId])
+  // Before the first paint, so the board never visibly jumps to its size.
+  useLayoutEffect(() => (shellRef.current && gameId ? attachFit(shellRef.current, gameId as GameId) : undefined), [gameId])
 
   const finish = useCallback(
     (result: GameResult) => {
