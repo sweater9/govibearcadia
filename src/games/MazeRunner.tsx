@@ -190,7 +190,7 @@ function Runner({ init, label, hint, dpad, seed, onEnd, onMenu, onRestart, overl
       <div className="mz-stage" data-x={hud.x} data-y={hud.y} data-steps={hud.steps} data-status={hud.status} data-hearts={hud.hearts} data-coins={hud.coins} data-pellets={hud.pel} data-keys={hud.keys}>
         <div className="mz-board" ref={boxRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
           <canvas ref={canvasRef} className="mz-canvas" role="img" aria-label={`Maze, ${l.w} by ${l.h}. You are at column ${hud.x + 1}, row ${hud.y + 1}. ${l.pellets.length ? 'Eat every pellet to clear the maze.' : `The exit is at column ${l.exit.x + 1}, row ${l.exit.y + 1}${l.fog ? ', but fog hides most of the maze' : ''}.`}`} />
-          {!hud.started && hud.status === 'playing' && !overlay ? <div className="mz-ready" role="status">{hint}<br />Eat every pellet. Press an arrow key or WASD, swipe, or use the pad to start.</div> : null}
+          {!hud.started && hud.status === 'playing' && !overlay ? <div className="mz-ready" role="status">{hint}<br />{/pellet/i.test(hint) ? '' : 'Eat every pellet. '}Press an arrow key or WASD, swipe, or use the pad to start.</div> : null}
           {paused ? (
             <div className="mz-overlay" role="dialog" aria-label="Paused">
               <h3>Paused</h3>

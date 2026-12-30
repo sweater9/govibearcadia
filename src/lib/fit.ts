@@ -40,7 +40,8 @@ export const FITS: Partial<Record<GameId, Fit>> = {
   'space-defender': { board: '.sd-field' },
   'asteroid-assault': { board: '.aa-field' },
   'rhythm-master': { board: '.rm-field', box: true },
-  'marble-maze': { board: '.mz-board' },
+  // The start hint stands beside these two boards.
+  'marble-maze': { board: '.mz-board', max: 620 },
   'neon-circuit': { board: '.nc-board' },
   cricket: { board: '.cri-field' },
   'apex-sprint': { board: '.ax-field' },
@@ -65,7 +66,7 @@ export const FITS: Partial<Record<GameId, Fit>> = {
   'mole-mash': { board: '.mm-board', prop: '--s' },
   chess: { board: '.ch-board', prop: '--b', below: 40 },
   ludo: { board: '.ld-board', below: 60 },
-  'maze-runner': { board: '.mz-board', controls: '.game-toolbar button' },
+  'maze-runner': { board: '.mz-board', max: 620, controls: '.game-toolbar button' },
 }
 
 const EDGE = 16

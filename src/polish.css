@@ -1,0 +1,67 @@
+/* One look for the parts every game shares. Game styles load later and set their own versions of these, so the
+   rules here start from .game-shell to win over them. */
+
+/* A button you cannot press looks flat and grey everywhere: never a dimmed copy of the live one. */
+.game-shell :is(.primary-btn,.secondary-btn,.game-toolbar button,[class$="-bar"]>button,[class$="-btns"]>button,.kl-btn,.ch-btn,.ng-btn,.cri-shot,.ax-btn):disabled{opacity:1;filter:none;box-shadow:none;transform:none;background:#1a2434;border:1px solid #2b3a50;color:#8495ab;cursor:not-allowed}
+
+/* Cards: only dim the ones you cannot play while there is one you can. At any other time the hand is simply yours to read. */
+.game-shell :is(button.du-card,button.sc-card,button.cb-card,button.ce-card):disabled{opacity:1;filter:none}
+.game-shell :has(>:is(button.du-card,button.sc-card,button.cb-card,button.ce-card):not(:disabled))>:is(button.du-card,button.sc-card,button.cb-card,button.ce-card):disabled{filter:brightness(.68)}
+
+/* One table for every card game. */
+.game-shell{--felt:radial-gradient(ellipse at 50% 25%,#2c7a54 0%,#1d5e41 50%,#123827 100%)}
+.game-shell :is(.du-felt,.sc-felt,.ce-felt,.cb-felt,.sp-felt,.cb-table,.kl-board,.bj-table,.pk-table,.rm-centre){background:var(--felt)}
+.game-shell :is(.sp-felt,.cb-table,.kl-board){border-color:#0b2a1f}
+.game-shell .rm-opps li{color:#f1f6fe}
+.game-shell .sp-empty{border-color:#ffffff59}
+
+/* The other header style (a row of "Score 0") now matches the label-over-number one, where there is room for it. */
+.game-shell :is(.stk-stats,.tr-stats,.hp-stats,.mm-stats,.pb-stats,.td-stats) b{color:var(--accent)}
+@media(min-width:701px){
+.game-shell :is(.stk-stats,.tr-stats,.hp-stats,.mm-stats,.pb-stats,.td-stats){gap:0 30px;align-items:end}
+.game-shell :is(.stk-stats,.tr-stats,.hp-stats,.mm-stats,.pb-stats,.td-stats)>span:has(b){font:500 12px/1.4 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted)}
+.game-shell :is(.stk-stats,.tr-stats,.hp-stats,.mm-stats,.pb-stats,.td-stats)>span>b:first-child{display:block;margin:0;font:700 20px/1.25 var(--font-display);letter-spacing:0;text-transform:none}
+.game-shell .mm-stats>span:has(.mm-mult){display:grid;grid-template-columns:auto auto;justify-content:start;column-gap:4px}
+.game-shell .mm-stats>span:has(.mm-mult)>b{grid-row:2;margin:0;font:700 20px/1.25 var(--font-display);letter-spacing:0}
+}
+
+/* Help sits clear of the board. */
+.game-shell .game-help{margin-top:14px}
+.game-shell .ce-btns{flex-direction:row}
+
+/* Buttons in every game's top row share one shape. */
+.game-shell :is(.pb-stats>button,.td-bar>button,.db-btns>button,.hm-btns>button,.mz-btns>button,.kl-btn,.ch-btn,.ng-btn){border-radius:10px}
+.game-shell :is(.pb-stats>button,.db-btns>button,.hm-btns>button,.mz-btns>button):not(:disabled){background:transparent;border:1px solid var(--border);color:var(--text)}
+.game-shell :is(.pb-stats>button,.db-btns>button,.hm-btns>button,.mz-btns>button):not(:disabled):hover{background:var(--surface-inset)}
+
+/* The sample target on the start card: dot in the middle, text close under it. */
+.game-shell .target.preview{display:grid;place-items:center;margin:0 auto}
+.game-shell .target.preview span{margin:0}
+
+/* The start card fits the field on a short screen, button included. */
+@media(max-height:900px){.game-shell .pulse-start h2{margin:.4em 0 .2em}.game-shell .pulse-start p{margin:0 0 14px}}
+
+/* One colour for the category line above every title. */
+.play-page .play-title .eyebrow{color:var(--primary)!important}
+
+/* Start and end screens: dark enough to read, with nothing ghosting through the words. */
+.game-shell :is(.stk-over,.td-over,.hp-over,.pb-over,.tr-over,.ch-over,.kl-over,.sp-over){background:#070d16f2}
+
+/* The maze start hints stand beside the board when there is room, so they never cover the goal or a pellet. */
+@media(min-width:1000px) and (min-aspect-ratio:4/3){
+.game-shell .mz-board{overflow:visible}
+.game-shell .mz-board :is(svg,canvas,.mz-overlay){border-radius:9px}
+.game-shell .mz-board>:is(.mz-hint,.mz-ready){inset:0 auto auto calc(100% + 14px);width:148px;text-align:left;justify-items:start;background:#0f1826;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;line-height:1.45}
+.game-shell .mz-hint label{display:grid;gap:4px}
+.game-shell .mz-hint select{margin:0}
+}
+
+/* On a phone the hints would cover the hero and the goal, so they shrink and move out of the way. */
+@media(max-width:700px){
+.game-shell .pr-hint:has(label){inset:8px 8px auto;padding:5px 8px}
+.game-shell .pr-hint:has(label) span{display:none}
+}
+@media(max-width:700px) and (min-height:780px){
+.game-shell .mz-board:has(>.mz-hint){overflow:visible;margin-bottom:138px}
+.game-shell .mz-board>.mz-hint{inset:calc(100% + 8px) 0 auto;background:#0f1826;border:1px solid var(--border)}
+}
