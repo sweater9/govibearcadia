@@ -24,3 +24,5 @@
 .tr-beam{opacity:.13}
 .tr-field[data-status=crashed] .tr-me .tr-art{transform:rotate(16deg)}
 @media (prefers-reduced-motion:reduce){.tr-car{transition:none}.tr-rush{display:none}}
+/* On a phone only a sliver of roadside is left, so it is plain grass. */
+@media(max-width:700px){.tr-scene{background:#24673f}.tr-verge{display:none}}
