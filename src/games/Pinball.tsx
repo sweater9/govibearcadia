@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
-import { BALLS, BUMPERS, H, PIVOTS, R, TARGETS, W, WALLS, flip, flipperSeg, isOver, launch, newGame, score, step, type Level, type Side, type State } from './pinball/rules'
+import { BALLS, BUMPERS, H, PIVOTS, R, TARGETS, W, flip, flipperSeg, isOver, launch, newGame, score, step, type Level, type Side, type State } from './pinball/rules'
+import { BumperCap, Multipliers, Table } from './pinball/Art'
 import './pinball/pinball.css'
 
 const LEFT_KEYS = ['arrowleft', 'z', 'a']
@@ -131,16 +132,23 @@ export function Pinball({ onFinish, seed }: GameProps) {
       </div>
       <div ref={table} className="pb-table" data-status={status} data-paused={paused} data-ball-x={ball.x.toFixed(1)} data-ball-y={ball.y.toFixed(1)} onPointerDown={press} onPointerUp={release} onPointerCancel={release} onPointerLeave={release}>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Pinball table. Score ${score(game)}, ball ${BALLS - game.ballsLeft + 1} of ${BALLS}.`}>
-          {WALLS.map((w, i) => <line key={i} className="pb-wall" x1={w[0]} y1={w[1]} x2={w[2]} y2={w[3]} />)}
+          <Table />
+          <Multipliers now={game.multiplier} />
           {BUMPERS.map((b, i) => <circle key={i} className="pb-bumper" cx={b.x} cy={b.y} r={b.r} data-flash={game.flash[i] > 0} />)}
+          {BUMPERS.map((b, i) => <BumperCap key={i} x={b.x} y={b.y} r={b.r} lit={game.flash[i] > 0} />)}
           {TARGETS.map((t, i) => <circle key={i} className="pb-target" cx={t.x} cy={t.y} r={t.r} data-lit={game.lit[i]} />)}
           {([0, 1] as const).map((s) => {
             const f = flipperSeg(game, s)
-            return <line key={s} className="pb-flipper" data-side={s === 0 ? 'left' : 'right'} data-held={game.held[s]} x1={f[0]} y1={f[1]} x2={f[2]} y2={f[3]} />
+            return (
+              <g key={s}>
+                <line className="pb-flipper" data-side={s === 0 ? 'left' : 'right'} data-held={game.held[s]} x1={f[0]} y1={f[1]} x2={f[2]} y2={f[3]} />
+                <line className="pb-flipper-top" x1={f[0]} y1={f[1]} x2={f[2]} y2={f[3]} />
+              </g>
+            )
           })}
           <circle className="pb-ball" cx={ball.x} cy={ball.y} r={R} />
-          <circle cx={PIVOTS[0].x} cy={PIVOTS[0].y} r="4" fill="#ffc247" />
-          <circle cx={PIVOTS[1].x} cy={PIVOTS[1].y} r="4" fill="#ffc247" />
+          <circle cx={PIVOTS[0].x} cy={PIVOTS[0].y} r="3.2" fill="#fff" stroke="#8a1538" />
+          <circle cx={PIVOTS[1].x} cy={PIVOTS[1].y} r="3.2" fill="#fff" stroke="#8a1538" />
         </svg>
         {status === 'ready' && !paused && (
           <div className="pb-over">

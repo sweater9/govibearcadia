@@ -5,7 +5,8 @@ import { levelPace } from '../lib/levels'
 import { burst, ring } from '../lib/fx'
 import type { GameProps } from '../types'
 import { brokenRocks } from './asteroid/broken'
-import { LEVELS, NO_INPUT, RADIUS, SHIP_R, SIZE, newGame, start, step, type AState, type Input, type Level } from './asteroid/rules'
+import { LEVELS, NO_INPUT, SIZE, newGame, start, step, type AState, type Input, type Level } from './asteroid/rules'
+import { Defs, RockShape, Ship, Space } from './asteroid/Art'
 import './asteroid/asteroid.css'
 
 /** Physics runs at a fixed rate, whatever the frame rate. */
@@ -159,7 +160,7 @@ export function AsteroidAssault({ onFinish, seed, level: stage = 1 }: GameProps)
   })
 
   const blink = game.invuln > 0 && Math.floor(game.invuln * 8) % 2 === 0
-  const R = (k: 1 | 2 | 3) => RADIUS[k]
+  const burn = game.status === 'playing' && input.current.thrust ? 2.6 + Math.sin(game.time * 60) * 0.7 : 0
 
   return (
     <div className="aa">
@@ -172,13 +173,14 @@ export function AsteroidAssault({ onFinish, seed, level: stage = 1 }: GameProps)
       </div>
       <div className="aa-field" role="group" aria-label={`Asteroid field, wave ${game.wave}, ${game.rocks.length} rocks`} data-status={paused && game.status === 'playing' ? 'paused' : game.status} data-rocks={game.rocks.length} data-angle={Math.round(game.angle * 100) / 100} data-x={Math.round(game.x)} data-y={Math.round(game.y)} onPointerDown={begin}>
         <svg ref={sky} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+          <Defs /><Space />
           {game.rocks.map((r, i) => (
-            <circle key={i} className="aa-rock" data-size={r.size} cx={r.x} cy={r.y} r={R(r.size)} />
+            <g key={i} className="aa-rock" data-size={r.size} transform={`translate(${r.x} ${r.y}) rotate(${(r.vx * 9 * game.time) % 360})`}><RockShape size={r.size} spin={r.spin} /></g>
           ))}
-          {game.bullets.map((b, i) => <circle key={`b${i}`} className="aa-bullet" cx={b.x} cy={b.y} r={0.9} />)}
+          {game.bullets.map((b, i) => <g key={`b${i}`} className="aa-bullet"><line x1={b.x} y1={b.y} x2={b.x - b.vx * 0.035} y2={b.y - b.vy * 0.035} /><circle cx={b.x} cy={b.y} r={0.75} /></g>)}
 
             <g className="aa-ship" data-blink={blink || undefined} transform={`translate(${game.x} ${game.y}) rotate(${(game.angle * 180) / Math.PI})`}>
-              <path d={`M0 ${-SHIP_R * 1.5} L${SHIP_R} ${SHIP_R} L0 ${SHIP_R * 0.4} L${-SHIP_R} ${SHIP_R} Z`} />
+              <Ship burn={burn} />
             </g>
         </svg>
         {game.status === 'ready' ? (
