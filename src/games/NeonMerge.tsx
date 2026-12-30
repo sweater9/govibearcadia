@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
+import { burst, centreOf, ring, slideFrom } from '../lib/fx'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
 import { highestTile, newGame, step, type Direction, type MergeState } from './merge/state'
+import { slides, type Slide } from './merge/slides'
 
 const tileClass = (value: number) => (value === 0 ? 'tile-empty' : `tile-${Math.min(value, 2048)}`)
 
@@ -16,8 +18,9 @@ const KEYS: Record<string, Direction> = {
 export function NeonMerge({ onFinish, seed }: GameProps) {
   const random = useMemo(() => createRandom(seed), [seed])
   const [game, setGame] = useState<MergeState>(() => newGame(random))
-  // The board before the last move: only tiles that changed play the pop animation.
-  const [before, setBefore] = useState<MergeState['board'] | null>(null)
+  // How the tiles moved last: they slide there, and only merged and new tiles pop.
+  const [moved, setMoved] = useState<Slide[] | null>(null)
+  const boardRef = useRef<HTMLDivElement>(null)
   const startedAt = useRef(Date.now())
   const reported = useRef(false)
 
@@ -40,7 +43,7 @@ export function NeonMerge({ onFinish, seed }: GameProps) {
     (dir: Direction) => {
       const next = step(game, dir, random)
       if (next === game) return
-      setBefore(game.board)
+      setMoved(slides(game.board, dir))
       setGame(next)
       if (next.over) report(next)
     },
@@ -58,12 +61,31 @@ export function NeonMerge({ onFinish, seed }: GameProps) {
     return () => removeEventListener('keydown', onKey)
   }, [act])
 
+  useLayoutEffect(() => {
+    const tiles = boardRef.current?.children
+    if (!moved || !tiles?.length) return
+    const el = ([y, x]: [number, number]) => tiles[y * 4 + x]
+    // Measure everything first: a tile that has started to slide no longer reports its own place.
+    const places = moved.map((m) => [centreOf(el(m.from)), centreOf(el(m.to))])
+    for (const [i, m] of moved.entries()) {
+      const [from, to] = places[i]
+      slideFrom(el(m.to), from, 110)
+      if (!m.merged || (m.from[0] === m.to[0] && m.from[1] === m.to[1])) continue
+      // The lowest tiles are dark, and dark sparks would not show.
+      const colour = game.board[m.to[0]][m.to[1]] <= 4 ? '#9be7ff' : getComputedStyle(el(m.to)).backgroundColor
+      burst(to.x, to.y, colour, 8, 0.8)
+      ring(to.x, to.y, colour, 44)
+    }
+  }, [moved, game.board])
+
+  const arrived = (y: number, x: number) => moved?.some((m) => m.to[0] === y && m.to[1] === x && !m.merged)
+
   const restart = () => {
     // An abandoned run with progress still counts once; a finished run was already reported.
     if (game.score > 0) report(game)
     reported.current = false
     startedAt.current = Date.now()
-    setBefore(null)
+    setMoved(null)
     setGame(newGame(random))
   }
 
@@ -79,10 +101,10 @@ export function NeonMerge({ onFinish, seed }: GameProps) {
           New game
         </button>
       </div>
-      <div className="merge-board">
+      <div className="merge-board" ref={boardRef}>
         {game.board.flatMap((row, y) =>
           row.map((value, x) => (
-            <div className={`merge-tile ${tileClass(value)}${value && before && before[y][x] !== value ? ' tile-new' : ''}`} key={`${y}-${x}`}>
+            <div className={`merge-tile ${tileClass(value)}${value && moved && !arrived(y, x) ? ' tile-new' : ''}`} key={`${y}-${x}`}>
               {value || ''}
             </div>
           )),

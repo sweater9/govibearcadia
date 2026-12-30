@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react'
+import { burst, centreOf, slideFrom } from '../lib/fx'
 import { RotateCcw, Undo2 } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
@@ -14,6 +15,27 @@ export function ColorSort({ onFinish, seed }: GameProps) {
   const startedAt = useRef(0)
   const solved = isSolved(game.tubes)
 
+  // The ball just poured flies over from the tube it left; a tube that is now full and one colour lights up.
+  const tubes = useRef<HTMLDivElement>(null)
+  const pour = useRef<{ from: number; to: number } | null>(null)
+  useLayoutEffect(() => {
+    const p = pour.current
+    pour.current = null
+    if (!p || !tubes.current) return
+    const [a, b] = [tubes.current.children[p.from], tubes.current.children[p.to]]
+    const ball = b?.lastElementChild
+    if (!a || !ball) return
+    const r = a.getBoundingClientRect()
+    const size = ball.getBoundingClientRect().height
+    // Its old place is on top of what is left in the first tube.
+    slideFrom(ball, { x: r.left + r.width / 2, y: r.bottom - (a.children.length + 0.5) * (size + 3) }, 260, size * 1.6)
+    const tube = game.tubes[p.to]
+    if (tube.length === CAPACITY && tube.every((c) => c === tube[0])) {
+      const mid = centreOf(b)
+      burst(mid.x, mid.y, getComputedStyle(ball).backgroundColor, 16)
+    }
+  }, [game])
+
   const press = useCallback(
     (index: number) => {
       if (solved) return
@@ -28,6 +50,7 @@ export function ColorSort({ onFinish, seed }: GameProps) {
       }
       if (game.moves.length === 0) startedAt.current = Date.now()
       const next = move(game, picked, index)
+      pour.current = { from: picked, to: index }
       setGame(next)
       setPicked(null)
       if (isSolved(next.tubes)) {
@@ -81,7 +104,7 @@ export function ColorSort({ onFinish, seed }: GameProps) {
           New
         </button>
       </div>
-      <div className="csort-tubes" role="group" aria-label="Tubes">
+      <div ref={tubes} className="csort-tubes" role="group" aria-label="Tubes">
         {game.tubes.map((tube, i) => {
           const top = tube.length ? tube[tube.length - 1] : null
           return (

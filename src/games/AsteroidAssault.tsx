@@ -2,7 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
+import { burst, ring } from '../lib/fx'
 import type { GameProps } from '../types'
+import { brokenRocks } from './asteroid/broken'
 import { LEVELS, NO_INPUT, RADIUS, SHIP_R, SIZE, newGame, start, step, type AState, type Input, type Level } from './asteroid/rules'
 import './asteroid/asteroid.css'
 
@@ -23,7 +25,22 @@ export function AsteroidAssault({ onFinish, seed, level: stage = 1 }: GameProps)
   const reported = useRef(false)
   const over = game.status === 'lost'
 
+  const sky = useRef<SVGSVGElement>(null)
   const setGame = useCallback((next: AState) => {
+    // Debris where a rock broke, and where the ship was hit.
+    const prev = current.current
+    const box = sky.current?.getBoundingClientRect()
+    if (box) {
+      const at = (x: number, y: number) => [box.left + (x / SIZE) * box.width, box.top + (y / SIZE) * box.height] as const
+      if (next.score > prev.score) {
+        for (const r of brokenRocks(prev.rocks, next.rocks, SIZE)) {
+          const [x, y] = at(r.x, r.y)
+          burst(x, y, '#ffc58a', 10 + r.size * 5)
+          ring(x, y, '#ffc58a', 16 + r.size * 12)
+        }
+      }
+      if (next.lives < prev.lives) { const [x, y] = at(prev.x, prev.y); burst(x, y, '#ffb454', 30); ring(x, y, '#ff6b6b', 60) }
+    }
     current.current = next
     setGameState(next)
   }, [])
@@ -154,7 +171,7 @@ export function AsteroidAssault({ onFinish, seed, level: stage = 1 }: GameProps)
         <button onClick={() => restart()} aria-label="New game"><RotateCcw size={15} /></button>
       </div>
       <div className="aa-field" role="group" aria-label={`Asteroid field, wave ${game.wave}, ${game.rocks.length} rocks`} data-status={paused && game.status === 'playing' ? 'paused' : game.status} data-rocks={game.rocks.length} data-angle={Math.round(game.angle * 100) / 100} data-x={Math.round(game.x)} data-y={Math.round(game.y)} onPointerDown={begin}>
-        <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+        <svg ref={sky} viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
           {game.rocks.map((r, i) => (
             <circle key={i} className="aa-rock" data-size={r.size} cx={r.x} cy={r.y} r={R(r.size)} />
           ))}

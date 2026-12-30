@@ -88,7 +88,7 @@ export function Play() {
   }, [gameId])
 
   useEffect(() => (shellRef.current ? attachGameSound(shellRef.current) : undefined), [gameId])
-  useEffect(() => (shellRef.current ? attachGameEffects(shellRef.current) : undefined), [gameId])
+  useEffect(() => (shellRef.current ? attachGameEffects(shellRef.current, gameId as GameId | undefined) : undefined), [gameId])
   // Before the first paint, so the board never visibly jumps to its size.
   useLayoutEffect(() => (shellRef.current && gameId ? attachFit(shellRef.current, gameId as GameId) : undefined), [gameId])
 
