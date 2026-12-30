@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
 import type { GameProps } from '../types'
+import { Eagle, Frog, Tree, Vehicle } from './hopper/Art'
 import { COLS, IDLE_LIMIT, carsAt, hop, newGame, rowAt, score, start, step, type Dir, type State } from './hopper/rules'
 import './hopper/hopper.css'
 
@@ -20,11 +21,15 @@ export function LaneHopper({ onFinish, seed, level = 1 }: GameProps) {
   const finish = useRef(onFinish)
   finish.current = onFinish
   const [best, setBest] = useState(0)
+  const facing = useRef(0)
 
   /** Every transition comes through here, from event handlers or the animation callback, never from a state updater. */
   const apply = useCallback((next: State) => {
     const before = current.current
     if (next === before) return
+    // Which way the frog looks: the way it last hopped.
+    if (next.row !== before.row) facing.current = next.row > before.row ? 0 : 180
+    else if (next.col !== before.col) facing.current = next.col > before.col ? 90 : -90
     current.current = next
     setGameState(next)
     if (before.status === 'ready' && next.status === 'playing') startedAt.current = Date.now()
@@ -40,6 +45,7 @@ export function LaneHopper({ onFinish, seed, level = 1 }: GameProps) {
     reported.current = false
     const fresh = newGame(run === 0 ? `${base}-1` : `${base}-${run + 1}`)
     current.current = fresh
+    facing.current = 0
     setGameState(fresh)
     setRun(run + 1)
   }
@@ -89,19 +95,21 @@ export function LaneHopper({ onFinish, seed, level = 1 }: GameProps) {
         {visible.map((r) => {
           const def = rowAt(game.seed, r)
           return (
-            <div key={r} className={`hp-row hp-${def.kind}`} style={{ bottom: `${((r - cam) * 100) / ROWS}%` }}>
-              {def.trees.map((c) => <span key={c} className="hp-tree" style={{ left: pct(c) }} />)}
+            <div key={r} className={`hp-row hp-${def.kind}`} data-alt={r % 2 || undefined} data-joins={def.kind === 'road' && rowAt(game.seed, r + 1).kind === 'road' ? true : undefined} style={{ bottom: `${((r - cam) * 100) / ROWS}%` }}>
+              {def.trees.map((c) => <span key={c} className="hp-tree" style={{ left: pct(c) }}><Tree kind={(r * 7 + c * 3) % 5 === 0 ? 2 : (r + c) % 3 === 0 ? 1 : 0} /></span>)}
               {carsAt(def, t).map((c, i) => {
-                // Cars slide in and out of the edges: draw only the part inside the board.
-                const left = Math.max(0, c.x)
-                const right = Math.min(COLS, c.x + c.length)
-                if (right <= left) return null
-                return <span key={i} className="hp-car" style={{ left: pct(left), width: pct(right - left), '--tint': TINTS[(r + i + 5) % TINTS.length], '--flip': def.dir } as React.CSSProperties} />
+                // Cars slide in and out of the edges; the row hides whatever is past them.
+                if (c.x + c.length <= 0 || c.x >= COLS) return null
+                return <span key={i} className="hp-car" style={{ left: pct(c.x), width: pct(c.length) }}><Vehicle long={def.length > 1} tint={TINTS[r % TINTS.length]} dir={def.dir} /></span>
               })}
             </div>
           )
         })}
-        <span className="hp-me" role="img" aria-label={`Frog, row ${row}, column ${col + 1}`} style={{ left: pct(col), bottom: `${((row - cam) * 100) / ROWS}%` }} />
+        <span className="hp-me" role="img" aria-label={`Frog, row ${row}, column ${col + 1}`} style={{ left: pct(col), bottom: `${((row - cam) * 100) / ROWS}%` }} data-end={game.cause ?? undefined}>
+          {/* A new key on every hop replays the squash. */}
+          <i style={{ transform: `rotate(${facing.current}deg)` }}><b key={`${row}:${col}`}><Frog /></b></i>
+        </span>
+        {eagle > 0.45 ? <span className="hp-shadow" aria-hidden="true" data-swoop={game.cause === 'eagle' || undefined} style={{ left: pct(col + 0.5), bottom: `${((row - cam + 0.5) * 100) / ROWS}%`, opacity: 0.15 + (eagle - 0.45) * 0.9, '--near': 2.4 - eagle * 1.3 } as React.CSSProperties}><Eagle /></span> : null}
         {status !== 'playing' && (
           <div className="hp-over" role="status">
             {status === 'ready' ? (

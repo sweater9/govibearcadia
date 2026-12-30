@@ -2,10 +2,10 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
 import type { GameProps } from '../types'
-import { DURATION, HOLES, LIVES, SWITCH_MS, newGame, multiplier, score, start, step, switchIn, timeLeft, whack, type Colour, type State } from './mole/rules'
+import { DURATION, HOLES, LIVES, SWITCH_MS, newGame, multiplier, score, start, step, switchIn, timeLeft, whack, type Colour, type Pop, type State } from './mole/rules'
+import { Critter, Lip, Mallet, Mound } from './mole/Art'
 import './mole/mole.css'
 
-const EMOJI = { mole: '🐹', gold: '⭐', bomb: '💣' } as const
 const LABEL = { mole: 'Mole', gold: 'Golden mole', bomb: 'Bomb' } as const
 // A symbol as well as a colour, so the target can be told apart without seeing colour.
 const SHAPE: Record<Colour, string> = { red: '▲', blue: '●', green: '■' }
@@ -22,6 +22,8 @@ export function MoleMash({ onFinish, seed, level = 1 }: GameProps) {
   const finish = useRef(onFinish)
   finish.current = onFinish
   const [best, setBest] = useState(0)
+  // What was just hit, by hole: shown dizzy and sinking for a moment. Looks only; the rules have already moved on.
+  const [bonks, setBonks] = useState<Record<number, { pop: Pop; id: number }>>({})
 
   /** Every transition comes through here, from event handlers or the animation callback, never from a state updater. */
   const apply = useCallback((next: State) => {
@@ -42,6 +44,7 @@ export function MoleMash({ onFinish, seed, level = 1 }: GameProps) {
     reported.current = false
     const fresh = newGame(run === 0 ? `${base}-1` : `${base}-${run + 1}`)
     current.current = fresh
+    setBonks({})
     setGameState(fresh)
     setRun(run + 1)
   }
@@ -59,17 +62,24 @@ export function MoleMash({ onFinish, seed, level = 1 }: GameProps) {
     return () => cancelAnimationFrame(raf)
   }, [apply, pace])
 
+  const hit = useCallback((i: number) => {
+    const pop = current.current.holes[i]
+    const id = current.current.t
+    apply(whack(current.current, i))
+    if (pop && !current.current.holes[i]) setBonks((b) => ({ ...b, [i]: { pop, id } }))
+  }, [apply])
+
   // Number keys 1-9 hit the holes in reading order (1 is top-left), like a phone keypad turned upside down.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (/^[1-9]$/.test(e.key)) apply(whack(current.current, Number(e.key) - 1))
+      if (/^[1-9]$/.test(e.key)) hit(Number(e.key) - 1)
       else if ((e.key === ' ' || e.key === 'Enter') && current.current.status === 'ready') apply(start(current.current))
       else return
       e.preventDefault()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [apply])
+  }, [apply, hit])
 
   const { status } = game
   return (
@@ -90,10 +100,17 @@ export function MoleMash({ onFinish, seed, level = 1 }: GameProps) {
         <div className="mm-grid">
           {Array.from({ length: HOLES }, (_, i) => {
             const pop = game.holes[i]
+            const bonk = bonks[i]
             return (
               <button key={i} type="button" className="mm-hole" data-kind={pop?.kind ?? 'empty'} data-colour={pop && pop.kind !== 'bomb' ? pop.colour : undefined} aria-label={pop ? `${pop.kind === 'bomb' ? '' : `${NAME[pop.colour]} `}${LABEL[pop.kind]}, hole ${i + 1}` : `Hole ${i + 1}`}
-                onPointerDown={(e) => { e.preventDefault(); apply(whack(current.current, i)) }} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') e.stopPropagation() }}>
-                {pop && <span className="mm-pop" aria-hidden="true">{EMOJI[pop.kind]}</span>}
+                onPointerDown={(e) => { e.preventDefault(); hit(i) }} onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') e.stopPropagation() }}>
+                <Mound />
+                <span className="mm-stage" aria-hidden="true">
+                  {pop ? <span className="mm-pop" data-going={pop.ttl < 160 || undefined}><Critter kind={pop.kind} /></span>
+                    : bonk ? <span key={bonk.id} className="mm-bonk" data-colour={bonk.pop.colour}><Critter kind={bonk.pop.kind} dizzy /></span> : null}
+                </span>
+                <Lip />
+                {bonk ? <span key={`m${bonk.id}`} className="mm-mallet" aria-hidden="true"><Mallet /></span> : null}
                 {pop && pop.kind !== 'bomb' && <span className="mm-badge" aria-hidden="true">{SHAPE[pop.colour]}</span>}
               </button>
             )

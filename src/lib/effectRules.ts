@@ -53,7 +53,7 @@ export const EFFECTS: Partial<Record<GameId, GameFx>> = {
       { on: '.stk-field[data-status="over"]', shake: 6, count: 0 },
     ],
   },
-  'lane-hopper': { attrs: ['data-status'], rules: [{ on: '.hp-field[data-status="dead"]', at: '.hp-me', colour: '#8be28b', count: 26, ring: 46, shake: 6 }] },
+  'lane-hopper': { attrs: ['data-status'], rules: [{ on: '.hp-field[data-status="dead"]', at: '.hp-me', colour: '#ffdf3f', count: 26, ring: 46, shake: 6 }] },
   'mole-mash': { attrs: ['data-kind'], rules: [{ on: '.mm-hole[data-kind="empty"]', scored: true, colour: '#ffd23f', count: 14, ring: 40 }] },
   pinball: {
     attrs: ['data-flash', 'data-lit'],

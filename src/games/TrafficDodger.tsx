@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
 import type { GameProps } from '../types'
+import { PlayerCar, Roadside, TrafficCar } from './traffic/Cars'
 import { CAR_H, LANES, PLAYER_TOP, move, newGame, score, speedAt, start, step, type State } from './traffic/rules'
 import './traffic/traffic.css'
 
@@ -70,6 +71,13 @@ export function TrafficDodger({ onFinish, seed, level = 1 }: GameProps) {
 
   const { status, lane, cars } = game
   const speed = speedAt(game.distance)
+  // The road slides past at the same speed as the traffic: two percent of the field for every metre.
+  const slid = game.distance * 2
+  const steer = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    const box = e.currentTarget.getBoundingClientRect()
+    apply(move(current.current, e.clientX < box.left + box.width / 2 ? -1 : 1))
+  }
   return (
     <div className="tr">
       <div className="tr-stats">
@@ -77,19 +85,22 @@ export function TrafficDodger({ onFinish, seed, level = 1 }: GameProps) {
         <span>Speed <b>{Math.round(speed * 1.6)} km/h</b></span>
         {best > 0 && <span>Best <b>{best}</b></span>}
       </div>
+      <div className="tr-scene" onPointerDown={steer}>
+      {[false, true].map((right) => (
+        <div key={String(right)} className="tr-verge" data-side={right ? 'right' : 'left'} aria-hidden="true">
+          <div style={{ transform: `translateY(${(slid % 100) / 2}%)` }}><Roadside flip={right} /><Roadside flip={right} /></div>
+        </div>
+      ))}
       <div
         className="tr-field"
         data-status={status}
         data-lane={lane}
-        style={{ '--lanes': LANES, '--road': `${(game.distance * 4) % 100}%` } as React.CSSProperties}
-        onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest('button')) return
-          const box = e.currentTarget.getBoundingClientRect()
-          apply(move(current.current, e.clientX < box.left + box.width / 2 ? -1 : 1))
-        }}
+        style={{ '--lanes': LANES } as React.CSSProperties}
       >
-        {cars.map((c) => <span key={c.id} className="tr-car" style={{ left: `${(c.lane * 100) / LANES}%`, top: `${c.y}%`, height: `${CAR_H}%`, '--tint': TINTS[c.id % TINTS.length] } as React.CSSProperties} />)}
-        <span className="tr-car tr-me" role="img" aria-label={`Your car, lane ${lane + 1} of ${LANES}`} style={{ left: `${(lane * 100) / LANES}%`, top: `${PLAYER_TOP}%`, height: `${CAR_H}%` }} />
+        <div className="tr-road" aria-hidden="true" style={{ transform: `translateY(${((slid % 20) / 120) * 100}%)` }} />
+        <div className="tr-rush" aria-hidden="true" style={{ opacity: status === 'playing' ? Math.max(0, Math.min(0.5, (speed - 48) / 70)) : 0 }}><i style={{ transform: `translateY(${((slid * 2.5) % 100) / 2}%)` }} /></div>
+        {cars.map((c) => <span key={c.id} className="tr-car" style={{ left: `${(c.lane * 100) / LANES}%`, top: `${c.y}%`, height: `${CAR_H}%`, }}><TrafficCar kind={c.id % 4} tint={TINTS[c.id % TINTS.length]} /></span>)}
+        <span className="tr-car tr-me" role="img" aria-label={`Your car, lane ${lane + 1} of ${LANES}`} style={{ left: `${(lane * 100) / LANES}%`, top: `${PLAYER_TOP}%`, height: `${CAR_H}%` }}><PlayerCar /></span>
         {status !== 'playing' && (
           <div className="tr-over" role="status">
             {status === 'ready' ? (
@@ -107,6 +118,7 @@ export function TrafficDodger({ onFinish, seed, level = 1 }: GameProps) {
             )}
           </div>
         )}
+      </div>
       </div>
       <div className="tr-pad">
         <button type="button" aria-label="Move left" onPointerDown={(e) => { e.stopPropagation(); apply(move(current.current, -1)) }} onKeyDown={(e) => e.stopPropagation()}>◀</button>

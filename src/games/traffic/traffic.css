@@ -1,11 +1,6 @@
 .tr{--h:clamp(240px,calc(100dvh - 330px),560px);display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
 .tr-stats{display:flex;gap:18px;color:#9fb2c8;font-size:.9rem}.tr-stats b{color:#f1f6ff;margin-left:4px;font-variant-numeric:tabular-nums}
 .tr-field{position:relative;height:var(--h);width:calc(var(--h) * .72);max-width:100%;overflow:hidden;border-radius:16px;border:1px solid #2a3a50;background:#10161f;touch-action:none;user-select:none;box-shadow:0 18px 40px rgba(0,0,0,.45)}
-.tr-field::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 12%,rgba(127,216,255,.5) 12% 20%) 25% 0/2px 100% no-repeat,repeating-linear-gradient(to bottom,transparent 0 12%,rgba(127,216,255,.5) 12% 20%) 50% 0/2px 100% no-repeat,repeating-linear-gradient(to bottom,transparent 0 12%,rgba(127,216,255,.5) 12% 20%) 75% 0/2px 100% no-repeat;background-position-y:var(--road,0)}
-.tr-car{position:absolute;width:calc(100% / var(--lanes));display:block;transition:left .09s ease-out}
-.tr-car::before{content:'';position:absolute;inset:4% 16%;border-radius:22% 22% 18% 18%;background:var(--tint,#ff7a59);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 3px 8px rgba(0,0,0,.5)}
-.tr-car::after{content:'';position:absolute;left:26%;right:26%;top:24%;height:24%;border-radius:20%;background:rgba(10,18,28,.72)}
-.tr-me{--tint:#7fd8ff}
 .tr-pad{display:flex;gap:12px;width:calc(var(--h) * .72);max-width:100%}
 .tr-pad button{flex:1;min-height:52px;border-radius:12px;background:#16263a;border:1px solid #2e4764;color:#d8f3ff;font-size:1.3rem;touch-action:manipulation}
 .tr-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:rgba(6,12,20,.78);color:#e9f6ff}
@@ -13,3 +8,19 @@
 /* Phones only: the short header leaves room for the board. */
 @media (max-width:700px) and (max-height:820px){.play-page:has(.tr) .play-head{margin-bottom:0}.play-page:has(.tr) h1{font-size:1.05rem;line-height:1.2;margin:0}.play-page:has(.tr) .eyebrow{display:none}}
 @media (prefers-reduced-motion:reduce){.tr-car{transition:none}}
+
+/* The scene is as wide as the panel; the four lanes keep their own size in the middle of it. */
+.tr-scene{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;width:100%;max-width:calc(var(--h) * 1.5);overflow:hidden;border-radius:16px;box-shadow:0 18px 40px #00000073;touch-action:none;user-select:none}
+.tr-scene .tr-field{border:0;border-radius:0;box-shadow:0 0 0 4px #e8edf2,0 0 0 7px #2a3038;background:linear-gradient(90deg,#2a3039,#343b46 12%,#343b46 88%,#2a3039)}
+.tr-verge{position:absolute;top:0;bottom:0;width:calc((100% - var(--h) * .72) / 2 + 2px);overflow:hidden}
+.tr-verge[data-side=left]{left:0}.tr-verge[data-side=right]{right:0}
+.tr-verge>div{position:absolute;left:0;right:0;top:-100%;height:200%;will-change:transform}
+.tr-verge svg{display:block;width:100%;height:50%}
+.tr-road{position:absolute;left:0;right:0;top:-20%;height:120%;--dash:repeating-linear-gradient(to bottom,#f2f5f8d9 0 calc(100% / 12),transparent calc(100% / 12) calc(100% / 6));background:var(--dash) 25% 0/4px 100% no-repeat,var(--dash) 50% 0/4px 100% no-repeat,var(--dash) 75% 0/4px 100% no-repeat;will-change:transform}
+.tr-rush{position:absolute;inset:0;pointer-events:none}
+.tr-rush i{position:absolute;left:0;right:0;top:-100%;height:200%;--s:linear-gradient(to bottom,transparent 38%,#dff3ff 50%,transparent 62%);background-image:var(--s),var(--s),var(--s),var(--s),var(--s),var(--s);background-size:2px 50%;background-repeat:repeat-y;background-position:3% 0,10% 14%,38% 30%,63% 6%,90% 22%,97% 40%}
+.tr-car{position:absolute;width:calc(100% / var(--lanes));display:block;transition:left .11s ease-out}
+.tr-art{display:block;height:100%;margin:auto;overflow:visible;filter:drop-shadow(0 4px 3px #0007)}
+.tr-beam{opacity:.13}
+.tr-field[data-status=crashed] .tr-me .tr-art{transform:rotate(16deg)}
+@media (prefers-reduced-motion:reduce){.tr-car{transition:none}.tr-rush{display:none}}
