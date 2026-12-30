@@ -88,3 +88,49 @@ test('Pinball: every wall and bumper in the rules is drawn where the ball meets 
   const caps = await page.locator('.pb-cap > circle').evaluateAll((all) => all.map((c) => [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))]))
   expect(caps).toEqual(BUMPERS.map((b) => [b.x, b.y]))
 })
+
+test('Memory Grid: a hidden card is face down, and flipping it shows its picture', async ({ page }) => {
+  await page.goto('/play/memory-grid?seed=art')
+  const cards = page.locator('.memory-grid button')
+  await expect(cards).toHaveCount(12)
+  // Which way each side faces: the sign of the screen-facing axis, multiplied up from the side to the button.
+  const facing = (i: number) => cards.nth(i).evaluate((b) => {
+    const m = (q: string) => new DOMMatrix(getComputedStyle(b.querySelector(q)!).transform).m33
+    const hidden = (q: string) => getComputedStyle(b.querySelector(q)!).backfaceVisibility
+    return { front: Math.round(m('.mg-card') * m('.mg-front')), back: Math.round(m('.mg-card') * m('.mg-back')), sides: [hidden('.mg-front'), hidden('.mg-back')] }
+  })
+  for (let i = 0; i < 12; i++) expect(await facing(i)).toEqual({ front: -1, back: 1, sides: ['hidden', 'hidden'] })
+  await cards.first().click()
+  await expect.poll(() => facing(0)).toEqual({ front: 1, back: -1, sides: ['hidden', 'hidden'] })
+  expect(await facing(1)).toMatchObject({ front: -1, back: 1 })
+})
+
+test('Neon Merge: every value has its own colour and its number fits the tile', async ({ page }) => {
+  await page.goto('/play/neon-merge?seed=art')
+  await expect(page.locator('.merge-tile')).toHaveCount(16)
+  const r = await page.evaluate(() => [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 131072].map((v, i) => {
+    const t = document.querySelectorAll<HTMLElement>('.merge-tile')[i]
+    t.className = `merge-tile tile-${Math.min(v, 2048)}`
+    t.textContent = String(v)
+    const range = document.createRange()
+    range.selectNodeContents(t)
+    return { neon: getComputedStyle(t).getPropertyValue('--neon').trim(), over: range.getBoundingClientRect().width - t.getBoundingClientRect().width }
+  }))
+  expect(new Set(r.slice(0, 11).map((t) => t.neon)).size).toBe(11)
+  for (const t of r) expect(t.over).toBeLessThan(0)
+})
+
+test('Rhythm Master: each lane has its target centred on the hit line, and pressing lights it', async ({ page }) => {
+  await page.goto('/play/rhythm-master?seed=art')
+  await expect(page.locator('.rh-pad')).toHaveCount(4)
+  const off = await page.evaluate(() => {
+    const mid = (e: Element) => { const b = e.getBoundingClientRect(); return b.top + b.height / 2 }
+    const line = mid(document.querySelector('.rm-line')!)
+    return Array.from(document.querySelectorAll('.rh-pad')).map((p) => Math.abs(mid(p) - line))
+  })
+  for (const d of off) expect(d).toBeLessThan(1.5)
+  await page.keyboard.down('f')
+  await expect(page.locator('.rm-lane[data-down]')).toHaveAttribute('data-lane', '1')
+  await page.keyboard.up('f')
+  await expect(page.locator('.rm-lane[data-down]')).toHaveCount(0)
+})

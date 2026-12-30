@@ -1,0 +1,16 @@
+.memory .memory-grid button{padding:0;border:0;background:none;box-shadow:none;transform:none;perspective:600px;border-radius:14px}
+.memory .memory-grid button.matched{animation:none}
+.memory .mg-card{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+.memory .memory-grid button.flipped .mg-card{transform:rotateY(180deg)}
+.memory .memory-grid button .mg-card>span{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.memory .memory-grid button .mg-card>.mg-back{transform:none;background:linear-gradient(145deg,#5a3fc0,#2c2a7a 60%,#1b2a66);box-shadow:0 4px 0 #15123f,0 8px 16px #0006,inset 0 1px 0 #ffffff55}
+.memory .memory-grid button .mg-card>.mg-front{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 26%,#fff),#fff 45%,color-mix(in srgb,var(--c) 34%,#fff));box-shadow:0 4px 0 color-mix(in srgb,var(--c) 55%,#000),0 8px 16px #0006,inset 0 0 0 3px var(--c);transform:rotateY(180deg)}
+.memory .mg-back svg{width:88%;height:88%}.memory .mg-front svg{width:62%;height:62%;filter:drop-shadow(0 3px 2px #0004)}
+.memory .memory-grid button:hover:not(.flipped) .mg-back{filter:brightness(1.18)}
+.memory .matched .mg-front{animation:mg-glow .8s ease-out}
+.memory .matched .mg-front svg{animation:mg-hop .6s ease-out}
+.memory .miss .mg-card{animation:mg-shake .32s .3s ease-in-out}
+@keyframes mg-glow{30%{filter:brightness(1.25);box-shadow:0 0 0 4px #fff,0 0 34px 10px var(--c)}}
+@keyframes mg-hop{35%{transform:scale(1.25) rotate(8deg)}70%{transform:scale(.95)}}
+@keyframes mg-shake{25%{translate:-5px}50%{translate:5px}75%{translate:-3px}}
+@media (prefers-reduced-motion:reduce){.memory .mg-card{transition:none}.memory .mg-card,.memory .mg-front,.memory .mg-front svg{animation:none!important}}

@@ -65,8 +65,8 @@ export const EFFECTS: Partial<Record<GameId, GameFx>> = {
   },
   'rhythm-master': {
     rules: [
-      { on: '.rm-judge[data-j="perfect"]', at: '.rm-lane[data-down] .rm-key', colour: '#ffd23f', count: 12, ring: 38 },
-      { on: '.rm-judge[data-j="good"]', at: '.rm-lane[data-down] .rm-key', colour: '#6fd3ff', count: 5 },
+      { on: '.rm-judge[data-j="perfect"]', at: '.rm-lane[data-down] .rh-pad', colour: '#ffd23f', count: 12, ring: 38 },
+      { on: '.rm-judge[data-j="good"]', at: '.rm-lane[data-down] .rh-pad', colour: '#6fd3ff', count: 5 },
     ],
   },
   'memory-grid': { attrs: ['class'], rules: [{ on: '.memory-grid .matched', colour: '#7ff0c4', count: 10, ring: 50 }] },

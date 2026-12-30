@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
+import { Back, Face } from './memory/Art'
+import { COLOURS } from './memory/colours'
 import { makeDeck, scoreFor } from './memory/deck'
+import './memory/memory.css'
 
 export function MemoryGrid({ onFinish, seed }: GameProps) {
   const random = useMemo(() => createRandom(seed), [seed])
@@ -31,6 +34,8 @@ export function MemoryGrid({ onFinish, seed }: GameProps) {
     reported.current = true
     onFinish({ score: scoreFor(moves), durationMs: Date.now() - startedAt.current, won: true, stats: { moves } })
   }, [complete, moves, onFinish])
+
+  const miss = open.length === 2 && deck[open[0]].symbol !== deck[open[1]].symbol
 
   const flip = (i: number) => {
     if (open.length === 2 || open.includes(i) || matched.includes(i)) return
@@ -65,11 +70,15 @@ export function MemoryGrid({ onFinish, seed }: GameProps) {
           return (
             <button
               key={card.id}
-              className={`${shown ? 'flipped' : ''} ${matched.includes(i) ? 'matched' : ''}`}
+              className={`${shown ? 'flipped' : ''} ${matched.includes(i) ? 'matched' : ''} ${miss && open.includes(i) ? 'miss' : ''}`}
+              style={{ '--c': COLOURS[card.symbol] } as React.CSSProperties}
               onClick={() => flip(i)}
               aria-label={shown ? card.symbol : 'Hidden card'}
             >
-              <span>{shown ? card.symbol : '?'}</span>
+              <span className="mg-card" aria-hidden="true">
+                <span className="mg-back"><Back /></span>
+                <span className="mg-front"><Face symbol={card.symbol} /></span>
+              </span>
             </button>
           )
         })}

@@ -5,6 +5,7 @@ import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
 import { highestTile, newGame, step, type Direction, type MergeState } from './merge/state'
 import { slides, type Slide } from './merge/slides'
+import './merge/merge.css'
 
 const tileClass = (value: number) => (value === 0 ? 'tile-empty' : `tile-${Math.min(value, 2048)}`)
 
@@ -71,8 +72,7 @@ export function NeonMerge({ onFinish, seed }: GameProps) {
       const [from, to] = places[i]
       slideFrom(el(m.to), from, 110)
       if (!m.merged || (m.from[0] === m.to[0] && m.from[1] === m.to[1])) continue
-      // The lowest tiles are dark, and dark sparks would not show.
-      const colour = game.board[m.to[0]][m.to[1]] <= 4 ? '#9be7ff' : getComputedStyle(el(m.to)).backgroundColor
+      const colour = getComputedStyle(el(m.to)).getPropertyValue('--neon').trim() || '#9be7ff'
       burst(to.x, to.y, colour, 8, 0.8)
       ring(to.x, to.y, colour, 44)
     }

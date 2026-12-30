@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import type { GameProps } from '../types'
+import { Stage } from './rhythm/Art'
 import { playBeat, playJudge } from './rhythm/audio'
 import { LANES, LEVELS, TRACKS, TRACK_IDS, accuracy, advance, beatMs, fallFraction, grade, hit, isWin, leadInMs, multiplier, newGame, start, GRADE_RANK, type Level, type RState, type TrackId } from './rhythm/rules'
 import './rhythm/rhythm.css'
@@ -181,7 +182,8 @@ export function RhythmMaster({ onFinish, seed }: GameProps) {
         <button onClick={togglePause} disabled={game.status !== 'playing'} aria-label={paused ? 'Resume' : 'Pause'}>{paused ? <Play size={15} /> : <Pause size={15} />}</button>
         <button onClick={() => restart()} aria-label="New game"><RotateCcw size={15} /></button>
       </div>
-      <div className="rm-field" role="group" aria-label={`${track.name}, ${LEVELS[level].label}`} data-status={paused && game.status === 'playing' ? 'paused' : game.status} data-score={game.score} data-combo={game.combo} data-perfect={game.perfect} data-good={game.good} data-miss={game.miss} data-notes={game.notes.length} data-now={Math.round(game.now)}>
+      <div className="rm-field" role="group" aria-label={`${track.name}, ${LEVELS[level].label}`} data-status={paused && game.status === 'playing' ? 'paused' : game.status} data-score={game.score} data-combo={game.combo} data-perfect={game.perfect} data-good={game.good} data-miss={game.miss} data-notes={game.notes.length} data-now={Math.round(game.now)} data-pulse={pulse || undefined} data-mult={mult}>
+        <Stage />
         {Array.from({ length: LANES }, (_, lane) => (
           <button
             key={lane}
@@ -192,12 +194,18 @@ export function RhythmMaster({ onFinish, seed }: GameProps) {
             aria-label={`Lane ${KEYS[lane].toUpperCase()}`}
             onPointerDown={(e) => {
               e.preventDefault()
+              setDown(lane)
               press(lane)
             }}
+            onPointerUp={() => setDown(null)}
+            onPointerCancel={() => setDown(null)}
+            onPointerLeave={() => setDown(null)}
             onKeyDown={(e) => {
               if (e.key === ' ' || e.key === 'Enter') e.stopPropagation()
             }}
           >
+            <span className="rh-pad" aria-hidden="true" />
+            {game.last && game.last.lane === lane && game.last.judgement !== 'miss' && game.status === 'playing' ? <span key={game.last.at} className="rh-hit" data-j={game.last.judgement} aria-hidden="true" /> : null}
             {game.status === 'playing'
               ? game.notes.map((n, i) => {
                   if (n.lane !== lane || n.result) return null

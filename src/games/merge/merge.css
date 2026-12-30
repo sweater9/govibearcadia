@@ -1,0 +1,12 @@
+/* Neon tubes: every value has its own colour, and the glow grows with it. NeonMerge.tsx reads --neon for its sparks. */
+.merge .merge-board{container-type:inline-size;background:radial-gradient(circle at 50% 0,#2a1f5c,transparent 65%),linear-gradient(#10142b,#080a18);box-shadow:inset 0 0 40px #000a,0 10px 28px #0006,0 0 0 2px #4b3fa0,0 0 24px #6a4dff40}
+.merge .merge-tile{font-size:clamp(18px,9.5cqw,64px);letter-spacing:-.02em}
+.merge .merge-tile.tile-empty{background:#ffffff08;box-shadow:inset 0 2px 8px #0009,inset 0 0 0 1px #8f86ff26}
+.merge .merge-tile:not(.tile-empty){--glow:8px;color:#fff;background:radial-gradient(circle at 50% 12%,color-mix(in srgb,var(--neon) 62%,#0b0d1f),color-mix(in srgb,var(--neon) 26%,#0b0d1f) 78%);box-shadow:inset 0 0 0 max(2px,.7cqw) var(--neon),inset 0 0 14px color-mix(in srgb,var(--neon) 55%,transparent),0 0 var(--glow) color-mix(in srgb,var(--neon) 65%,transparent);text-shadow:0 0 12px var(--neon),0 2px 3px #000a}
+.merge .tile-2{--neon:#6fe0ff}.merge .tile-4{--neon:#3d8bff}.merge .tile-8{--neon:#8570ff}.merge .tile-16{--neon:#c35cff}
+.merge .tile-32{--neon:#ff4fd0}.merge .tile-64{--neon:#ff4668}
+.merge .merge-tile:is(.tile-128,.tile-256,.tile-512){--glow:16px;font-size:clamp(16px,8cqw,54px)}
+.merge .tile-128{--neon:#ff7a33}.merge .tile-256{--neon:#ffb020}.merge .tile-512{--neon:#c9f02c}
+.merge .merge-tile:is(.tile-1024,.tile-2048){--glow:24px;font-size:clamp(14px,6.6cqw,44px)}
+.merge .tile-1024{--neon:#35ea86}.merge .tile-2048{--neon:#ffe27a}
+.merge .merge-tile.tile-2048{background:linear-gradient(135deg,#ff4668,#ffb020 35%,#35c986 60%,#3d8bff 80%,#c35cff)}
