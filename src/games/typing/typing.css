@@ -1,0 +1,23 @@
+.nt{max-width:min(520px,calc((100svh - 300px) * 400 / 520));margin:auto}
+@media(max-height:900px){.nt{max-width:min(520px,calc((100svh - 260px) * 400 / 520))}}
+.nt-field{aspect-ratio:400/520;border:1px solid #4b2a7a;box-shadow:0 0 30px #a855f733,inset 0 0 30px #0008}
+.nt-grid{stroke:#ff4fd8;stroke-width:1;opacity:.35}
+.nt-city{fill:#12062b;stroke:#7c3aed;stroke-width:1.5}
+.nt-ground{stroke:#ff4fd8;stroke-width:2.5;filter:drop-shadow(0 0 6px #ff4fd8)}
+.nt-word text{font:700 22px var(--font-mono);fill:#bff6ff;letter-spacing:.04em}
+.nt-word .nt-done{fill:#ffe08a}
+.nt-word[data-locked] text{fill:#ff8bf0}
+.nt-aim{stroke:#ff8bf0;stroke-width:1;stroke-dasharray:4 5;opacity:.6}
+.nt-zap line{stroke:#7ff7ff;stroke-width:3;filter:drop-shadow(0 0 6px #7ff7ff);animation:nt-fade .45s ease-out forwards}
+.nt-zap circle{fill:none;stroke:#ffe08a;stroke-width:3;animation:nt-ring .45s ease-out forwards}
+.nt-boom{fill:#ff4f6e66;stroke:#ff4f6e;stroke-width:3;animation:nt-ring .7s ease-out forwards}
+@keyframes nt-fade{to{opacity:0}}
+@keyframes nt-ring{from{transform-box:fill-box;transform-origin:center;transform:scale(.2);opacity:1}to{transform-box:fill-box;transform-origin:center;transform:scale(1.6);opacity:0}}
+.nt-cannon path{fill:#2a1258;stroke:#7ff7ff;stroke-width:2}
+.nt-cannon circle{fill:#7ff7ff;filter:drop-shadow(0 0 4px #7ff7ff)}
+.nt-input{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:grid;place-items:center;min-width:44%;height:34px;border-radius:10px;background:#0b0520d9;border:1px solid #7c3aed;box-shadow:0 0 12px #7c3aed66}
+.nt-input input{grid-area:1/1;width:100%;height:100%;border:0;background:transparent;color:transparent;caret-color:#7ff7ff;text-align:center;font:600 16px var(--font-mono);outline:none}
+.nt-input input::placeholder{color:#ffffff55}
+.nt-input b{grid-area:1/1;pointer-events:none;font:700 18px var(--font-mono);color:#ffe08a;letter-spacing:.06em}
+.nt-field[data-status=ready] .nt-input,.nt-field[data-status=over] .nt-input{opacity:0}
+@media(max-width:700px){.nt{max-width:min(520px,calc((100svh - 350px) * 400 / 520))}}

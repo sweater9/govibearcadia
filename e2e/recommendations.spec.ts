@@ -21,5 +21,5 @@ test('recommendations follow what you play: lots of Logic suggests another Logic
   await expect(recs).not.toContainText('Carve')
   expect(await overflowsHorizontally(page)).toBe(false)
   await recs.locator('li').first().getByRole('link').click()
-  await expect(page).toHaveURL(/\/play\/(minesweeper|twofold)/)
+  await expect(page).toHaveURL(/\/play\/(bridges|minesweeper|twofold)/)
 })

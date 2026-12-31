@@ -67,6 +67,16 @@ export const FITS: Partial<Record<GameId, Fit>> = {
   chess: { board: '.ch-board', prop: '--b', below: 40 },
   ludo: { board: '.ld-board', below: 60 },
   'maze-runner': { board: '.mz-board', max: 620, controls: '.game-toolbar button' },
+  reversi: { board: '.rv-board', below: 40 },
+  'switch-off': { board: '.so-board', below: 40 },
+  'slide-puzzle': { board: '.sl-board', below: 40 },
+  bridges: { board: '.br-board', below: 40 },
+  'mini-golf': { board: '.mg-field', max: 560, below: 40 },
+  archery: { board: '.ar-field', max: 640, below: 40 },
+  'air-hockey': { board: '.ah-field', max: 560 },
+  'neon-type': { board: '.nt-field', max: 620 },
+  'penalty-shootout': { board: '.ps-field', below: 40 },
+  'kite-fight': { board: '.kf-field' },
 }
 
 const EDGE = 16

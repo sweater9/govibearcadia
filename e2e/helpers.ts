@@ -62,6 +62,18 @@ export const GAMES = [
   { id: 'apex-sprint', title: 'Apex Sprint', category: 'Arcade', chunk: 'ApexSprint' },
   { id: 'shade-spark', title: 'Shade & Spark', category: 'Arcade', chunk: 'ShadeSpark' },
   { id: 'solaris-rush', title: 'Solaris Rush', category: 'Arcade', chunk: 'SolarisRush' },
+  { id: 'reversi', title: 'Reversi', category: 'Strategy', chunk: 'Reversi' },
+  { id: 'mini-golf', title: 'Mini Golf', category: 'Arcade', chunk: 'MiniGolf' },
+  { id: 'neon-type', title: 'Neon Type', category: 'Word', chunk: 'NeonType' },
+  { id: 'air-hockey', title: 'Air Hockey', category: 'Arcade', chunk: 'AirHockey' },
+  { id: 'slide-puzzle', title: 'Slide Puzzle', category: 'Puzzle', chunk: 'SlidePuzzle' },
+  { id: 'archery', title: 'Archery', category: 'Arcade', chunk: 'Archery' },
+  { id: 'switch-off', title: 'Switch Off', category: 'Puzzle', chunk: 'SwitchOff' },
+  { id: 'bridges', title: 'Bridges', category: 'Logic', chunk: 'Bridges' },
+  { id: 'kite-fight', title: 'Kite Fight', category: 'Arcade', chunk: 'KiteFight' },
+  { id: 'tambola', title: 'Tambola', category: 'Cards', chunk: 'Tambola' },
+  { id: 'penalty-shootout', title: 'Penalty Shootout', category: 'Arcade', chunk: 'PenaltyShootout' },
+  { id: 'daily-trivia', title: 'Daily Trivia', category: 'Word', chunk: 'DailyTrivia' },
 ] as const
 
 type Row = Record<string, unknown>

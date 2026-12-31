@@ -64,6 +64,18 @@ const PLAY_AREA = {
   'maze-runner': '.mz-board',
   'slap-pile': '.sp-felt',
   poker: '.pk-table',
+  reversi: '.rv-board',
+  'mini-golf': '.mg-field',
+  'neon-type': '.nt-field',
+  'air-hockey': '.ah-field',
+  'slide-puzzle': '.sl-board',
+  archery: '.ar-field',
+  'switch-off': '.so-board',
+  bridges: '.br-board',
+  'kite-fight': '.kf-field',
+  tambola: '.tb-menu',
+  'penalty-shootout': '.ps-field',
+  'daily-trivia': '.tq-intro',
 } as const
 
 type Box = { top: number; bottom: number }
@@ -105,6 +117,8 @@ test.describe('play area fits on screen', () => {
   for (const viewport of LAPTOPS) {
     test(`laptop ${viewport.width}x${viewport.height}`, async ({ page, isMobile }) => {
       test.skip(!!isMobile, 'laptop sizes are checked in the desktop project')
+      // One test opens every game, so it needs more than the default time now that there are over seventy.
+      test.setTimeout(120_000)
       await page.setViewportSize(viewport)
       for (const [id, selector] of Object.entries(PLAY_AREA)) {
         await page.goto(`/play/${id}`)
@@ -121,6 +135,7 @@ test.describe('play area fits on screen', () => {
 
     test('every game and the touch pad are fully visible', async ({ page }, testInfo) => {
       test.skip(testInfo.project.name !== 'phone', 'covered once, in the phone project')
+      test.setTimeout(120_000)
       for (const [id, selector] of Object.entries(PLAY_AREA)) {
         await page.goto(`/play/${id}`)
         await expect(page.locator(selector)).toBeVisible()
