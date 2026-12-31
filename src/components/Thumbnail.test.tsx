@@ -1,11 +1,15 @@
 import { render } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { registry } from '../games/registry'
+import { COVERS } from './covers'
 import { THUMBNAIL_IDS, Thumbnail } from './Thumbnail'
 
 describe('Thumbnail', () => {
   it('every game has its own thumbnail, and every thumbnail belongs to a game', () => {
     expect([...THUMBNAIL_IDS].sort()).toEqual(registry.map((g) => g.meta.id).sort())
+  })
+  it('every game has a full-colour cover', () => {
+    expect(Object.keys(COVERS).sort()).toEqual(registry.map((g) => g.meta.id).sort())
   })
   it('is decorative: hidden from assistive technology, 16:9, with its own gradient ids so covers never clash', () => {
     for (const id of THUMBNAIL_IDS) {
