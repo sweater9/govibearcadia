@@ -7,6 +7,7 @@ import {
   AI_Y, BALL_R, H, PADDLE_H, PADDLE_W, PLAYER_Y, W, WIN_SCORE,
   movePlayer, newGame, scoreFor, serve, step, type PongState,
 } from './pong/rules'
+import './pong/pong.css'
 
 /** Physics runs at a fixed rate, whatever the frame rate. */
 const FIXED_MS = 1000 / 120
@@ -172,6 +173,10 @@ export function NeonPong({ onFinish, seed, level = 1 }: GameProps) {
         }}
       >
         <div className="pong-net" />
+        <div className="pong-goal ai" />
+        <div className="pong-goal you" />
+        <div key={`a${game.aiScore}`} className="pong-digit ai" aria-hidden="true">{game.aiScore}</div>
+        <div key={`y${game.playerScore}`} className="pong-digit you" aria-hidden="true">{game.playerScore}</div>
         <div
           className="pong-paddle ai"
           data-x={Math.round(game.aiX)}

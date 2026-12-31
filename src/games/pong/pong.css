@@ -1,0 +1,14 @@
+/* A lit court: your half is cyan, the computer's is pink. */
+.pong .pong-field{border:2px solid #7f6bff;background:linear-gradient(#ff4f9a40,transparent 16%),linear-gradient(transparent 84%,#2fe0d040),linear-gradient(#ffffff0d 1px,transparent 1px) 0 0/100% 5%,linear-gradient(90deg,#ffffff0d 1px,transparent 1px) 0 0/6.25% 100%,linear-gradient(#4a1650,#1c1545 50%,#0c3c56);box-shadow:inset 0 0 40px #0009,0 0 24px #7f6bff55}
+.pong .pong-field::before{width:34%;border:3px solid #ffffff40;background:radial-gradient(circle,#ffffff14,transparent 70%)}
+.pong .pong-net{border-top:3px dashed #ffffff66;translate:0 -50%}
+.pong .pong-digit{position:absolute;left:0;right:0;text-align:center;font-size:clamp(64px,26cqw,150px);font-weight:900;line-height:1;pointer-events:none;animation:pong-point .5s ease-out}
+.pong .pong-field{container-type:inline-size}
+.pong .pong-digit.ai{top:17%;color:#ff7ab42e}.pong .pong-digit.you{bottom:17%;color:#5ef0e02e}
+.pong .pong-goal{position:absolute;left:0;right:0;height:5px;pointer-events:none}.pong .pong-goal.ai{top:0;background:#ff4f9a;box-shadow:0 0 14px #ff4f9a}.pong .pong-goal.you{bottom:0;background:#2fe0d0;box-shadow:0 0 14px #2fe0d0}
+.pong .pong-paddle.you{background:linear-gradient(#fff,#7dfff0 35%,#12b8a8);box-shadow:0 0 14px #2fe0d0}
+.pong .pong-paddle.ai{background:linear-gradient(#fff,#ffa6cd 35%,#e82a7c);box-shadow:0 0 14px #ff4f9a}
+.pong .pong-ball{background:radial-gradient(circle at 36% 30%,#fff 0 30%,#ffe88a 65%,#ffb52e);box-shadow:0 0 12px 3px #ffd166b0}
+.pong .pong-hint{font-weight:700}
+@keyframes pong-point{from{transform:scale(1.35);color:#fff}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.pong .pong-digit{animation:none}}

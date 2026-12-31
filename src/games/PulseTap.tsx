@@ -1,10 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
 import type { GameProps } from '../types'
+import './pulse/pulse.css'
 
 const DURATION = 30
 const POINTS_PER_HIT = 100
+/** The target changes colour with every hit. */
+const HUES = [345, 28, 285, 48, 320]
+/** Faint echoes on the radar: decoration only, and never in the target's colours. */
+const BLIPS = [[12, 22], [27, 71], [38, 14], [63, 80], [74, 24], [88, 60], [18, 48], [82, 86]]
 
 export function PulseTap({ onFinish, seed, level = 1 }: GameProps) {
   const random = useMemo(() => createRandom(seed), [seed])
@@ -65,9 +70,11 @@ export function PulseTap({ onFinish, seed, level = 1 }: GameProps) {
           <strong>{time}s</strong>
         </div>
       </div>
-      <div className="pulse-field">
+      <div className="pulse-field" data-urgent={(playing && time <= 5) || undefined}>
+        <div className="pulse-sweep" aria-hidden="true" />
+        {BLIPS.map(([x, y]) => <i key={x} className="pulse-blip" aria-hidden="true" style={{ left: `${x}%`, top: `${y}%` }} />)}
         {playing ? (
-          <button className="target" style={{ left: `${pos.x}%`, top: `${pos.y}%` }} onClick={hit} aria-label="Tap target">
+          <button className="target" style={{ left: `${pos.x}%`, top: `${pos.y}%`, '--hue': `${HUES[(score / POINTS_PER_HIT) % HUES.length]}` } as CSSProperties} onClick={hit} aria-label="Tap target">
             <span />
           </button>
         ) : (

@@ -1,0 +1,10 @@
+.snake .snake-board{border:3px solid #37e08d;background:radial-gradient(ellipse at 50% 40%,transparent 45%,#02120fa6),conic-gradient(#164a3f 25%,#113c35 0 50%,#164a3f 0 75%,#113c35 0) 0 0/11.1111% 11.1111%;box-shadow:0 0 24px #37e08d59,inset 0 0 20px #0008}
+/* The squares still carry the positions; the drawing on top is what you see. */
+.snake .snake-seg,.snake .snake-seg.head,.snake .snake-food{background:none;box-shadow:none;animation:none}
+.snake .snake-seg.head::before,.snake .snake-seg.head::after{display:none}
+.snake .snake-art{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.snake .snake-apple{animation:snake-apple 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.snake .snake-tongue{animation:snake-tongue 1.8s infinite}
+@keyframes snake-apple{50%{transform:scale(1.14)}}
+@keyframes snake-tongue{0%,70%{opacity:0}75%,95%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.snake .snake-apple,.snake .snake-tongue{animation:none}}

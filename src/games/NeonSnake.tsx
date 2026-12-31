@@ -4,6 +4,8 @@ import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
 import type { GameProps } from '../types'
 import { begin, newGame, score, step, tickMs, turn, type Dir, type Point, type SnakeState } from './snake/rules'
+import { SnakeArt } from './snake/Art'
+import './snake/snake.css'
 
 const KEYS: Record<string, Dir> = {
   ArrowUp: 'up',
@@ -174,6 +176,7 @@ export function NeonSnake({ onFinish, seed, level = 1 }: GameProps) {
             style={cell(p)}
           />
         ))}
+        <SnakeArt snake={game.snake} food={game.food} cols={cols} rows={rows} dead={game.status === 'over'} />
         {game.status === 'ready' ? <div className="snake-hint">Press an arrow key or WASD, swipe, or tap Start</div> : null}
         {paused && game.status === 'playing' ? <div className="snake-hint">Paused</div> : null}
       </div>
