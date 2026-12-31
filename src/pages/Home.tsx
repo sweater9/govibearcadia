@@ -13,6 +13,7 @@ import { dailyChallenge, hoursLeftToday, streakBonus, summarise, today } from '.
 import { usePageMeta } from '../lib/pageMeta'
 import { InstallPrompt } from '../components/InstallPrompt'
 import { recommend } from '../lib/recommend'
+import { NewYearBanner } from '../components/NewYearBanner'
 import { Thumbnail } from '../components/Thumbnail'
 import type { GameId, GameProgress, PlayRecord } from '../types'
 
@@ -66,6 +67,7 @@ export function Home() {
 
   return (
     <main id="main">
+      <NewYearBanner />
       <section className="hero">
         <div className="hero-copy">
           <p className="trust">{t('foot.trust')}</p>
