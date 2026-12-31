@@ -1,102 +1,11 @@
+/* eslint-disable react-refresh/only-export-components -- a table of SVG drawings, not a hot-reloaded component module */
 import type { ReactNode } from 'react'
 import { font, Shadow, type Paint } from './parts'
 
 type Cover = (u: string, f: Paint) => ReactNode
 
-/** Neon Merge: the 2048 board, tiles climbing toward the core. */
-const neonMerge: Cover = (u, f) => {
-  const s = 22
-  const g = 3
-  const x0 = 80 - (4 * s + 3 * g) / 2
-  const y0 = 9
-  const tiles = ['2 4 8 16', '4 32 . 8', '. 64 128 .']
-  const tone: Record<string, [string, string]> = { '2': ['#4a5b7c', '#33415c'], '4': ['#5d72a0', '#3f517a'], '8': ['#7aa2ff', '#4a6fe0'], '16': ['#8f86ff', '#5b4fe0'], '32': ['#bb7bff', '#8a43e0'], '64': ['#ff7bd0', '#d03a9e'], '128': ['#ffc95a', '#e08f10'] }
-  return <g>
-    <Shadow u={u} cx={80} cy={84} rx={56} ry={4} o={0.5} />
-    <rect x={x0 - 4} y={y0 - 4} width={4 * s + 3 * g + 8} height={3 * s + 2 * g + 8} rx="8" fill={f('slate')} />
-    {tiles.flatMap((row, r) => row.split(' ').map((v, c) => {
-      const x = x0 + c * (s + g)
-      const y = y0 + r * (s + g)
-      if (v === '.') return <rect key={`${r}${c}`} x={x} y={y} width={s} height={s} rx="5" fill="#0c1422" opacity=".8" />
-      const [a, b] = tone[v]
-      return <g key={`${r}${c}`}>
-        {v === '128' ? <rect x={x - 2} y={y - 2} width={s + 4} height={s + 4} rx="7" fill="#ffb02e" opacity=".55" filter={`url(#${u}-glow)`} /> : null}
-        <rect x={x} y={y} width={s} height={s} rx="5" fill={b} />
-        <rect x={x} y={y} width={s} height={s - 3} rx="5" fill={a} />
-        <rect x={x} y={y} width={s} height={s} rx="5" fill={f('gloss')} opacity=".5" />
-        <text x={x + s / 2} y={y + s / 2 + (v.length > 2 ? 3 : 4)} textAnchor="middle" fontSize={v.length > 2 ? 9 : v.length > 1 ? 11 : 13} {...font} fill={Number(v) <= 4 ? '#dfe8ff' : '#fff'}>{v}</text>
-      </g>
-    }))}
-  </g>
-}
-
-const starPath = (cx: number, cy: number, r: number) => Array.from({ length: 10 }, (_, i) => {
-  const a = -Math.PI / 2 + (i * Math.PI) / 5
-  const rr = i % 2 ? r * 0.45 : r
-  return `${i ? 'L' : 'M'}${cx + Math.cos(a) * rr} ${cy + Math.sin(a) * rr}`
-}).join('') + 'Z'
 /** A crescent: a disc with a second disc of the background colour biting out of it. */
 const Moon = ({ cx, cy, r, fill, bg }: { cx: number; cy: number; r: number; fill: string; bg: string }) => <g><circle cx={cx} cy={cy} r={r} fill={fill} /><circle cx={cx + r * 0.5} cy={cy - r * 0.22} r={r * 0.82} fill={bg} /></g>
-
-/** Memory Grid: face-down cards and a matched pair turned over. */
-const memoryGrid: Cover = (u, f) => {
-  const w = 24
-  const h = 33
-  const gap = 5
-  const x0 = 80 - (5 * w + 4 * gap) / 2
-  const y0 = 9
-  const faces: Record<string, string> = { '0,1': 'star', '0,3': 'moon', '1,2': 'star', '1,4': 'moon' }
-  return <g>
-    <Shadow u={u} cx={80} cy={85} rx={64} ry={4} o={0.5} />
-    {Array.from({ length: 10 }, (_, i) => {
-      const r = Math.floor(i / 5)
-      const c = i % 5
-      const x = x0 + c * (w + gap)
-      const y = y0 + r * (h + gap + 2)
-      const face = faces[`${r},${c}`]
-      const cx = x + w / 2
-      const cy = y + h / 2
-      return <g key={i}>
-        <rect x={x + 0.8} y={y + 1.6} width={w} height={h} rx="4" fill="#000" opacity=".4" filter={`url(#${u}-soft)`} />
-        {face ? <g>
-          {face === 'star' ? <rect x={x - 1.6} y={y - 1.6} width={w + 3.2} height={h + 3.2} rx="5.6" fill="#ffc94a" opacity=".6" filter={`url(#${u}-glow)`} /> : null}
-          <rect x={x} y={y} width={w} height={h} rx="4" fill={f('ivory')} />
-          {face === 'star' ? <path d={starPath(cx, cy, 8.5)} fill="#f0a800" stroke="#000" strokeOpacity=".2" strokeWidth=".5" /> : <Moon cx={cx - 2} cy={cy} r={8} fill="#5b6ee0" bg="#fffaf0" />}
-        </g> : <g>
-          <rect x={x} y={y} width={w} height={h} rx="4" fill={f('gold')} />
-          <rect x={x + 2.4} y={y + 2.4} width={w - 4.8} height={h - 4.8} rx="2.4" fill="none" stroke="#7a4d00" strokeOpacity=".55" strokeWidth=".8" />
-          <path d={`M${cx} ${y + 7} L${x + w - 6} ${cy} L${cx} ${y + h - 7} L${x + 6} ${cy}Z`} fill="#7a4d00" opacity=".4" />
-          <rect x={x} y={y} width={w} height={h} rx="4" fill={f('gloss')} opacity=".5" />
-        </g>}
-      </g>
-    })}
-  </g>
-}
-
-/** Minesweeper: an opened field with numbers, a flag and one mine. */
-const minesweeper: Cover = (u) => {
-  const s = 15
-  const x0 = 20
-  const y0 = 7.5
-  const map = ['....1###', '...12F##', '..134###', '..1#F#M#', '..12###2']
-  const num: Record<string, string> = { '1': '#52a8ff', '2': '#45d493', '3': '#ff6464', '4': '#b583ff' }
-  return <g>
-    <Shadow u={u} cx={80} cy={84} rx={62} ry={3.4} o={0.5} />
-    <rect x={x0 - 3} y={y0 - 3} width={8 * s + 6} height={5 * s + 6} rx="4" fill="#0c1422" />
-    {map.flatMap((row, r) => [...row].map((ch, c) => {
-      const x = x0 + c * s
-      const y = y0 + r * s
-      const raised = ch === '#' || ch === 'F'
-      return <g key={`${r}${c}`}>
-        <rect x={x} y={y} width={s} height={s} fill={raised ? '#aebbd2' : ch === 'M' ? '#7a1f2b' : '#1c2739'} stroke="#0c1422" strokeWidth=".6" />
-        {raised ? <g><path d={`M${x} ${y} H${x + s} L${x + s - 2} ${y + 2} H${x + 2} V${y + s - 2} L${x} ${y + s}Z`} fill="#fff" opacity=".75" /><path d={`M${x + s} ${y + s} H${x} L${x + 2} ${y + s - 2} H${x + s - 2} V${y + 2} L${x + s} ${y}Z`} fill="#5b6882" opacity=".85" /></g> : null}
-        {num[ch] ? <text x={x + s / 2} y={y + s / 2 + 4} textAnchor="middle" fontSize="11" {...font} fill={num[ch]}>{ch}</text> : null}
-        {ch === 'F' ? <g><path d={`M${x + 5} ${y + 3.5} L${x + 11.5} ${y + 6.2} L${x + 5} ${y + 9}Z`} fill="#ef3f4f" /><path d={`M${x + 5} ${y + 3.5} V${y + 12} M${x + 3} ${y + 12} H${x + 9}`} stroke="#10151f" strokeWidth="1.3" strokeLinecap="round" /></g> : null}
-        {ch === 'M' ? <g transform={`translate(${x + s / 2} ${y + s / 2})`}><circle r="4" fill="#0b0f16" />{[0, 45, 90, 135].map((a) => <path key={a} d="M-6 0 H6" stroke="#0b0f16" strokeWidth="1.3" strokeLinecap="round" transform={`rotate(${a})`} />)}<circle cx="-1.4" cy="-1.4" r="1.1" fill="#fff" opacity=".8" /></g> : null}
-      </g>
-    }))}
-  </g>
-}
 
 /** Color Sort: glass tubes of coloured balls, one lifted out. */
 const colorSort: Cover = (u, f) => {
@@ -278,22 +187,9 @@ const hangman: Cover = (u, f) => <g>
   <text x="116" y="30" textAnchor="middle" fontSize="10" {...font} fill="#c9505f">X  Q  Z</text>
 </g>
 
-/** Dots and Boxes: a grid of dots with two players' lines and a few captured boxes. */
-const dotsAndBoxes: Cover = (u, f) => <g>
-  <rect width="160" height="90" fill="#14213a" />
-  <Shadow u={u} cx={80} cy={80} rx={46} ry={3} o={0.4} />
-  {[0, 1, 2].flatMap((r) => [0, 1, 2, 3].map((c) => <rect key={r + '-' + c} x={40 + c * 26 + 2} y={12 + r * 22 + 2} width="22" height="18" fill={(r + c) % 3 === 0 ? '#4cc9f0' : (r + c) % 3 === 1 ? f('gold') : 'transparent'} opacity="0.28" />))}
-  <g strokeWidth="3.4" strokeLinecap="round">
-    <path d="M40 12h52M40 34h26M66 56h52M40 12v44M92 12v22M118 34v22" stroke="#4cc9f0" />
-    <path d="M92 34h26M66 34v22M92 56v-22M118 12v22" stroke={f('gold')} />
-  </g>
-  {[0, 1, 2, 3].flatMap((c) => [0, 1, 2, 3].map((r) => <circle key={r + '-' + c} cx={40 + c * 26} cy={12 + r * 22} r="3" fill="#e8edf7" />))}
-</g>
-
 export const PUZZLE_COVERS: Record<string, Cover> = {
-  'dots-and-boxes': dotsAndBoxes,
   hangman,
   nonogram,
-  'neon-merge': neonMerge, 'memory-grid': memoryGrid, minesweeper, 'color-sort': colorSort, 'daily-word': dailyWord,
+  'color-sort': colorSort, 'daily-word': dailyWord,
   'sudoku-master': sudoku, twofold, carve, vibeline,
 }

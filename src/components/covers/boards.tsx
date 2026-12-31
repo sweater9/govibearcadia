@@ -37,30 +37,6 @@ const connectFour: Cover = (u, f) => {
   </g>
 }
 
-/** Tic-Tac-Toe: a slate board, an X line of three struck through. */
-const ticTacToe: Cover = (u, f) => {
-  const x0 = 50
-  const y0 = 12
-  const s = 20
-  const X = (cx: number, cy: number) => <g key={`x${cx}${cy}`} stroke={f('red')} strokeWidth="4.4" strokeLinecap="round">
-    <path d={`M${cx - 5.5} ${cy - 5.5} L${cx + 5.5} ${cy + 5.5} M${cx + 5.5} ${cy - 5.5} L${cx - 5.5} ${cy + 5.5}`} />
-  </g>
-  const O = (cx: number, cy: number) => <circle key={`o${cx}${cy}`} cx={cx} cy={cy} r="6" fill="none" stroke={f('gold')} strokeWidth="4" />
-  const c = (i: number) => x0 + s * i + s / 2
-  const r = (i: number) => y0 + s * i + s / 2
-  return <g>
-    <Shadow u={u} cx={80} cy={80} rx={42} ry={4} o={0.5} />
-    <rect x="43" y="5" width="74" height="74" rx="9" fill={f('slate')} />
-    <rect x="43" y="5" width="74" height="74" rx="9" fill="none" stroke="#5a708f" strokeOpacity=".55" strokeWidth="1" />
-    <g stroke="#9bb4d6" strokeWidth="2" strokeLinecap="round" opacity=".85">
-      <path d={`M${x0 + s} ${y0 + 3} V${y0 + 3 * s - 3} M${x0 + 2 * s} ${y0 + 3} V${y0 + 3 * s - 3} M${x0 + 3} ${y0 + s} H${x0 + 3 * s - 3} M${x0 + 3} ${y0 + 2 * s} H${x0 + 3 * s - 3}`} />
-    </g>
-    {O(c(1), r(0))}{O(c(0), r(2))}{O(c(2), r(1))}
-    {X(c(0), r(0))}{X(c(1), r(1))}{X(c(2), r(2))}{X(c(2), r(0))}
-    <path d={`M${c(0) - 7} ${r(0) - 7} L${c(2) + 7} ${r(2) + 7}`} stroke="#fff" strokeWidth="1.6" strokeLinecap="round" opacity=".85" />
-  </g>
-}
-
 /** Checkers: a walnut-and-maple board, a king among the reds. */
 const checkers: Cover = (u, f) => {
   const s = 14
@@ -481,5 +457,5 @@ const shogi: Cover = (u) => {
 
 export const BOARD_COVERS: Record<string, Cover> = {
   chess,
-  'connect-four': connectFour, 'tic-tac-toe': ticTacToe, checkers, battleship, 'ghata-bara': ghataBara, 'aadu-puli-attam': aaduPuli,
+  'connect-four': connectFour, checkers, battleship, 'ghata-bara': ghataBara, 'aadu-puli-attam': aaduPuli,
   pallanguzhi, carrom, ludo, 'world-trip': worldTrip, 'taiwanese-mahjong': mahjong, 'nine-mens-morris': ninemens, 'chinese-checkers': chineseCheckers, go, quoridor, shogi }
