@@ -2,13 +2,18 @@
 .hm-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .hm-btns button{padding:8px 10px;font-size:13px;display:inline-flex;gap:5px;align-items:center}
 .hm-score{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:.85rem;font-variant-numeric:tabular-nums}
-.hm-stage{display:grid;grid-template-columns:minmax(90px,36%) 1fr;gap:12px;align-items:center}
-.hm-gallows{width:100%;max-height:clamp(96px,17vh,150px);color:#dbe3f0}
+.hm-stage{display:grid;grid-template-columns:minmax(100px,42%) 1fr;gap:12px;align-items:center}
+.hm-snowman{display:block;width:100%;max-height:clamp(96px,24vh,220px);border-radius:14px}
+.hm-soft{transition:transform .5s ease-in-out,opacity .5s}
+.hm-drips path{animation:hm-drip 1.3s ease-in infinite}.hm-drips path:nth-child(2){animation-delay:.6s}
+.hm-flakes circle{animation:hm-flake 2.4s linear infinite}.hm-flakes circle:nth-child(2n){animation-delay:-1.1s}
+@keyframes hm-drip{from{transform:none;opacity:1}to{transform:translateY(22px);opacity:0}}
+@keyframes hm-flake{from{transform:translateY(-8px);opacity:0}30%{opacity:1}to{transform:translateY(24px);opacity:0}}
 .hm-right{display:grid;gap:6px;min-width:0}
 .hm-word{display:flex;gap:4px;flex-wrap:wrap}
-.hm-word span{min-width:clamp(22px,6.2vw,34px);height:clamp(30px,7vw,40px);display:grid;place-items:center;border-bottom:3px solid #dbe3f0;font-weight:800;font-size:clamp(18px,5vw,26px)}
-.hm-word span[data-blank]{border-bottom-color:#6fd3ff}
-.hm-word span[data-missed]{color:#ff8b94}
+.hm-word span{min-width:clamp(22px,6.2vw,34px);height:clamp(30px,7vw,42px);display:grid;place-items:center;border-radius:7px;background:linear-gradient(#fff,#cfe6fb);color:#1b2f55;box-shadow:0 3px 0 #7ea9d6;font-weight:800;font-size:clamp(18px,5vw,26px)}
+.hm-word span[data-blank]{background:#6fd3ff1f;box-shadow:inset 0 0 0 1.5px #6fd3ff80,0 3px 0 #6fd3ff}
+.hm-word span[data-missed]{background:linear-gradient(#ffe3e6,#ffb9c0);color:#a3172a;box-shadow:0 3px 0 #c9505f}
 .hm-wrong,.hm-clue,.hm-note,.hm-help{margin:0;font-size:.85rem}
 .hm-clue{color:#ffc247}
 .hm-note{min-height:1.2em;text-align:center}
@@ -27,5 +32,5 @@
 .hm-actions{display:flex;gap:8px;justify-content:center}
 @keyframes hm-in{from{transform:translateY(-6px);opacity:0}to{transform:none;opacity:1}}
 .hm-word span:not([data-blank]){animation:hm-in .22s ease-out}
-@media(prefers-reduced-motion:reduce){.hm-word span{animation:none!important}}
-@media(max-height:800px){.hm{gap:6px}.hm-gallows{max-height:clamp(84px,15vh,120px)}}
+@media(prefers-reduced-motion:reduce){.hm-word span,.hm-drips path,.hm-flakes circle{animation:none!important}.hm-soft{transition:none}}
+@media(max-height:800px){.hm{gap:6px}.hm-snowman{max-height:clamp(84px,15vh,120px)}}

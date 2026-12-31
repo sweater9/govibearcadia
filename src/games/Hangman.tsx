@@ -3,9 +3,10 @@ import { Lightbulb, Settings } from 'lucide-react'
 import { createRandom, dailySeed } from '../lib/rng'
 import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
-import { ATTEMPT_BONUS, BASE_SCORE, HINT_COST, MAX_HINTS, attemptsLeft, canHint, dailyPick, gallowsParts, guess, hint, masked, newGame, pickWord, scoreFor, validSecret, wrongLetters, type HState } from './hangman/rules'
+import { ATTEMPT_BONUS, BASE_SCORE, HINT_COST, MAX_HINTS, attemptsLeft, canHint, dailyPick, meltStage, guess, hint, masked, newGame, pickWord, scoreFor, validSecret, wrongLetters, type HState } from './hangman/rules'
 import { readStats, writeStats, type HangmanStats } from './hangman/storage'
 import { CATEGORIES, DIFFICULTIES, categoryTitle, type CategoryId, type Difficulty } from './hangman/words'
+import { Snowman } from './hangman/Snowman'
 import './hangman/hangman.css'
 
 type Mode = 'solo' | 'two' | 'daily'
@@ -13,22 +14,6 @@ type Settings = { mode: Mode; category: CategoryId | 'any'; difficulty: Difficul
 const DEFAULTS: Settings = { mode: 'solo', category: 'any', difficulty: 'medium', hints: true }
 const ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm']
 const TWO_PLAYER_SETTER_POINTS = 100
-
-/** The gallows, drawn part by part: base, pole, beam, rope, head, body, two arms, two legs. */
-const PARTS = [
-  <path key="b" d="M10 120h60" />, <path key="p" d="M40 120V12" />, <path key="m" d="M40 12h50" />, <path key="r" d="M90 12v16" />,
-  <circle key="h" cx="90" cy="38" r="10" />, <path key="t" d="M90 48v32" />, <path key="a1" d="M90 56l-14 14" />, <path key="a2" d="M90 56l14 14" />,
-  <path key="l1" d="M90 80l-12 20" />, <path key="l2" d="M90 80l12 20" />,
-]
-
-function Gallows({ wrong, max }: { wrong: number; max: number }) {
-  const n = gallowsParts(wrong, max)
-  return (
-    <svg className="hm-gallows" viewBox="0 0 120 130" role="img" aria-label={`Gallows: ${wrong} of ${max} wrong guesses used`} fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round">
-      {PARTS.slice(0, n)}
-    </svg>
-  )
-}
 
 export function Hangman({ onFinish, seed }: GameProps) {
   const [settings, setSettings] = useState<Settings>(DEFAULTS)
@@ -237,7 +222,7 @@ export function Hangman({ onFinish, seed }: GameProps) {
       </div>
       {settings.mode === 'daily' && dailyDone && !over ? <p className="hm-note">You already played today's word, so this one will not count again.</p> : null}
       <div className="hm-stage">
-        <Gallows wrong={wrong.length} max={game.max} />
+        <Snowman stage={meltStage(wrong.length, game.max)} won={game.status === 'won'} label={`Snowman: ${wrong.length} of ${game.max} wrong guesses used`} />
         <div className="hm-right">
           <div className="hm-word" role="group" aria-label={`Word: ${shown.map((l) => l ?? 'blank').join(' ')}`}>
             {shown.map((l, i) => <span key={i} data-blank={l === null || undefined} data-missed={(over && game.status === 'lost' && !game.guessed.includes(game.word[i])) || undefined}>{l ? l.toUpperCase() : ''}</span>)}

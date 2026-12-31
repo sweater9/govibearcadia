@@ -16,8 +16,8 @@ export const HINT_COST = 40
 export const MAX_HINTS = 2
 export const STREAK_BONUS = 10
 export const STREAK_BONUS_CAP = 100
-/** Parts drawn on the gallows: base, pole, beam, rope, head, body, two arms, two legs. */
-export const GALLOWS_PARTS = 10
+/** How many steps the snowman melts in, from whole to a puddle. */
+export const MELT_STAGES = 10
 
 export type Status = 'playing' | 'won' | 'lost'
 export type HState = {
@@ -82,10 +82,10 @@ export function scoreFor(s: HState, streak: number): number {
   return Math.max(10, base) + Math.min(STREAK_BONUS_CAP, Math.max(0, streak - 1) * STREAK_BONUS)
 }
 
-/** How many of the 10 gallows parts to draw: all of them exactly when the last attempt is used. */
-export function gallowsParts(wrong: number, max: number): number {
+/** How far the snowman has melted (0 to 10): completely exactly when the last attempt is used. */
+export function meltStage(wrong: number, max: number): number {
   if (wrong <= 0) return 0
-  return Math.min(GALLOWS_PARTS, Math.round((wrong / max) * GALLOWS_PARTS))
+  return Math.min(MELT_STAGES, Math.round((wrong / max) * MELT_STAGES))
 }
 
 // ---------------------------------------------------------------- words

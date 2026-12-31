@@ -595,7 +595,7 @@ export const registry: GameEntry[] = [
     meta: {
       id: 'hangman',
       title: 'Hangman',
-      description: 'Guess the word one letter at a time before the gallows is built. Ten categories, hints and a daily word.',
+      description: 'Guess the word one letter at a time before the snowman melts. Ten categories, hints and a daily word.',
       category: 'Word',
       accent: 'from-amber-400 to-rose-500',
       glyph: 'H',

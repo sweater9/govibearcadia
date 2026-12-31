@@ -260,15 +260,17 @@ const nonogram: Cover = () => {
   </g>
 }
 
-/** Hangman: a gallows with a half-drawn figure and a word with two letters found. */
+/** Hangman: a snowman starting to melt in the sun, and a word with two letters found. */
 const hangman: Cover = (u, f) => <g>
   <rect width="160" height="90" fill="#17233a" />
   <Shadow u={u} cx={50} cy={80} rx={34} ry={3} o={0.5} />
-  <g fill="none" stroke="#e8edf7" strokeWidth="3.2" strokeLinecap="round">
-    <path d="M24 78h46M38 78V12h34v10" />
-    <circle cx="72" cy="30" r="7" stroke={f('gold')} />
-    <path d="M72 37v16M72 42l-9 9M72 42l9 9M72 53l-7 12" />
-  </g>
+  <circle cx="20" cy="18" r="9" fill={f('gold')} />
+  <ellipse cx="50" cy="79" rx="30" ry="4.5" fill="#6fb8ea" />
+  <path d="M38 50l-14-7M62 50l14-7" stroke="#8a5a34" strokeWidth="2.4" strokeLinecap="round" />
+  <g fill="#eef6ff"><ellipse cx="50" cy="67" rx="18" ry="13" /><ellipse cx="50" cy="49" rx="13" ry="10" /><circle cx="50" cy="33" r="9.5" /></g>
+  <path d="M41 40q9 5 18 0v4q-9 5-18 0Z" fill="#e0454f" />
+  <g fill="#24324d"><rect x="43" y="10" width="14" height="14" rx="1.5" /><rect x="38" y="22" width="24" height="3.4" rx="1.7" /><circle cx="46.5" cy="31" r="1.4" /><circle cx="53.5" cy="31" r="1.4" /><circle cx="50" cy="50" r="1.5" /><circle cx="50" cy="62" r="1.5" /></g>
+  <path d="M50 33l10 2-10 1.8Z" fill="#ff8a2b" />
   {['A', '', '', 'E', ''].map((ch, i) => <g key={i}>
     <rect x={88 + i * 13} y="56" width="10" height="2.6" rx="1" fill="#6fd3ff" />
     {ch ? <text x={93 + i * 13} y="53" textAnchor="middle" fontSize="12" {...font} fill="#e8edf7">{ch}</text> : null}

@@ -4,7 +4,7 @@ Status (2026-11-21): **built, draft PR, not deployed.** Tested with unit, compon
 
 ## How it plays
 
-Guess a hidden word one letter at a time. A wrong letter costs an attempt and adds a part to the gallows (ten parts in all, drawn so the last part appears exactly on the last attempt). Attempts allowed: **8 on Easy, 7 on Medium, 6 on Hard**. Rules and scoring are in `src/games/hangman/rules.ts` (pure TypeScript).
+Guess a hidden word one letter at a time. A wrong letter costs an attempt and melts the snowman a little (ten stages in all, so it is a puddle exactly on the last attempt). Attempts allowed: **8 on Easy, 7 on Medium, 6 on Hard**. Rules and scoring are in `src/games/hangman/rules.ts` (pure TypeScript).
 
 - **Modes:** one player (random words), **two players on one device** (one types a secret word, hidden as it is typed, and an optional clue, then passes the device; roles swap each round), and the **daily word**.
 - **Categories:** Animals, Countries, Food, Technology, Science, Movies, Sports, General knowledge, Nature, History, or any.
@@ -20,11 +20,11 @@ Guess a hidden word one letter at a time. A wrong letter costs an attempt and ad
 
 ## Controls and accessibility
 
-Press the letter keys or tap the on-screen keyboard; Enter starts the next word. Used letters are marked on the keyboard with a check or a cross as well as colour, and their button names say "in the word" or "not in the word". Each guess is announced ("E is in the word 2 times", "No T. 5 attempts left") and the gallows image has a text description of the attempts used. Sounds use the arcade's optional sound setting (a soft tone for a right letter, a lower one for a wrong letter, and win and lose jingles). The reveal animation is turned off for reduced motion.
+Press the letter keys or tap the on-screen keyboard; Enter starts the next word. Used letters are marked on the keyboard with a check or a cross as well as colour, and their button names say "in the word" or "not in the word". Each guess is announced ("E is in the word 2 times", "No T. 5 attempts left") and the snowman picture has a text description of the attempts used. Sounds use the arcade's optional sound setting (a soft tone for a right letter, a lower one for a wrong letter, and win and lose jingles). The reveal animation is turned off for reduced motion.
 
 ## Verified
 
-- `src/games/hangman/rules.test.ts` (20 tests): the word list, guessing, losing and winning on each difficulty, hints, scoring, the gallows drawing, choosing words and the daily word.
+- `src/games/hangman/rules.test.ts` (20 tests): the word list, guessing, losing and winning on each difficulty, hints, scoring, the melting snowman, choosing words and the daily word.
 - `src/games/Hangman.test.tsx` (9 tests, StrictMode): a word is reported exactly once; keyboard and taps; used-letter tracking; hints; settings; two players; the daily word.
 - `e2e/hangman.spec.ts` (4 tests, desktop and phone): a word played with the real keyboard and saved once; tapping letters and hints; two players; the daily word survives a reload. The game is in the layout test (laptop heights and phone) and the accessibility scan passes.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createRandom } from '../../lib/rng'
-import { ATTEMPT_BONUS, BASE_SCORE, HINT_COST, MAX_HINTS, MAX_WRONG, allWords, attemptsLeft, canHint, dailyPick, gallowsParts, guess, hint, masked, newGame, pickWord, scoreFor, validSecret, wrongLetters } from './rules'
+import { ATTEMPT_BONUS, BASE_SCORE, HINT_COST, MAX_HINTS, MAX_WRONG, allWords, attemptsLeft, canHint, dailyPick, meltStage, guess, hint, masked, newGame, pickWord, scoreFor, validSecret, wrongLetters } from './rules'
 import { CATEGORIES, WORDS, type Difficulty } from './words'
 
 const game = (word = 'planet', d: Difficulty = 'medium') => newGame(word, 'A world', 'science', d)
@@ -123,15 +123,15 @@ describe('score', () => {
   })
 })
 
-describe('the gallows drawing', () => {
+describe('the melting snowman', () => {
   it('draws nothing at first and all ten parts exactly on the last attempt, whatever the difficulty', () => {
     for (const d of ['easy', 'medium', 'hard'] as const) {
       const max = MAX_WRONG[d]
-      expect(gallowsParts(0, max)).toBe(0)
-      expect(gallowsParts(max, max)).toBe(10)
+      expect(meltStage(0, max)).toBe(0)
+      expect(meltStage(max, max)).toBe(10)
       let last = 0
       for (let w = 1; w <= max; w++) {
-        const p = gallowsParts(w, max)
+        const p = meltStage(w, max)
         expect(p).toBeGreaterThanOrEqual(last)
         expect(p).toBeGreaterThan(0)
         last = p

@@ -16,13 +16,12 @@ test('plays a word with the real keyboard, saves it once, and the next word star
   await expectRows(page, 'history', 1)
 })
 
-test('tapping letters and the hint buttons work, and a wrong guess builds the gallows', async ({ page }) => {
+test('tapping letters and the hint buttons work, and a wrong guess melts the snowman', async ({ page }) => {
   await page.goto('/play/hangman?seed=e2e-hm-tap')
-  const before = await page.locator('.hm-gallows path, .hm-gallows circle').count()
-  expect(before).toBe(0)
+  await expect(page.locator('.hm-snowman')).toHaveAttribute('data-stage', '0')
   // Tap letters until one is wrong (a q or z is very unlikely to be in the word).
   for (const l of ['Q', 'Z', 'X', 'J']) await page.getByRole('button', { name: new RegExp(`^Letter ${l}\\b`) }).click()
-  await expect.poll(() => page.locator('.hm-gallows path, .hm-gallows circle').count()).toBeGreaterThan(0)
+  await expect(page.locator('.hm-snowman')).not.toHaveAttribute('data-stage', '0')
   await page.getByRole('button', { name: /^Hint,/ }).click()
   await expect(page.locator('.hm-clue')).toContainText('Clue:')
   await expect(page.locator('.hm-kb button:disabled').first()).toBeVisible()
@@ -58,4 +57,18 @@ test('the daily word is the same on a given day, and a finished daily is remembe
   await page.getByLabel('Mode').selectOption('daily')
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page.getByText(/already played today's word/)).toBeVisible()
+})
+
+test('the snowman is a puddle exactly when the attempts run out', async ({ page }) => {
+  await page.goto('/play/hangman?seed=e2e-hm-melt')
+  const snowman = page.locator('.hm-snowman')
+  for (const l of 'qzxjvkwybfpgmhduc') {
+    const status = await page.locator('.c4-status').innerText()
+    if (/out of attempts|solved/i.test(status)) break
+    expect(Number(await snowman.getAttribute('data-stage'))).toBeLessThan(10)
+    await page.keyboard.press(l)
+    await expect(page.getByRole('button', { name: new RegExp(`^Letter ${l.toUpperCase()}, `) })).toBeDisabled()
+  }
+  await expect(page.locator('.c4-status')).toHaveText('Out of attempts')
+  await expect(snowman).toHaveAttribute('data-stage', '10')
 })
