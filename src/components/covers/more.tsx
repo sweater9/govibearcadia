@@ -1,5 +1,5 @@
 import type { Cover } from './boards'
-import { Disc, font, Shadow } from './parts'
+import { Card, Disc, font, Shadow } from './parts'
 
 /** Reversi: a corner of the board mid-battle, with one disc caught turning over. */
 const reversi: Cover = (u, f) => {
@@ -176,7 +176,90 @@ const trivia: Cover = (u, f) => <g>
   {['A', 'B', 'C', 'D'].map((k, i) => { const y = 9 + i * 18.5; const right = i === 2; return <g key={k}><rect x="84" y={y + 1.5} width="68" height="15" rx="7.5" fill="#000" opacity=".35" /><rect x="84" y={y} width="68" height="15" rx="7.5" fill={right ? f('green') : '#3c50a8'} /><circle cx="92" cy={y + 7.5} r="5.4" fill="#fff" /><text x="92" y={y + 10.4} textAnchor="middle" fontSize="8" {...font} fill="#1b2a6b">{k}</text><rect x="102" y={y + 5.7} width={[36, 28, 30, 40][i]} height="3.6" rx="1.8" fill="#fff" opacity={right ? 0.95 : 0.45} />{right ? <path d={`M139 ${y + 7.5}l3 3 5-6`} stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}</g> })}
 </g>
 
+/** Slap Pile: a hand coming down on a pair of kings. */
+const slapPile: Cover = (u, f) => <g>
+  <rect width="160" height="90" fill={f('felt')} />
+  <Card u={u} x={36} y={16} w={36} h={52} rot={-24} rank="7" suit="C" /><Card u={u} x={44} y={17} w={38} h={55} rot={-9} rank="K" suit="S" /><Card u={u} x={62} y={17} w={38} h={55} rot={9} rank="K" suit="H" />
+  <g stroke="#ffd36a" strokeWidth="3" strokeLinecap="round">{[[18, 24, 28, 30], [12, 46, 24, 47], [18, 70, 29, 64], [66, 4, 68, 11], [94, 5, 91, 12]].map(([a, b, c, d]) => <path key={a + b} d={`M${a} ${b}L${c} ${d}`} />)}</g>
+  <g transform="translate(112 50) rotate(-68)">
+    <path d="M-11 60V12Q-24 6-27-4-28-9-24-10-20-10-17-4L-11 2V-26Q-11-31-7-31T-3-26V-34Q-3-39 1.5-39T6-34V-30Q6-35 10-35T14-30V-20Q14-25 18-25T22-20V12Q22 24 15 30V60Z" fill="#0007" transform="translate(-3 3)" filter={`url(#${u}-soft)`} />
+    <path d="M-11 60V12Q-24 6-27-4-28-9-24-10-20-10-17-4L-11 2V-26Q-11-31-7-31T-3-26V-34Q-3-39 1.5-39T6-34V-30Q6-35 10-35T14-30V-20Q14-25 18-25T22-20V12Q22 24 15 30V60Z" fill="#f2b98c" stroke="#8a5634" strokeWidth="1.4" strokeLinejoin="round" />
+    <path d="M-3-26V-6M6-30V-6M14-20V-4" stroke="#8a5634" strokeWidth="1.2" strokeLinecap="round" /><rect x="-15" y="36" width="34" height="30" rx="3" fill={f('red')} /><rect x="-15" y="36" width="34" height="6" rx="3" fill="#fff" opacity=".35" />
+  </g>
+</g>
+
+/** Marble Maze: a steel marble rolling between wooden walls, past a hole, to the green goal. */
+const marbleMaze: Cover = (u, f) => {
+  const walls = 'M6 6H154V84H6ZM42 6V34M42 58H72V32H102M72 58V84M102 58V84M102 58H128M128 6V34'
+  return <g>
+    <rect width="160" height="90" fill={f('wood')} /><g stroke="#8a5a30" strokeWidth=".7" opacity=".35" fill="none">{[16, 28, 41, 53, 66, 78].map((y) => <path key={y} d={`M0 ${y}Q40 ${y - 5} 80 ${y}T160 ${y}`} />)}</g>
+    {[[57, 20], [115, 74], [24, 70]].map(([x, y]) => <g key={x}><circle cx={x} cy={y} r="8.2" fill="#6b4222" /><circle cx={x} cy={y + 0.8} r="7.2" fill="#120a05" /></g>)}
+    <circle cx="141" cy="70" r="13" fill="#3fd08a" opacity=".7" filter={`url(#${u}-glow)`} /><circle cx="141" cy="70" r="9" fill={f('green')} stroke="#d8ffe9" strokeWidth="1.8" /><path d="M137 70l3 3.2 5.5-6.2" stroke="#fff" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <path d={walls} transform="translate(1.5 3)" stroke="#000" strokeOpacity=".4" strokeWidth="6" fill="none" strokeLinejoin="round" strokeLinecap="round" /><path d={walls} stroke="#5a3218" strokeWidth="6" fill="none" strokeLinejoin="round" strokeLinecap="round" /><path d={walls} transform="translate(-.6 -.9)" stroke="#a9693a" strokeWidth="3" fill="none" strokeLinejoin="round" strokeLinecap="round" />
+    <path d="M24 20V46H58" stroke="#fff" strokeWidth="2.4" strokeDasharray=".1 5.5" strokeLinecap="round" fill="none" opacity=".8" /><Shadow u={u} cx={87} cy={54} rx={9} ry={3} o={0.5} /><path d="M58 46H76" stroke="#fff" strokeWidth="7" strokeLinecap="round" opacity=".18" />
+    <Disc u={u} f={f} cx={87} cy={46} r={9} m="steel" ring={false} />
+  </g>
+}
+
+/** Maze Runner: the runner eating down a corridor of pellets with a chaser close behind. */
+const mazeRunner: Cover = (u, f) => {
+  const walls = 'M4 4H156V86H4ZM30 4V28M30 58V86M56 28H104M56 28V32M130 28V58M56 60H104M80 60V86M130 4V8'
+  return <g>
+    <rect width="160" height="90" fill="#0e1430" /><path d={walls} stroke="#4fc3ff" strokeWidth="7" opacity=".5" fill="none" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${u}-glow)`} /><path d={walls} stroke="#1d5fc4" strokeWidth="4.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d={walls} stroke="#9be1ff" strokeWidth="1.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <g fill="#ffe3a0">{[[99, 44], [110, 44], [121, 44], [17, 16], [17, 30], [17, 72], [43, 16], [56, 16], [69, 16], [82, 16], [95, 16], [108, 16], [118, 27], [43, 73], [56, 73], [69, 73], [92, 73], [105, 73], [118, 73], [118, 60], [143, 18], [143, 32], [143, 58]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.9" />)}</g>
+    <circle cx="143" cy="73" r="8" fill="#ff8fe8" opacity=".7" filter={`url(#${u}-glow)`} /><circle cx="143" cy="73" r="5.2" fill="#ffb3f0" />
+    <g><path d="M66 44H78" stroke="#6fd3ff" strokeWidth="12" strokeLinecap="round" opacity=".25" /><Disc u={u} f={f} cx={84} cy={44} r={9.5} m="teal" ring={false} shadow={false} /><circle cx="88" cy="41.5" r="3" fill="#fff" /><circle cx="89" cy="41.5" r="1.5" fill="#0d1626" /></g>
+    <g transform="translate(42 44)"><rect x="-10" y="-10" width="20" height="20" rx="4" fill="#c45cff" opacity=".7" filter={`url(#${u}-glow)`} /><rect x="-9" y="-9" width="18" height="18" rx="3.5" fill={f('purple')} /><path d="M-6-6.500l5 2.500M7-6.500L2-4" stroke="#1b0b33" strokeWidth="1.8" strokeLinecap="round" /><rect x="-4.5" y="-3.5" width="4" height="5" rx="1" fill="#fff" /><rect x="2.5" y="-3.5" width="4" height="5" rx="1" fill="#fff" /><rect x="-2.5" y="-2" width="2" height="3" fill="#1b0b33" /><rect x="4.5" y="-2" width="2" height="3" fill="#1b0b33" /></g>
+  </g>
+}
+
+/** Neon Circuit: coloured sparks running through switches to the ports that match their shapes. */
+const neonCircuit: Cover = (u) => {
+  const wire = (d: string, c: string) => <g key={d}><path d={d} stroke={c} strokeWidth="7" opacity=".55" fill="none" filter={`url(#${u}-glow)`} /><path d={d} stroke={c} strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" /><path d={d} stroke="#fff" strokeWidth="1" fill="none" strokeLinecap="round" opacity=".7" /></g>
+  const shape = (x: number, y: number, k: number, s: number, c: string) => k === 0 ? <circle cx={x} cy={y} r={s} fill={c} stroke="#fff" strokeWidth="1.2" /> : k === 1 ? <rect x={x - s} y={y - s} width={s * 2} height={s * 2} rx="1.5" fill={c} stroke="#fff" strokeWidth="1.2" /> : <path d={`M${x} ${y - s * 1.1}L${x + s * 1.15} ${y + s * 0.9}H${x - s * 1.15}Z`} fill={c} stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
+  const [cyan, pink, gold] = ['#22d3ee', '#ff5fb0', '#ffc61a']
+  return <g>
+    <rect width="160" height="90" fill="#0b1526" /><g stroke="#23406b" strokeWidth="1.2" fill="none">{[[12, 6, 30], [150, 5, -26], [20, 85, 36], [96, 84, 30], [70, 5, 24]].map(([x, y, w]) => <g key={x}><path d={`M${x} ${y}h${w}`} /><circle cx={x} cy={y} r="1.6" fill="#23406b" /></g>)}</g>
+    <path d="M10 18H140M10 45H140M10 72H140M48 18L76 45M76 72L104 45" stroke="#2b4468" strokeWidth="3" fill="none" />
+    {wire('M8 18H48L76 45H104L122 72H140', gold)}{wire('M8 45H42', pink)}{wire('M8 72H60', cyan)}
+    {[[48, 18, 45], [76, 45, 0], [104, 45, 45], [48, 45, 0], [76, 72, -45], [104, 18, 0]].map(([x, y, a], i) => <g key={`${x}${y}`}><circle cx={x} cy={y} r="7.6" fill="#16263f" stroke={[0, 1, 2].includes(i) ? gold : '#4a6c9c'} strokeWidth="1.8" /><path d="M-3.5 0H3M.5-2.700L3.3 0 .5 2.7" transform={`translate(${x} ${y}) rotate(${a})`} stroke="#fff" strokeWidth="1.7" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>)}
+    {([[18, 0, cyan], [45, 1, pink], [72, 2, gold]] as const).map(([y, k, c]) => <g key={y}><rect x="137" y={y - 10} width="20" height="20" rx="4" fill="#13233c" stroke={c} strokeWidth="1.8" />{shape(147, y, k, 5, c)}</g>)}
+    <circle cx="90" cy="45" r="10" fill={gold} opacity=".7" filter={`url(#${u}-glow)`} />{shape(90, 44.5, 2, 6.5, gold)}{shape(26, 45, 1, 5.6, pink)}{shape(60, 72, 0, 6, cyan)}
+  </g>
+}
+
+/** Cricket: the ball flying off the bat, stumps behind, under the stadium lights. */
+const cricket: Cover = (u, f) => <g>
+  <rect width="160" height="90" fill="#1c2f6e" /><path d="M0 26Q80 12 160 26V50H0Z" fill="#101c46" />
+  {Array.from({ length: 60 }, (_, i) => <circle key={i} cx={3 + (i % 20) * 8.1 + (Math.floor(i / 20) % 2) * 4} cy={29 + Math.floor(i / 20) * 6 - Math.sin(((i % 20) / 19) * Math.PI) * 5} r="1.9" fill={['#ff8fa8', '#ffd36a', '#8fe0ff', '#fff', '#8bf0b0'][(i * 7 + Math.floor(i / 6)) % 5]} opacity=".7" />)}
+  {[16, 146].map((x) => <g key={x}><path d={`M${x} 40V8`} stroke="#7f93c4" strokeWidth="2" /><ellipse cx={x} cy="7" rx="13" ry="7" fill="#fff6cf" opacity=".6" filter={`url(#${u}-glow)`} /><rect x={x - 8} y="3" width="16" height="7" rx="1.5" fill="#fff6cf" /></g>)}
+  <rect y="46" width="160" height="44" fill="#3a9c4d" /><g fill="#fff" opacity=".07"><path d="M0 46H26L-20 90H-40ZM52 46H78L62 90H20ZM104 46H130L150 90H106Z" /></g><path d="M0 48H160" stroke="#fff" strokeWidth="1.6" opacity=".8" /><path d="M56 54H112L134 90H30Z" fill="#d9b275" /><path d="M42 76H124" stroke="#fff" strokeWidth="1.8" />
+  <Shadow u={u} cx={52} cy={78} rx={13} ry={2.4} /><g>{[42, 50, 58].map((x) => <rect key={x} x={x} y="38" width="3.8" height="40" rx="1.6" fill={f('gold')} stroke="#8a5a10" strokeWidth=".5" />)}<rect x="42.5" y="35.8" width="8" height="2.6" rx="1.2" fill="#fff" /><rect x="52.5" y="35.8" width="8" height="2.6" rx="1.2" fill="#fff" /></g>
+  <g transform="translate(100 62) rotate(-38)"><rect x="-6" y="-26" width="13" height="40" rx="4" fill="#0006" transform="translate(-2 2)" filter={`url(#${u}-soft)`} /><path d="M-6.5-22Q-6.5-27 0-28 6.5-27 6.5-22V12Q6.5 16 0 16T-6.5 12Z" fill={f('wood')} stroke="#7a4e2a" strokeWidth=".9" /><path d="M0-26V15" stroke="#fff" strokeWidth="1.6" opacity=".35" /><rect x="-6.5" y="-10" width="13" height="8" fill="#e0453a" /><rect x="-2.3" y="-45" width="4.6" height="18" rx="2" fill="#2b62d9" /><path d="M-2.3-41h4.600M-2.3-37h4.600M-2.3-33h4.6" stroke="#fff" strokeWidth=".8" opacity=".6" /></g>
+  {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={112 + i * 4.2} cy={56 - i * 7.6} r={1.6 + i * 0.6} fill="#fff" opacity={0.2 + i * 0.11} />)}
+  <Disc u={u} f={f} cx={133} cy={19} r={7} m="red" ring={false} shadow={false} /><path d="M129 14Q134 19 135 25" stroke="#fff" strokeWidth="1.3" strokeDasharray="1.6 1.2" fill="none" />
+</g>
+
+/** Apex Sprint: chasing two open-wheel racers into the corner. */
+const apexSprint: Cover = (u, f) => {
+  const racer = (x: number, y: number, k: number, body: string, dark: string) => <g transform={`translate(${x} ${y}) scale(${k})`}>
+    <ellipse cy="15" rx="25" ry="4" fill="#000" opacity=".45" />
+    <rect x="-24" y="-2" width="12" height="18" rx="3.5" fill="#12151c" /><rect x="12" y="-2" width="12" height="18" rx="3.5" fill="#12151c" /><rect x="-22" y="1" width="8" height="2" rx="1" fill="#4a5262" /><rect x="14" y="1" width="8" height="2" rx="1" fill="#4a5262" />
+    <path d="M-12 14L-9-4Q-6-13 0-13T9-4L12 14Z" fill={body} /><path d="M-3-12.500H3L4 14H-4Z" fill="#fff" opacity=".8" /><path d="M-13 10H13V15H-13Z" fill={dark} />
+    <circle cy="-13" r="5" fill="#ffd36a" stroke="#1b2230" strokeWidth=".8" /><path d="M-4.5-13.500H4.500V-11H-4.500Z" fill="#1b2230" /><path d="M-19-10V1M19-10V1" stroke={dark} strokeWidth="2.6" /><rect x="-21" y="-13" width="42" height="6" rx="1.5" fill={body} stroke="#fff" strokeWidth=".7" /><circle cy="11" r="1.8" fill="#ff3b4e" />
+  </g>
+  return <g>
+    <rect width="160" height="44" fill="#7cc7f7" /><circle cx="28" cy="14" r="7" fill={f('gold')} /><g fill="#fff" opacity=".85"><ellipse cx="66" cy="12" rx="13" ry="3.5" /><ellipse cx="60" cy="9" rx="6" ry="3.6" /></g><path d="M0 40Q24 24 52 36T104 32 160 36V48H0Z" fill="#6f93b8" />
+    <rect y="40" width="160" height="50" fill="#38a052" /><g fill="#fff" opacity=".07"><rect y="46" width="160" height="6" /><rect y="62" width="160" height="10" /></g>
+    <g fill="#1f6b3c">{[[10, 46, 1], [24, 43, 0.7], [146, 50, 1.2], [40, 42, 0.5]].map(([x, y, k]) => <path key={x} d="M0-22L9-6H4L11 4H-11L-4-6H-9Z" transform={`translate(${x} ${y}) scale(${k})`} />)}</g>
+    <path d="M-14 90Q58 58 104 42L118 41Q120 60 176 90Z" fill="#434b58" /><path d="M-14 90Q58 58 104 42" stroke="#fff" strokeWidth="5" fill="none" /><path d="M-14 90Q58 58 104 42" stroke="#e23a3a" strokeWidth="5" strokeDasharray="8 8" fill="none" /><path d="M176 90Q120 60 118 41" stroke="#fff" strokeWidth="5" fill="none" /><path d="M176 90Q120 60 118 41" stroke="#e23a3a" strokeWidth="5" strokeDasharray="8 8" fill="none" />
+    <g><rect x="124" y="17" width="2.4" height="26" fill="#5b6577" /><rect x="126" y="12" width="28" height="16" rx="1.5" fill="#fff" />{Array.from({ length: 28 }, (_, i) => ((i % 7) + Math.floor(i / 7)) % 2 ? <rect key={i} x={126 + (i % 7) * 4} y={12 + Math.floor(i / 7) * 4} width="4" height="4" fill="#1b2230" /> : null)}</g>
+    {racer(106, 47, 0.38, '#5fdba6', '#12704c')}{racer(118, 62, 0.72, '#a78bfa', '#4c2f9e')}<g stroke="#fff" strokeWidth="1.5" strokeLinecap="round" opacity=".55"><path d="M22 60l14-6M12 72l12-5M108 84l14-2" /></g>{racer(80, 71, 1.05, '#ff5168', '#8a1530')}
+  </g>
+}
+
 export const MORE_COVERS: Record<string, Cover> = {
   reversi, 'mini-golf': miniGolf, 'neon-type': neonType, 'air-hockey': airHockey, 'slide-puzzle': slidePuzzle, archery,
   'switch-off': switchOff, bridges, 'kite-fight': kiteFight, tambola, 'penalty-shootout': penalty, 'daily-trivia': trivia,
+  'slap-pile': slapPile, 'marble-maze': marbleMaze, 'maze-runner': mazeRunner, 'neon-circuit': neonCircuit, cricket, 'apex-sprint': apexSprint,
 }
