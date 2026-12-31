@@ -85,4 +85,13 @@ export const EFFECTS: Partial<Record<GameId, GameFx>> = {
     ],
   },
   'dots-and-boxes': { rules: [{ on: '.db-box', colour: (el) => (el.getAttribute('data-owner') === '2' ? '#ffb703' : '#4cc9f0'), count: 10, ring: 34 }] },
+  reversi: { rules: [{ on: '.rv-flip', colour: '#ffe08a', count: 4, speed: 0.6 }] },
+  'switch-off': { attrs: ['data-done'], rules: [{ on: '.so-board[data-done]', colour: '#ffb02e', count: 40, ring: 90 }] },
+  'neon-type': { rules: [{ on: '.nt-zap circle', colour: '#7ff7ff', count: 12 }, { on: '.nt-boom', colour: '#ff4f6e', count: 18, shake: 5 }] },
+  'air-hockey': { rules: [{ on: '.ah-goalmsg', colour: (el) => (el.getAttribute('data-who') === '2' ? '#ff4f9e' : '#3fe0ff'), count: 30, ring: 80, shake: 5 }] },
+  archery: { attrs: ['data-last'], rules: [{ on: '.ar-hit[data-last]', colour: '#ffd23f', count: 10, ring: 22 }] },
+  'mini-golf': { rules: [{ on: '.mg-card', at: '.mg-cup', colour: '#ffd23f', count: 24, ring: 40 }] },
+  'kite-fight': { rules: [{ on: '.kf-call[data-result="cut"]', colour: '#ffd23f', count: 30, ring: 70 }, { on: '.kf-call[data-result="lost"]', count: 0, shake: 6 }] },
+  tambola: { attrs: ['data-owner'], rules: [{ on: '.tb-claim[data-owner="you"]', colour: '#ffd23f', count: 20, ring: 50 }] },
+  'daily-trivia': { attrs: ['data-right'], rules: [{ on: '.tq-opt[data-right]', colour: '#3fd08a', count: 10, ring: 40 }] },
 }

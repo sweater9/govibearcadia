@@ -1,0 +1,20 @@
+.br{max-width:min(560px,calc(100svh - 340px));margin:auto}
+@media(max-height:720px){.br{max-width:min(560px,calc(100svh - 280px))}.br .game-help{display:none}}
+.br-levels{display:flex;gap:6px;justify-content:center;margin:0 0 12px}
+.br-levels .kit-btn{min-height:34px;padding:6px 14px;font-size:13px}
+.br-board{background:radial-gradient(circle at 50% 30%,#1b6c8a,#0c3550 70%,#082539);border:1px solid #0b2f45;box-shadow:inset 0 0 40px #0008}
+.br-board svg{outline:none}
+.br-board svg:focus-visible{outline:3px solid var(--primary);outline-offset:-3px;border-radius:16px}
+.br-wave{fill:none;stroke:#7fd6ff;stroke-width:.35;opacity:.35}
+.br-hit{stroke:transparent;stroke-width:4;cursor:pointer}
+.br-edge[data-blocked] .br-hit{cursor:default}
+.br-bridge{stroke:#f1d9a8;stroke-width:1;stroke-linecap:round;filter:drop-shadow(0 .4px .4px #0009)}
+.br-drag{stroke:#ffe08a;stroke-width:.8;stroke-dasharray:1.4 1;pointer-events:none}
+.br-island{cursor:pointer}
+.br-island circle{fill:#f3e2b5;stroke:#6b4a22;stroke-width:.7;filter:drop-shadow(0 .8px .8px #0009)}
+.br-island text{font:700 5px var(--font-display);fill:#3a2414;pointer-events:none}
+.br-island[data-state=full] circle{fill:#6fe0a8;stroke:#0f7a52}
+.br-island[data-state=full] text{fill:#063d28}
+.br-island[data-state=over] circle{fill:#ff8a8a;stroke:#9c1f2c}
+.br-island[data-focus] circle{stroke:#6fd3ff;stroke-width:1.1}
+.br-island[data-held] circle{stroke:#ffc247;stroke-width:1.4;filter:drop-shadow(0 0 2px #ffc247)}

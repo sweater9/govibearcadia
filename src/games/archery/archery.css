@@ -1,0 +1,16 @@
+.ar{max-width:min(560px,calc(100svh - 300px));margin:auto}
+@media(max-height:760px){.ar{max-width:min(560px,calc(100svh - 250px))}.ar .game-help{display:none}}
+.ar-field{aspect-ratio:1;border:1px solid var(--border);cursor:crosshair}
+.ar-cloud ellipse{fill:#ffffffd0}
+.ar-flag line{stroke:#444;stroke-width:.25}
+.ar-flag path{fill:#ff4f6e}
+.ar-hit circle{fill:#111;stroke:#fff;stroke-width:.08}
+.ar-hit line{stroke:#6b4a22;stroke-width:.18}
+.ar-hit[data-last] circle{fill:#ff4f6e}
+.ar-sight{fill:none;stroke:#e5484d;stroke-width:.18}
+.ar-sight:not([data-steady]){stroke:#ff9f1c}
+.ar-draw{position:absolute;left:12%;right:12%;bottom:12px;height:8px;border-radius:4px;background:#0006;overflow:hidden}
+.ar-draw i{display:block;height:100%;background:#3fd08a;transition:width .05s linear}
+.ar-draw i[data-tired]{background:#ff9f1c}
+.ar-call{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:800 clamp(30px,8vw,52px)/1 var(--font-display);color:#fff;text-shadow:0 2px 10px #000c;pointer-events:none;animation:ar-call .45s ease-out}
+@keyframes ar-call{from{transform:translateX(-50%) scale(.4);opacity:0}}
