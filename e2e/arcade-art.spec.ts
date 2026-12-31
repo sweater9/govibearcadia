@@ -134,3 +134,41 @@ test('Rhythm Master: each lane has its target centred on the hit line, and press
   await page.keyboard.up('f')
   await expect(page.locator('.rm-lane[data-down]')).toHaveCount(0)
 })
+
+test('Neon Snake: the drawing follows every square, and the head faces the way it moves', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/play/neon-snake?seed=art')
+  await expect(page.locator('.snake-seg')).toHaveCount(3)
+  for (const [key, angle] of [['ArrowUp', 0], ['ArrowLeft', 270]] as const) {
+    const before = await page.locator('.snake-seg.head').evaluate((e) => `${e.getAttribute('data-x')},${e.getAttribute('data-y')}`)
+    await page.keyboard.press(key)
+    await expect.poll(async () => { await page.clock.runFor(60); return page.locator('.snake-seg.head').evaluate((e) => `${e.getAttribute('data-x')},${e.getAttribute('data-y')}`) }).not.toBe(before)
+    const at = await page.evaluate(() => {
+      const xy = (e: Element) => [Number(e.getAttribute('data-x')) + 0.5, Number(e.getAttribute('data-y')) + 0.5]
+      const segs = Array.from(document.querySelectorAll('.snake-seg')).map(xy)
+      const joints = Array.from(document.querySelectorAll('.snake-art > circle')).map((c) => [Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))])
+      return { segs, joints, head: document.querySelector('.snake-art > g:last-child')!.getAttribute('transform'), food: document.querySelector('.snake-art > g')!.getAttribute('transform'), foodAt: xy(document.querySelector('.snake-food')!) }
+    })
+    expect(at.joints).toEqual(at.segs.slice(1))
+    expect(at.head).toBe(`translate(${at.segs[0].join(' ')}) rotate(${angle})`)
+    expect(at.food).toBe(`translate(${at.foodAt.join(' ')})`)
+  }
+})
+
+test('Pulse Tap: the target stays the same size and changes colour after a hit', async ({ page }) => {
+  await page.goto('/play/pulse-tap?seed=art')
+  await page.getByRole('button', { name: 'Start run' }).click()
+  const target = page.locator('.pulse-field > .target')
+  const look = () => target.evaluate((e) => ({ w: (e as HTMLElement).offsetWidth, h: (e as HTMLElement).offsetHeight, hue: getComputedStyle(e).getPropertyValue('--hue') }))
+  const first = await look()
+  expect([first.w, first.h]).toEqual([66, 66])
+  await target.click({ force: true })
+  await expect.poll(async () => (await look()).hue).not.toBe(first.hue)
+  expect([(await look()).w, (await look()).h]).toEqual([66, 66])
+})
+
+test('Neon Pong: the big court numbers are decoration and match the score', async ({ page }) => {
+  await page.goto('/play/neon-pong?seed=art')
+  await expect(page.locator('.pong-digit')).toHaveText(['0', '0'])
+  for (const side of ['ai', 'you']) await expect(page.locator(`.pong-digit.${side}`)).toHaveAttribute('aria-hidden', 'true')
+})
