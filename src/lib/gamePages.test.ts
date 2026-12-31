@@ -36,4 +36,11 @@ describe('game pages', () => {
   it('a preview picture exists for every game', () => {
     for (const g of games) expect(() => readFileSync(`public/og/${g.id}.png`), g.id).not.toThrow()
   })
+  it('every preview picture is 1200x630 and small enough for chat apps to show', () => {
+    for (const g of games) {
+      const png = readFileSync(`public/og/${g.id}.png`)
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], g.id).toEqual([1200, 630])
+      expect(png.length, g.id).toBeLessThan(300_000)
+    }
+  })
 })
