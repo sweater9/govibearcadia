@@ -140,9 +140,8 @@ test('Neon Snake: the drawing follows every square, and the head faces the way i
   await page.goto('/play/neon-snake?seed=art')
   await expect(page.locator('.snake-seg')).toHaveCount(3)
   for (const [key, angle] of [['ArrowUp', 0], ['ArrowLeft', 270]] as const) {
-    const before = await page.locator('.snake-seg.head').evaluate((e) => `${e.getAttribute('data-x')},${e.getAttribute('data-y')}`)
     await page.keyboard.press(key)
-    await expect.poll(async () => { await page.clock.runFor(60); return page.locator('.snake-seg.head').evaluate((e) => `${e.getAttribute('data-x')},${e.getAttribute('data-y')}`) }).not.toBe(before)
+    await expect.poll(async () => { await page.clock.runFor(60); return page.locator('.snake-art > g').last().getAttribute('transform') }).toContain(`rotate(${angle})`)
     const at = await page.evaluate(() => {
       const xy = (e: Element) => [Number(e.getAttribute('data-x')) + 0.5, Number(e.getAttribute('data-y')) + 0.5]
       const segs = Array.from(document.querySelectorAll('.snake-seg')).map(xy)
@@ -171,4 +170,48 @@ test('Neon Pong: the big court numbers are decoration and match the score', asyn
   await page.goto('/play/neon-pong?seed=art')
   await expect(page.locator('.pong-digit')).toHaveText(['0', '0'])
   for (const side of ['ai', 'you']) await expect(page.locator(`.pong-digit.${side}`)).toHaveAttribute('aria-hidden', 'true')
+})
+
+test('Minesweeper: flowers and grass never hint at where the mines are', async ({ page }) => {
+  const turf = async (seed: string) => {
+    await page.goto(`/play/minesweeper?seed=${seed}`)
+    await expect(page.locator('.mine-cell')).toHaveCount(81)
+    return page.locator('.mine-cell').evaluateAll((all) => all.map((c) => c.innerHTML))
+  }
+  const first = await turf('art-one')
+  expect(first.filter(Boolean).length).toBeGreaterThan(10)
+  expect(await turf('art-two')).toEqual(first) // different mines, same garden
+  await page.locator('.mine-cell').nth(5).click({ button: 'right' })
+  await expect(page.locator('.mine-cell.flagged .ms-flag')).toHaveCount(1)
+})
+
+test('Tic-Tac-Toe: each mark is drawn in its square', async ({ page }) => {
+  await page.goto('/play/tic-tac-toe?seed=art')
+  await page.locator('[data-cell="0"]').click()
+  await expect(page.locator('[data-cell="0"] .ttt-mark')).toBeVisible()
+  await expect(page.locator('.ttt-mark')).toHaveCount(2) // the computer has answered
+  await expect(page.locator('.ttt-cell[data-p="2"] .ttt-mark')).toHaveCount(1)
+  await expect(page.locator('.ttt-strike')).toHaveCount(0)
+})
+
+test('Tic-Tac-Toe: the result panel is on top of the board, so Play again works', async ({ page }) => {
+  await page.goto('/play/tic-tac-toe?seed=art')
+  for (let i = 0; i < 9 && !(await page.locator('.game-over').count()); i++) {
+    await expect(page.locator('.ttt-cell:enabled').or(page.locator('.game-over')).first()).toBeVisible()
+    if (await page.locator('.game-over').count()) break
+    await page.locator('.ttt-cell:enabled').first().click()
+    await page.waitForTimeout(100)
+  }
+  await page.getByRole('button', { name: 'Play again' }).click()
+  await expect(page.locator('.ttt-mark')).toHaveCount(0)
+})
+
+test('Dots and Boxes: the paper covers the whole board and lines use the owner’s crayon', async ({ page }) => {
+  await page.goto('/play/dots-and-boxes?seed=art')
+  await expect(page.locator('.db-paper')).toBeVisible()
+  await page.locator('[data-edge="0"]').click({ force: true })
+  await expect(page.locator('.db-line[data-owner="2"]').first()).toBeAttached() // the computer has answered
+  const [one, two] = await page.evaluate(() => ['1', '2'].map((o) => getComputedStyle(document.querySelector(`.db-line[data-owner="${o}"]`)!).stroke))
+  expect(one).toBe('rgb(18, 119, 207)')
+  expect(two).toBe('rgb(232, 89, 12)')
 })

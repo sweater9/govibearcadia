@@ -1,0 +1,18 @@
+/* A lawn to dig up: grass on top, earth underneath. */
+.mines .mines-grid{isolation:isolate;gap:2px;padding:9px;border-radius:16px;background:linear-gradient(145deg,#8a5a30,#5f3a1c);box-shadow:inset 0 2px 8px #0007,0 0 0 3px #3c2411,0 10px 24px #0006}
+.mines .mine-cell{position:relative;border:0;border-radius:5px;font-size:clamp(15px,3.8vw,26px);font-weight:900}
+.mines .mine-cell:is(.hidden,.flagged){background:linear-gradient(#7fd45a,#55b03c);box-shadow:inset 0 2px 0 #b9f08a,inset 0 -3px 0 #35802a}
+.mines .mine-cell[data-odd]:is(.hidden,.flagged){background:linear-gradient(#6cc44b,#47a033)}
+.mines .mine-cell:is(.hidden,.flagged):hover{filter:brightness(1.12)}
+.mines .mine-cell.open{background:#ecd3a4;box-shadow:inset 0 2px 5px #7a4d2266}
+.mines .mine-cell.open[data-odd]{background:#e2c591}
+.mines .mine-cell.boom,.mines .mine-cell.boom[data-odd]{background:radial-gradient(circle,#fff2a8 0 18%,#ff9d2e 45%,#e8321f)}
+.mines .mine-cell:focus-visible{outline:3px solid #fff;outline-offset:-1px;z-index:1;box-shadow:0 0 0 5px #1b4fd6}
+.mines .mine-cell svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mines .mine-cell .ms-flag{inset:8%;width:84%;height:84%;animation:ms-plant .22s ease-out}
+.mines .mine-cell .ms-bomb{inset:10%;width:80%;height:80%}
+.mines .mine-cell.n1{color:#1757c4}.mines .mine-cell.n2{color:#1c6b28}.mines .mine-cell.n3{color:#b81d30}.mines .mine-cell.n4{color:#5a2a9c}
+.mines .mine-cell.n5{color:#8f3d08}.mines .mine-cell.n6{color:#0a5f68}.mines .mine-cell.n7{color:#1a1a1a}.mines .mine-cell.n8{color:#4a4a4a}
+@keyframes ms-plant{from{transform:translateY(-35%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mines .mine-cell .ms-flag{animation:none}}
+.mines .mines-hint{color:#d9e4f5c0}

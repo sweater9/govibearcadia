@@ -1,4 +1,6 @@
+import { ChalkGrid, Mark } from './Art'
 import type { Cell } from './rules'
+import './board.css'
 
 const MARK = ['', 'X', 'O']
 
@@ -17,9 +19,10 @@ export function TicTacToeBoard({ cells, line, disabled, onCell }: { cells: reado
           onClick={() => onCell(i)}
           aria-label={`Row ${Math.floor(i / 3) + 1}, column ${(i % 3) + 1}, ${c === 0 ? 'empty' : MARK[c]}`}
         >
-          {MARK[c]}
+          {c === 0 ? null : <Mark p={c} />}
         </button>
       ))}
+      <ChalkGrid line={line} />
     </div>
   )
 }

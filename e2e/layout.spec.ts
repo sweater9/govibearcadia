@@ -74,14 +74,19 @@ const boxOf = (page: Page, selector: string): Promise<Box> =>
     return { top: r.top, bottom: r.bottom }
   })
 
-/** Names of elements that stick out past the left or right edge of the game card. */
+/** Names of elements that stick out past the left or right edge of the game card, except what a board already clips (a car driving off the road). */
 const overflowingShell = (page: Page): Promise<string[]> =>
   page.evaluate(() => {
     const shell = document.querySelector('.game-shell')!.getBoundingClientRect()
     return Array.from(document.querySelectorAll('.game-shell *'))
       .filter((el) => {
         const r = el.getBoundingClientRect()
-        return r.width > 0 && (r.right > shell.right + 0.5 || r.left < shell.left - 0.5)
+        if (r.width === 0 || (r.right <= shell.right + 0.5 && r.left >= shell.left - 0.5)) return false
+        for (let p = el.parentElement; p && !p.matches('.game-shell'); p = p.parentElement) {
+          const b = p.getBoundingClientRect()
+          if (getComputedStyle(p).overflowX !== 'visible' && b.right <= shell.right + 0.5 && b.left >= shell.left - 0.5) return false
+        }
+        return true
       })
       .map((el) => `${el.tagName.toLowerCase()}.${el.className}`)
   })

@@ -52,7 +52,7 @@ test('hitting a mine loses, shows the mines, and scores the cells opened', async
 
   await expect(page.getByText(/Boom!/)).toBeVisible()
   await expect(cell(page, mine.r, mine.c)).toHaveClass(/boom/)
-  await expect(page.locator('.mine-cell.open', { hasText: '✹' })).toHaveCount(10) // all mines revealed
+  await expect(page.locator('.mine-cell.open .ms-bomb')).toHaveCount(10) // all mines revealed
 
   await expectRows(page, 'history', 1)
   expect((await readTable(page, 'history'))[0]).toMatchObject({ gameId: 'minesweeper', won: false, score: model.opened * 10 })

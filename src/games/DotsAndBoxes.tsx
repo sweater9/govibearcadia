@@ -177,6 +177,11 @@ export function DotsAndBoxes({ onFinish, seed, computer }: GameProps) {
       </div>
       <p className="db-status" role="status">{status}</p>
       <svg ref={boardRef} className="db-board" viewBox={`0 0 ${w} ${h}`} role="group" aria-label={`Dots and Boxes board, ${game.rows} by ${game.cols} boxes`}>
+        <defs>
+          <pattern id="db-rule" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M8 0H0V8" fill="none" stroke="#a9cbe8" strokeWidth=".35" /></pattern>
+          {[1, 2].map((p) => <pattern key={p} id={`db-fill-${p}`} width="3.4" height="3.4" patternUnits="userSpaceOnUse" patternTransform={`rotate(${p === 1 ? 38 : -42})`}><rect width="3.4" height="3.4" className="db-tint" data-owner={p} /><path d="M1.1-1V5" className="db-scribble" data-owner={p} /></pattern>)}
+        </defs>
+        <rect className="db-paper" x=".5" y=".5" width={w - 1} height={h - 1} rx="5" /><rect className="db-ruled" width={w} height={h} rx="5" />
         {game.boxes.map((o, i) => {
           const r = Math.floor(i / game.cols)
           const c = i % game.cols
@@ -186,7 +191,7 @@ export function DotsAndBoxes({ onFinish, seed, computer }: GameProps) {
         {game.boxes.map((o, i) => {
           if (!o) return null
           const p = dot(Math.floor(i / game.cols), i % game.cols)
-          return <text key={'t' + i} className="db-mark" data-owner={o} x={p.x + CELL / 2} y={p.y + CELL / 2 + 4} textAnchor="middle">{cpu ? (o === me ? 'Y' : 'C') : o}</text>
+          return <text key={'t' + i} className="db-mark" data-owner={o} x={p.x + CELL / 2} y={p.y + CELL / 2 + 6} textAnchor="middle">{cpu ? (o === me ? 'Y' : 'C') : o}</text>
         })}
         {game.lines.map((o, e) => {
           const [[r1, c1], [r2, c2]] = edgeDots(game.rows, game.cols, e)

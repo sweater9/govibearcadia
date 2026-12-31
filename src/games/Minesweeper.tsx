@@ -3,6 +3,8 @@ import { Flag, RotateCcw } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
 import { BEGINNER, chord, minesLeft, newGame, reveal, scoreFor, toggleFlag, type Cell, type MinesState } from './minesweeper/rules'
+import { Bomb, FlagArt, Turf } from './minesweeper/Art'
+import './minesweeper/mines.css'
 
 const MOVES: Record<string, [number, number]> = {
   ArrowUp: [-1, 0],
@@ -18,11 +20,11 @@ function describe(cell: Cell): string {
   return cell.adjacent === 0 ? 'empty' : `${cell.adjacent} adjacent ${cell.adjacent === 1 ? 'mine' : 'mines'}`
 }
 
-const glyph = (cell: Cell): string => {
-  if (cell.state === 'flagged') return '⚑'
-  if (cell.state === 'hidden') return ''
-  if (cell.mine) return '✹'
-  return cell.adjacent ? String(cell.adjacent) : ''
+const picture = (cell: Cell, r: number, c: number) => {
+  if (cell.state === 'flagged') return <FlagArt />
+  if (cell.state === 'hidden') return <Turf r={r} c={c} />
+  if (cell.mine) return <Bomb />
+  return cell.adjacent ? String(cell.adjacent) : null
 }
 
 export function Minesweeper({ onFinish, seed }: GameProps) {
@@ -130,6 +132,7 @@ export function Minesweeper({ onFinish, seed }: GameProps) {
                 }}
                 data-r={r}
                 data-c={c}
+                data-odd={(r + c) % 2 ? '' : undefined}
                 className={`mine-cell ${cell.state} ${cell.state === 'open' && !cell.mine ? `n${cell.adjacent}` : ''} ${exploded ? 'boom' : ''}`}
                 aria-label={`Row ${r + 1}, column ${c + 1}: ${describe(cell)}`}
                 tabIndex={cursor[0] === r && cursor[1] === c ? 0 : -1}
@@ -138,7 +141,7 @@ export function Minesweeper({ onFinish, seed }: GameProps) {
                 onContextMenu={(event) => secondary(event, r, c)}
                 onKeyDown={(event) => onKeyDown(event, r, c)}
               >
-                {glyph(cell)}
+                {picture(cell, r, c)}
               </button>
             )
           }),
