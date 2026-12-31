@@ -30,3 +30,10 @@ test('the arrow keys and Enter play a move', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByTestId('rv-mine')).toHaveText('4')
 })
+
+test('every square on the board is the same size, with or without a disc', async ({ page }) => {
+  await page.goto('/play/reversi?seed=e2e-size')
+  await expect(page.locator('.rv-cell')).toHaveCount(64)
+  const sizes = await page.locator('.rv-cell').evaluateAll((all) => all.map((c) => [c.getBoundingClientRect().width, c.getBoundingClientRect().height]).flat())
+  expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThan(1)
+})

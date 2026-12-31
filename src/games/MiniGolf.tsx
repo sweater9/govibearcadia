@@ -190,7 +190,7 @@ export function MiniGolf({ onFinish, seed }: GameProps) {
         </div>
         <span className="mg-name">{h.name}</span>
         {game.sunk && !done ? (
-          <Panel title={strokes >= MAX_STROKES && game.ball.x !== h.cup[0] ? 'Picked up' : verdict(strokes, h.par)} className="mg-card">
+          <Panel title={strokes >= MAX_STROKES && game.ball.x !== h.cup[0] ? 'Picked up' : verdict(strokes, h.par)} className="mg-result">
             <span>
               {strokes} stroke{strokes === 1 ? '' : 's'} · +{holePoints(strokes, h.par)}
             </span>
@@ -205,7 +205,7 @@ export function MiniGolf({ onFinish, seed }: GameProps) {
               {totalStrokes(game)} strokes on a par {par(game)} course
             </span>
             <span className="kit-big">{scoreFor(game)}</span>
-            <ol className="mg-card-holes">
+            <ol className="mg-result-holes">
               {game.holes.map((hh, i) => (
                 <li key={i}>
                   {hh.name}: {game.strokes[i]} (par {hh.par})

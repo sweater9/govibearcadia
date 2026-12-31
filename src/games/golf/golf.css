@@ -16,6 +16,6 @@
 .mg-power{position:absolute;right:8px;bottom:8px;width:8px;height:70px;border-radius:4px;background:#0008;border:1px solid #ffffff30;display:flex;align-items:flex-end;overflow:hidden}
 .mg-power i{display:block;width:100%;background:linear-gradient(#ff4f6e,#ffc247,#3fd08a)}
 .mg-name{position:absolute;left:10px;top:8px;font:600 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#ffffffb0;pointer-events:none}
-.mg-card{background:#070d16d0}
-.mg-card-holes{margin:0;padding:0 0 0 20px;text-align:left;font-size:13px;color:var(--text-muted)}
+.mg-result{background:#070d16d0}
+.mg-result-holes{margin:0;padding:0 0 0 20px;text-align:left;font-size:13px;color:var(--text-muted)}
 @media(max-width:700px){.mg{max-width:min(440px,calc((100svh - 300px) * 100 / 150))}}
