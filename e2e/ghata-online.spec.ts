@@ -44,18 +44,21 @@ test('two people play Ghata Bara online with the computer filling the other seat
   await expect(c.getByText('Could not join this room')).toBeVisible()
 
   let acted = 0
+  // The message shows only the latest events, so a capture can replace a roll: note rolls as they are reported.
+  const sawRoll = new Set<Page>()
+  const sawDice = new Set<Page>()
   for (let i = 0; i < 120 && acted < 25; i++) {
     let did = false
+    for (const p of [a, b]) if (!sawDice.has(p) && (await p.locator('.gb-die[data-face]').count())) sawDice.add(p)
+    for (const p of [a, b]) if (!sawRoll.has(p) && (await p.getByRole('status').filter({ hasText: /rolled/ }).count())) sawRoll.add(p)
     for (const p of [a, b]) if (await step(p)) { did = true; acted++; break }
     if (!did) await a.waitForTimeout(150)
   }
   expect(acted).toBeGreaterThanOrEqual(10)
-  // Every roll is reported on both screens, even one that cannot move anything.
-  await expect(a.getByRole('status').filter({ hasText: /rolled/ }).first()).toBeVisible()
-  await expect(b.getByRole('status').filter({ hasText: /rolled/ }).first()).toBeVisible()
+  // Rolls are reported on both screens.
+  expect(sawRoll.size).toBe(2)
   // The dice from the server are drawn too, so a roll can be followed.
-  await expect(a.locator('.gb-die[data-face]').first()).toBeVisible()
-  await expect(b.locator('.gb-die[data-face]').first()).toBeVisible()
+  expect(sawDice.size).toBe(2)
   // Both screens agree on whose turn it is.
   const turn = (p: Page) => p.locator('.gb-seats li[data-turn] strong').first().innerText()
   await expect.poll(async () => (await turn(a)) === (await turn(b))).toBe(true)

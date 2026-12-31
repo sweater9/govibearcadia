@@ -14,6 +14,8 @@ const MAX_PUCK = 0.22
 const FRICTION = 0.9993
 const WALL = 0.9
 const MALLET_SPEED = 0.18
+/** Room for a mallet between the puck and a wall. */
+const EDGE = PUCK + 2 * MALLET
 
 export type Vec = { x: number; y: number }
 export type Mallet = Vec & { vx: number; vy: number }
@@ -157,6 +159,13 @@ export function step(s: HState, dt: number, want1: Vec | null, want2: Vec | null
     }
     // A puck that comes to rest on the centre line drifts off it, so one player can always reach it.
     if (Math.hypot(vx, vy) < 0.01 && Math.abs(y - H / 2) < 12) vy += (y < H / 2 ? -1 : 1) * 0.00003 * h
+    // Nor does it settle against a wall, where a mallet cannot get behind it to knock it clear.
+    if (Math.hypot(vx, vy) < 0.012) {
+      if (x < EDGE) vx += 0.00004 * h
+      else if (x > W - EDGE) vx -= 0.00004 * h
+      if (y < EDGE) vy += 0.00004 * h
+      else if (y > H - EDGE) vy -= 0.00004 * h
+    }
     puck = { x, y, vx, vy }
     if (y < -PUCK || y > H + PUCK) {
       const who: 1 | 2 = y < 0 ? 1 : 2

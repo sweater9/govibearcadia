@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { H, TO_WIN, W, computerAim, newGame, scoreFor, start, step, winner, type HState } from './rules'
+import { H, MALLET, PUCK, TO_WIN, W, computerAim, computerPace, newGame, scoreFor, start, step, winner, type HState } from './rules'
 
 describe('air hockey rules', () => {
   it('waits for the face-off', () => {
@@ -43,5 +43,29 @@ describe('air hockey rules', () => {
     for (let i = 0; i < 20; i++) s = step(s, 16, { x: 50, y: 100 }, null)
     expect(s.puck.vy).toBeLessThan(0)
     expect(s.hits).toBeGreaterThan(0)
+  })
+})
+
+describe('a puck at rest', () => {
+  it('never stays stuck in the computer’s half, wherever it stops and whatever the level', () => {
+    for (const skill of [0.15, 0.55, 0.95]) {
+      for (let x = PUCK; x <= W - PUCK + 0.01; x += (W - 2 * PUCK) / 12) {
+        for (let y = PUCK; y < H / 2; y += 8) {
+          let s = start(newGame('rest'))
+          s = { ...s, puck: { x, y, vx: 0, vy: 0 } }
+          let t = 0
+          for (; t < 15_000 && s.status === 'playing' && s.puck.y < H / 2 + 5; t += 16) s = step(s, 16, { x: 50, y: 140 }, computerAim(s, skill), computerPace(skill))
+          expect(t, `level ${skill}, puck at ${x.toFixed(0)},${y}`).toBeLessThan(15_000)
+        }
+      }
+    }
+  })
+  it('drifts off every wall, so a mallet can get behind it', () => {
+    for (const [x, y] of [[PUCK, 120], [W - PUCK, 120], [10, H - PUCK], [90, PUCK]]) {
+      let s = start(newGame('wall'))
+      s = { ...s, puck: { x, y, vx: 0, vy: 0 } }
+      for (let t = 0; t < 4000; t += 16) s = step(s, 16, null, null)
+      expect(Math.min(s.puck.x, W - s.puck.x, s.puck.y, H - s.puck.y)).toBeGreaterThan(PUCK + MALLET)
+    }
   })
 })
