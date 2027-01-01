@@ -175,7 +175,9 @@ export function Table({ state, act, name, status, canAct, thinking, extra, previ
   const run = (a: Action) => { setPicked(null); if (a.type === 'roll' && !preview) setPending({ before: state, who: current }); act(a) }
   const moved = !!pending && state !== pending.before && state.turn === pending.before.turn && !!state.dice && state.players[pending.who].position !== pending.before.players[pending.who].position
   const total = state.dice ? state.dice[0] + state.dice[1] : 0
-  useEffect(() => { if (pending && state !== pending.before && !moved) setPending(null) }, [state, pending, moved])
+  // The room also sends the same board again when someone connects or leaves: still waiting for the dice then.
+  const inAir = !!pending && state.phase === 'roll' && state.turn === pending.before.turn
+  useEffect(() => { if (pending && state !== pending.before && !moved && !inAir) setPending(null) }, [state, pending, moved, inAir])
   useEffect(() => {
     if (!moved || walked === null) return
     const timer = setTimeout(() => { if (walked >= total) { setPending(null); setWalked(null) } else setWalked(walked + 1) }, walked >= total ? 280 : 190)

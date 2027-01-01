@@ -9,6 +9,7 @@ import './polish.css'
 import './styles/comfort.css'
 import './styles/i18n.css'
 import './styles/colourblind.css'
+import { startOffline } from './lib/offlineStart'
 import { initLang } from './i18n'
 import { applyTheme, storedTheme } from './lib/themes'
 import { applySize, storedSize } from './lib/textSize'
@@ -18,6 +19,6 @@ applyTheme(storedTheme() ?? 'neon', false)
 initLang()
 applySize(storedSize(), false)
 
-registerSW({ immediate: true })
+startOffline(() => registerSW({ immediate: true }))
 watchInstall()
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>)

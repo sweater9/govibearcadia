@@ -19,6 +19,7 @@ import type { TState } from '../games/tictactoe/rules'
 import { netWorth, type State as WorldTripState } from '../games/worldtrip/rules'
 import type { WorldTripMessage } from '../games/WorldTripRoom'
 import type { GhataMessage } from '../games/GhataRoom'
+import { roomSettled } from '../lib/offlineStart'
 import { recordPlay } from '../lib/db'
 import { ARRIVE_WAIT_MS } from '../lib/matchmaking'
 import { ONLINE_GAME_LIST, gameFromParam, getNick, roomSocketUrl, type OnlineGameId } from '../lib/online'
@@ -116,8 +117,10 @@ export function RoomPage() {
         } catch {
           return
         }
-        if (msg.type === 'state') setState(msg as unknown as StateMessage)
-        else if (msg.type === 'react' && typeof msg.id === 'number' && msg.id >= 0 && msg.id < REACTIONS.length) addBubbleRef.current(msg.id, false)
+        if (msg.type === 'state') {
+          setState(msg as unknown as StateMessage)
+          roomSettled()
+        } else if (msg.type === 'react' && typeof msg.id === 'number' && msg.id >= 0 && msg.id < REACTIONS.length) addBubbleRef.current(msg.id, false)
         else if (msg.type === 'next' && typeof msg.code === 'string' && isRoomCode(msg.code) && typeof msg.game === 'string') setOffer({ code: msg.code, game: msg.game })
         else if (msg.type === 'error') setNotice(msg.code === 'not-your-turn' ? 'Wait for your turn.' : msg.code === 'illegal-move' ? (game === 'connect-four' ? 'That column is full.' : 'That move is not allowed.') : msg.code === 'slow-down' ? 'Slow down a little.' : msg.code === 'wrong-phase' ? 'Not yet.' : '')
       }
@@ -125,6 +128,7 @@ export function RoomPage() {
         if (closed) return
         if (event.code === 4000) return setStatus('replaced')
         if (event.code === 1000 && event.reason === 'room expired') return setStatus('expired')
+        roomSettled()
         if (!everOpen.current) return setStatus('failed') // never got in: full, expired or offline
         setStatus('reconnecting')
         timer = setTimeout(connect, RECONNECT_MS[Math.min(attempt++, RECONNECT_MS.length - 1)])

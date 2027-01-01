@@ -65,8 +65,10 @@ test('six travellers join the lobby, the host starts, and a seventh is turned aw
   await expect(late2.getByText('Could not join this room')).toBeVisible()
 
   await host.getByRole('button', { name: 'Roll dice' }).click()
-  await host.getByRole('button', { name: /^Move \d+ spaces$/ }).click()
+  // A 1 + 1 can draw a card that sends the traveller back to the Departure Gate, where they already are: then there is nothing to walk.
+  const move = host.getByRole('button', { name: /^Move \d+ spaces$/ })
   await expect(others[3].locator('.wt-status')).toContainText('Rolled')
+  if (!/Advance to Departure Gate|Hotel Stopover/.test(await others[3].locator('.wt-status').innerText())) await move.click()
   const board = (await host.locator('.wt-board').boundingBox())!
   expect(board.y + board.height).toBeLessThanOrEqual(opts.viewport?.height ?? 720)
   expect(await overflowsHorizontally(host)).toBe(false)

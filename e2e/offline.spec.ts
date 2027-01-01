@@ -80,3 +80,16 @@ test('the web manifest is installable', async ({ page, request }) => {
     expect((await request.get(`/${icon.src}`)).ok(), icon.src).toBe(true)
   }
 })
+
+test('opening an invite link joins the room before the games are saved for offline play', async ({ page }) => {
+  const saving = () => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)
+  // A room that has not answered yet: nothing else may use the connection.
+  let answer = () => {}
+  await page.routeWebSocket(/\/api\/rooms\//, (ws) => { answer = () => { ws.connectToServer() } })
+  await page.goto('/room/ABC234?g=connect-four')
+  await page.waitForTimeout(1500)
+  expect(await saving()).toBe(0)
+  answer()
+  await expect.poll(saving).toBe(1)
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined))
+})
