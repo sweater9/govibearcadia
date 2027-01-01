@@ -12,7 +12,9 @@ import { THEMES, applyTheme, isUnlocked, resolveTheme, storedTheme, type ThemeId
 import { ACHIEVEMENTS, dailyChallenge, levelFor, recordsByGame, sharePassport, summarise, today, weeklyGoals, WEEKLY_BONUS_XP } from '../lib/passport'
 import type { PlayRecord } from '../types'
 
-const title = (id: string) => games.find((g) => g.id === id)?.title ?? id
+/** Games that were taken down. Their runs, points and records stay, so they still need a name. */
+const RETIRED: Record<string, string> = { 'apex-sprint': 'Apex Sprint' }
+const title = (id: string) => games.find((g) => g.id === id)?.title ?? RETIRED[id] ?? id
 const seconds = (ms: number) => `${(ms / 1000).toFixed(ms < 10_000 ? 1 : 0)}s`
 
 export function Passport() {

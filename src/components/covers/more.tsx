@@ -240,26 +240,8 @@ const cricket: Cover = (u, f) => <g>
   <Disc u={u} f={f} cx={133} cy={19} r={7} m="red" ring={false} shadow={false} /><path d="M129 14Q134 19 135 25" stroke="#fff" strokeWidth="1.3" strokeDasharray="1.6 1.2" fill="none" />
 </g>
 
-/** Apex Sprint: chasing two open-wheel racers into the corner. */
-const apexSprint: Cover = (u, f) => {
-  const racer = (x: number, y: number, k: number, body: string, dark: string) => <g transform={`translate(${x} ${y}) scale(${k})`}>
-    <ellipse cy="15" rx="25" ry="4" fill="#000" opacity=".45" />
-    <rect x="-24" y="-2" width="12" height="18" rx="3.5" fill="#12151c" /><rect x="12" y="-2" width="12" height="18" rx="3.5" fill="#12151c" /><rect x="-22" y="1" width="8" height="2" rx="1" fill="#4a5262" /><rect x="14" y="1" width="8" height="2" rx="1" fill="#4a5262" />
-    <path d="M-12 14L-9-4Q-6-13 0-13T9-4L12 14Z" fill={body} /><path d="M-3-12.500H3L4 14H-4Z" fill="#fff" opacity=".8" /><path d="M-13 10H13V15H-13Z" fill={dark} />
-    <circle cy="-13" r="5" fill="#ffd36a" stroke="#1b2230" strokeWidth=".8" /><path d="M-4.5-13.500H4.500V-11H-4.500Z" fill="#1b2230" /><path d="M-19-10V1M19-10V1" stroke={dark} strokeWidth="2.6" /><rect x="-21" y="-13" width="42" height="6" rx="1.5" fill={body} stroke="#fff" strokeWidth=".7" /><circle cy="11" r="1.8" fill="#ff3b4e" />
-  </g>
-  return <g>
-    <rect width="160" height="44" fill="#7cc7f7" /><circle cx="28" cy="14" r="7" fill={f('gold')} /><g fill="#fff" opacity=".85"><ellipse cx="66" cy="12" rx="13" ry="3.5" /><ellipse cx="60" cy="9" rx="6" ry="3.6" /></g><path d="M0 40Q24 24 52 36T104 32 160 36V48H0Z" fill="#6f93b8" />
-    <rect y="40" width="160" height="50" fill="#38a052" /><g fill="#fff" opacity=".07"><rect y="46" width="160" height="6" /><rect y="62" width="160" height="10" /></g>
-    <g fill="#1f6b3c">{[[10, 46, 1], [24, 43, 0.7], [146, 50, 1.2], [40, 42, 0.5]].map(([x, y, k]) => <path key={x} d="M0-22L9-6H4L11 4H-11L-4-6H-9Z" transform={`translate(${x} ${y}) scale(${k})`} />)}</g>
-    <path d="M-14 90Q58 58 104 42L118 41Q120 60 176 90Z" fill="#434b58" /><path d="M-14 90Q58 58 104 42" stroke="#fff" strokeWidth="5" fill="none" /><path d="M-14 90Q58 58 104 42" stroke="#e23a3a" strokeWidth="5" strokeDasharray="8 8" fill="none" /><path d="M176 90Q120 60 118 41" stroke="#fff" strokeWidth="5" fill="none" /><path d="M176 90Q120 60 118 41" stroke="#e23a3a" strokeWidth="5" strokeDasharray="8 8" fill="none" />
-    <g><rect x="124" y="17" width="2.4" height="26" fill="#5b6577" /><rect x="126" y="12" width="28" height="16" rx="1.5" fill="#fff" />{Array.from({ length: 28 }, (_, i) => ((i % 7) + Math.floor(i / 7)) % 2 ? <rect key={i} x={126 + (i % 7) * 4} y={12 + Math.floor(i / 7) * 4} width="4" height="4" fill="#1b2230" /> : null)}</g>
-    {racer(106, 47, 0.38, '#5fdba6', '#12704c')}{racer(118, 62, 0.72, '#a78bfa', '#4c2f9e')}<g stroke="#fff" strokeWidth="1.5" strokeLinecap="round" opacity=".55"><path d="M22 60l14-6M12 72l12-5M108 84l14-2" /></g>{racer(80, 71, 1.05, '#ff5168', '#8a1530')}
-  </g>
-}
-
 export const MORE_COVERS: Record<string, Cover> = {
   reversi, 'mini-golf': miniGolf, 'neon-type': neonType, 'air-hockey': airHockey, 'slide-puzzle': slidePuzzle, archery,
   'switch-off': switchOff, bridges, 'kite-fight': kiteFight, tambola, 'penalty-shootout': penalty, 'daily-trivia': trivia,
-  'slap-pile': slapPile, 'marble-maze': marbleMaze, 'maze-runner': mazeRunner, 'neon-circuit': neonCircuit, cricket, 'apex-sprint': apexSprint,
+  'slap-pile': slapPile, 'marble-maze': marbleMaze, 'maze-runner': mazeRunner, 'neon-circuit': neonCircuit, cricket,
 }

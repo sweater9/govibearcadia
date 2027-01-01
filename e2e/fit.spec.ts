@@ -38,9 +38,3 @@ test('the board refits when the window changes, and gives way to the phone layou
   await expect(page.locator('.game-shell [data-fit]')).toHaveCount(0)
   expect(await width()).toBeLessThanOrEqual(390)
 })
-
-test('Apex Sprint draws at the screen sharpness', async ({ page }) => {
-  await page.goto('/play/apex-sprint')
-  const sharp = () => page.locator('.ax-view').evaluate((c: HTMLCanvasElement) => c.width / c.clientWidth / Math.min(2, devicePixelRatio))
-  await expect.poll(sharp).toBeGreaterThan(0.99)
-})

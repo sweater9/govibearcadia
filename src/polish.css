@@ -2,7 +2,7 @@
    rules here start from .game-shell to win over them. */
 
 /* A button you cannot press looks flat and grey everywhere: never a dimmed copy of the live one. */
-.game-shell :is(.primary-btn,.secondary-btn,.game-toolbar button,[class$="-bar"]>button,[class$="-btns"]>button,.kl-btn,.ch-btn,.ng-btn,.cri-shot,.ax-btn):disabled{opacity:1;filter:none;box-shadow:none;transform:none;background:#1a2434;border:1px solid #2b3a50;color:#8495ab;cursor:not-allowed}
+.game-shell :is(.primary-btn,.secondary-btn,.game-toolbar button,[class$="-bar"]>button,[class$="-btns"]>button,.kl-btn,.ch-btn,.ng-btn,.cri-shot):disabled{opacity:1;filter:none;box-shadow:none;transform:none;background:#1a2434;border:1px solid #2b3a50;color:#8495ab;cursor:not-allowed}
 
 /* Cards: only dim the ones you cannot play while there is one you can. At any other time the hand is simply yours to read. */
 .game-shell :is(button.du-card,button.sc-card,button.cb-card,button.ce-card):disabled{opacity:1;filter:none}

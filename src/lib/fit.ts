@@ -44,7 +44,6 @@ export const FITS: Partial<Record<GameId, Fit>> = {
   'marble-maze': { board: '.mz-board', max: 620 },
   'neon-circuit': { board: '.nc-board' },
   cricket: { board: '.cri-field' },
-  'apex-sprint': { board: '.ax-field' },
   'pixel-run': { board: '.pr-field' },
   'gravity-flip': { board: '.gf-board' },
   // Their help line belongs with the board.

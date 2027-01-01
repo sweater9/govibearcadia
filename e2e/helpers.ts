@@ -59,7 +59,6 @@ export const GAMES = [
   { id: 'neon-circuit', title: 'Neon Circuit', category: 'Arcade', chunk: 'NeonCircuit' },
   { id: 'pixel-run', title: 'Pixel Run', category: 'Arcade', chunk: 'PixelRun' },
   { id: 'cricket', title: 'Cricket', category: 'Arcade', chunk: 'Cricket' },
-  { id: 'apex-sprint', title: 'Apex Sprint', category: 'Arcade', chunk: 'ApexSprint' },
   { id: 'shade-spark', title: 'Shade & Spark', category: 'Arcade', chunk: 'ShadeSpark' },
   { id: 'solaris-rush', title: 'Solaris Rush', category: 'Arcade', chunk: 'SolarisRush' },
   { id: 'reversi', title: 'Reversi', category: 'Strategy', chunk: 'Reversi' },

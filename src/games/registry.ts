@@ -732,19 +732,6 @@ export const registry: GameEntry[] = [
   },
   {
     meta: {
-      id: 'apex-sprint',
-      title: 'Apex Sprint',
-      description: 'A three-lap open-wheel race against three rivals on invented circuits. Take the inside line, brake before corners, save your tyres. An original racing game.',
-      category: 'Arcade',
-      accent: 'from-rose-400 to-sky-400',
-      glyph: '🏎️',
-      estimated: '1–2 min',
-      original: true,
-    },
-    Component: lazy(() => import('./ApexSprint').then((m) => ({ default: m.ApexSprint }))),
-  },
-  {
-    meta: {
       id: 'shade-spark',
       title: 'Shade & Spark',
       description: 'A neon stealth game. Slip past sentinel drones, hack every data node and reach the exit gate, using walls as cover and a dash to cross open gaps.',

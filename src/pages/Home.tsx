@@ -63,7 +63,9 @@ export function Home() {
   const day = today()
   const streak = history ? summarise(history, day).streak.current : 0
   const doneToday = !!history?.some((r) => r.won && r.daily === day)
-  const recent = progress[0] && games.find((g) => g.id === progress[0].gameId)
+  // The latest game that still exists: a retired game must not hide this panel.
+  const last = progress.find((p) => games.some((g) => g.id === p.gameId))
+  const recent = last && games.find((g) => g.id === last.gameId)
 
   return (
     <main id="main">
@@ -131,13 +133,13 @@ export function Home() {
           </div>
         </section>
       </div>
-      {recent ? (
+      {last && recent ? (
         <section className="continue">
           <div>
             <p className="eyebrow">{t('cont.eyebrow')}</p>
             <h2>{recent.title}</h2>
             <p>
-              {tn('cont.plays', progress[0].plays)} · {t('cont.best', { score: progress[0].highScore.toLocaleString() })}
+              {tn('cont.plays', last.plays)} · {t('cont.best', { score: last.highScore.toLocaleString() })}
             </p>
           </div>
           <Link className="primary-btn" to={`/play/${recent.id}`}>
