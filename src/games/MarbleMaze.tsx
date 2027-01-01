@@ -11,6 +11,9 @@ const MAX_FRAME_MS = 100
 /** A drag this many pixels from where it began tilts the board fully. */
 const DRAG_FULL_PX = 56
 
+/** Wavy lines of wood grain across the floor. */
+const grain = (w: number, h: number) => Array.from({ length: Math.ceil(h / 4) }, (_, i) => `M0 ${i * 4 + 2}Q${w / 4} ${i * 4 + (i % 3)} ${w / 2} ${i * 4 + 2}T${w} ${i * 4 + 2}`).join('')
+
 const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}.${Math.floor((sec % 1) * 10)}`
 
 export function MarbleMaze({ onFinish, seed }: GameProps) {
@@ -220,17 +223,27 @@ export function MarbleMaze({ onFinish, seed }: GameProps) {
         onPointerCancel={endDrag}
       >
         <svg viewBox={`${-WALL} ${-WALL} ${W + 2 * WALL} ${H + 2 * WALL}`} aria-hidden="true">
+          <defs>
+            <linearGradient id="mz-wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e6b778" /><stop offset="1" stopColor="#bd8143" /></linearGradient>
+            <radialGradient id="mz-steel" cx=".34" cy=".28" r=".8"><stop offset="0" stopColor="#fff" /><stop offset=".4" stopColor="#ccd6e4" /><stop offset="1" stopColor="#46536a" /></radialGradient>
+            <radialGradient id="mz-pit" cx=".5" cy=".62" r=".6"><stop offset="0" stopColor="#1b0f06" /><stop offset=".7" stopColor="#0c0603" /><stop offset="1" stopColor="#000" /></radialGradient>
+          </defs>
           <rect className="mz-floor" x={0} y={0} width={W} height={H} />
+          <path className="mz-grain" d={grain(W, H)} />
           {game.checkpoints.map((c, i) => {
             const p = centre(c)
             return <circle key={`c${i}`} className="mz-check" data-reached={game.cp >= i || undefined} cx={p.x} cy={p.y} r={2.6} />
           })}
           {game.holes.map((h, i) => {
             const p = centre(h)
-            return <circle key={`h${i}`} className="mz-hole" cx={p.x} cy={p.y} r={HOLE_DRAW} />
+            return <g key={`h${i}`}><circle cx={p.x} cy={p.y} r={HOLE_DRAW + 0.45} fill="#7a4a22" /><circle className="mz-hole" cx={p.x} cy={p.y} r={HOLE_DRAW} /></g>
           })}
           <circle className="mz-goal" cx={goal.x} cy={goal.y} r={3} />
+          <path className="mz-tick" d={`M${goal.x - 1.3} ${goal.y}l1 1.1 1.7-2`} />
+          <path className="mz-walls mz-shade" d={walls} strokeWidth={WALL} transform="translate(.35 .7)" />
           <path className="mz-walls" d={walls} strokeWidth={WALL} />
+          <path className="mz-walls mz-top" d={walls} strokeWidth={WALL * 0.42} />
+          <ellipse cx={game.x + 0.5} cy={game.y + 0.9} rx={MARBLE_R} ry={MARBLE_R * 0.9} fill="#0005" />
           <circle className="mz-marble" cx={game.x} cy={game.y} r={MARBLE_R} />
         </svg>
         {game.status === 'ready' ? (

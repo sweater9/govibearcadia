@@ -123,52 +123,6 @@ const carve: Cover = (u, f) => {
   </g>
 }
 
-/** VibeLine: one glowing line threading the numbers in order. */
-const vibeline: Cover = (u) => {
-  const s = 15
-  const x0 = 80 - 2.5 * s
-  const y0 = 15
-  const path: [number, number][] = [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2], [3, 2], [3, 1], [3, 0], [4, 0], [4, 1]]
-  const pt = ([c, r]: [number, number]) => [x0 + c * s + s / 2, y0 + r * s + s / 2] as const
-  const d = path.map((p, i) => `${i ? 'L' : 'M'}${pt(p)[0]} ${pt(p)[1]}`).join('')
-  const visited = new Set(path.map((p) => p.join(',')))
-  const nums: [number, number, number][] = [[0, 0, 1], [2, 1, 2], [0, 2, 3], [3, 2, 4], [4, 0, 5], [4, 3, 6]]
-  return <g>
-    <Shadow u={u} cx={80} cy={80} rx={50} ry={3} o={0.5} />
-    <rect x={x0 - 3} y={y0 - 3} width={5 * s + 6} height={4 * s + 6} rx="5" fill="#0d1523" />
-    {Array.from({ length: 20 }, (_, i) => {
-      const c = i % 5
-      const r = Math.floor(i / 5)
-      return <rect key={i} x={x0 + c * s + 0.7} y={y0 + r * s + 0.7} width={s - 1.4} height={s - 1.4} rx="3" fill={visited.has(`${c},${r}`) ? '#5b4fe0' : '#16203a'} opacity={visited.has(`${c},${r}`) ? 0.35 : 1} stroke="#34466a" strokeWidth=".5" />
-    })}
-    <linearGradient id={`${u}-line`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#c28bff" /><stop offset="1" stopColor="#55d9ff" /></linearGradient>
-    <path d={d} fill="none" stroke="#8b7bff" strokeOpacity=".7" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${u}-glow)`} />
-    <path d={d} fill="none" stroke={`url(#${u}-line)`} strokeWidth="5.4" strokeLinecap="round" strokeLinejoin="round" />
-    <circle cx={pt(path[13])[0]} cy={pt(path[13])[1]} r="4.4" fill="#fff" />
-    {nums.map(([c, r, n]) => <g key={n}>
-      <circle cx={x0 + c * s + s / 2} cy={y0 + r * s + s / 2} r="5.2" fill={visited.has(`${c},${r}`) ? '#fff' : '#2b3b5e'} />
-      <text x={x0 + c * s + s / 2} y={y0 + r * s + s / 2 + 3.2} textAnchor="middle" fontSize="8" {...font} fill={visited.has(`${c},${r}`) ? '#3a2a9a' : '#9fb3d9'}>{n}</text>
-    </g>)}
-  </g>
-}
-
-/** Nonogram: a heart appearing in a grid, with run-length clues along the top and left. */
-const nonogram: Cover = () => {
-  const heart = ['01010', '11111', '11111', '01110', '00100']
-  const rows = ['1 1', '5', '5', '3', '1']
-  const cols = ['2', '4', '4', '4', '2']
-  const x0 = 62
-  const y0 = 26
-  const c = 11
-  return <g>
-    <rect width="160" height="90" fill="#101a29" />
-    {heart.map((row, r) => [...row].map((v, i) => <rect key={r + '-' + i} x={x0 + i * c} y={y0 + r * c} width={c - 1} height={c - 1} rx="1.5" fill={v === '1' ? '#7fd8ff' : '#1b2a3f'} />))}
-    {rows.map((t, r) => <text key={'r' + r} x={x0 - 4} y={y0 + r * c + 8} textAnchor="end" fontSize="7.5" fontWeight="700" fill="#9fd8f2" fontFamily="Inter, system-ui, sans-serif">{t}</text>)}
-    {cols.map((t, i) => <text key={'c' + i} x={x0 + i * c + 5} y={y0 - 4} textAnchor="middle" fontSize="7.5" fontWeight="700" fill="#9fd8f2" fontFamily="Inter, system-ui, sans-serif">{t}</text>)}
-    <path d={`M${x0 + 5 * c / 2} ${y0 + 5 * c + 2}`} />
-  </g>
-}
-
 /** Hangman: a snowman starting to melt in the sun, and a word with two letters found. */
 const hangman: Cover = (u, f) => <g>
   <rect width="160" height="90" fill="#17233a" />
@@ -189,7 +143,6 @@ const hangman: Cover = (u, f) => <g>
 
 export const PUZZLE_COVERS: Record<string, Cover> = {
   hangman,
-  nonogram,
   'color-sort': colorSort, 'daily-word': dailyWord,
-  'sudoku-master': sudoku, twofold, carve, vibeline,
+  'sudoku-master': sudoku, twofold, carve,
 }

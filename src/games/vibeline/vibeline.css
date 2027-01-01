@@ -1,0 +1,11 @@
+/* One bright ribbon that changes colour as it grows, over a board of soft buttons. */
+.vl .vl-board{padding:8px;gap:4px;border-radius:18px;background:radial-gradient(circle at 30% 10%,#6a4de0,transparent 60%),linear-gradient(160deg,#3a2a92,#251a63);box-shadow:inset 0 0 0 2px #8f7cff,0 12px 28px #0007,0 0 24px #6a4dff44}
+.vl .vl-line{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.vl .vl-cell{border:0;border-radius:22%;background:linear-gradient(#5a47b8,#45349c);box-shadow:inset 0 2px 0 #ffffff2e,0 3px 0 #1a114a}
+.vl .vl-cell.on{background:linear-gradient(hsl(var(--hue) 55% 44%),hsl(var(--hue) 55% 34%));border:0;box-shadow:inset 0 2px 0 #ffffff33,0 3px 0 #1a114a}
+.vl .vl-cell.head{box-shadow:0 0 0 3px #fff,0 0 18px hsl(var(--hue) 95% 65%)}
+.vl .vl-line polyline{stroke:#180f45;stroke-width:.42;opacity:.75;filter:none}
+.vl .vl-line line{stroke-width:.3;stroke-linecap:round}
+.vl .vl-line .vl-shine{stroke:#fff;stroke-width:.06;opacity:.6}
+.vl .vl-num{background:radial-gradient(circle at 35% 28%,#fff,#ffe9a8 45%,#ffc23d);border:2px solid #fff;color:#3a1d00;box-shadow:0 3px 6px #0007;font-weight:900}
+.vl .vl-hint{color:#d9e4f5c0}

@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test'
+import { createRandom } from '../src/lib/rng'
+import { newGame as newVibe } from '../src/games/vibeline/rules'
 import { BUMPERS, WALLS } from '../src/games/pinball/rules'
 
 // The drawn versions of the arcade games: the art must follow the rules' positions exactly.
@@ -214,4 +216,32 @@ test('Dots and Boxes: the paper covers the whole board and lines use the ownerâ€
   const [one, two] = await page.evaluate(() => ['1', '2'].map((o) => getComputedStyle(document.querySelector(`.db-line[data-owner="${o}"]`)!).stroke))
   expect(one).toBe('rgb(18, 119, 207)')
   expect(two).toBe('rgb(232, 89, 12)')
+})
+
+test('VibeLine: the ribbon has one coloured piece for every step and follows Undo', async ({ page }) => {
+  await page.goto('/play/vibeline?seed=e2e-vibeline')
+  const board = page.locator('.vl-board')
+  await expect(board).toBeVisible()
+  const pieces = page.locator('.vl-line line:not(.vl-shine)')
+  await expect(pieces).toHaveCount(0)
+  await board.focus()
+  const path = newVibe(5, createRandom('e2e-vibeline')).puzzle.solution
+  for (let i = 1; i < 6; i++) await page.keyboard.press({ 1: 'ArrowRight', [-1]: 'ArrowLeft', 5: 'ArrowDown', [-5]: 'ArrowUp' }[path[i] - path[i - 1]]!)
+  const on = 6
+  await expect(page.locator('[data-on]')).toHaveCount(on)
+  await expect(pieces).toHaveCount(on - 1)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(pieces).toHaveCount(on - 2)
+})
+
+test('Nonogram: a filled square gets a tile and a marked one does not', async ({ page }) => {
+  await page.goto('/play/nonogram?seed=art')
+  const cell = page.locator('.ng-cell')
+  const face = (i: number) => cell.nth(i).evaluate((c) => getComputedStyle(c, '::after').content)
+  expect(await face(0)).toBe('none')
+  await cell.nth(0).click()
+  await expect.poll(() => face(0)).toBe('""')
+  await page.getByRole('button', { name: 'Mark empty' }).click()
+  await cell.nth(1).click()
+  await expect.poll(() => face(1)).toBe('"Ã—"')
 })

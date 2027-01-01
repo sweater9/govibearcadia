@@ -222,8 +222,47 @@ const dotsAndBoxes: Cover = (u) => {
   </g>
 }
 
+/** Nonogram: glazed tiles making a heart in a wooden tray, with the clue numbers beside it. */
+const nonogram: Cover = (_u, f) => {
+  const rows = ['0110110', '1111111', '1111111', '0111110', '0011100', '0001000']
+  const s = 12
+  const left = 52
+  const top = 15.5
+  return <g>
+    <rect width="160" height="90" fill={f('woodD')} /><rect x="3" y="2" width="154" height="86" rx="4" fill={f('wood')} />
+    <rect x={left - 2} y={top - 2} width={7 * s + 4} height={6 * s + 2.6} rx="1.5" fill="#6d4219" />
+    {rows.flatMap((row, r) => [...row].map((v, c) => {
+      const x = left + c * s
+      const y = top + r * (s - 0.2)
+      const hue = Math.round(185 + ((r + c) / 11) * 190)
+      return <g key={`${r}${c}`}><rect x={x + 0.3} y={y + 0.3} width={s - 0.6} height={s - 0.8} fill="#f7edd8" />{v === '1'
+        ? <><rect x={x + 0.9} y={y + 0.8} width={s - 1.8} height={s - 1.8} rx="2" fill={`hsl(${hue} 78% 48%)`} /><path d={`M${x + 2} ${y + 7}V${y + 3}Q${x + 2} ${y + 2} ${x + 3} ${y + 2}H${x + 7}Z`} fill="#fff" opacity=".5" /></>
+        : (r * 5 + c) % 3 === 0 ? <path d={`M${x + 4} ${y + 4}l4 4m0-4l-4 4`} stroke="#8d6f49" strokeWidth="1.3" strokeLinecap="round" /> : null}</g>
+    }))}
+    <g {...font} fontSize="8.5" fill="#2b1503">{['2 2', '7', '7', '5', '3', '1'].map((t, r) => <text key={r} x={left - 5} y={top + r * 11.8 + 8.8} textAnchor="end">{t}</text>)}{[2, 4, 5, 5, 5, 4, 2].map((n, c) => <text key={c} x={left + c * s + 6} y="11.5" textAnchor="middle">{n}</text>)}</g>
+  </g>
+}
+
+/** VibeLine: the rainbow ribbon running through its numbered beads. */
+const vibeline: Cover = (u) => {
+  const path = [[0, 2], [0, 1], [0, 0], [1, 0], [1, 1], [1, 2], [2, 2], [3, 2], [3, 1], [2, 1], [2, 0], [3, 0], [4, 0]]
+  const beads = [[0, 2, 1], [1, 0, 2], [2, 2, 3], [2, 0, 4], [4, 2, 5]]
+  const at = ([c, r]: number[]) => [26 + c * 27, 17.5 + r * 27.5]
+  const on = new Map(path.map(([c, r], i) => [`${c}${r}`, i]))
+  const hue = (i: number) => (165 + i * 16) % 360
+  return <g>
+    <rect width="160" height="90" fill="#33248a" /><circle cx="50" cy="0" r="70" fill="#6a4de0" opacity=".45" />
+    {Array.from({ length: 15 }, (_, i) => { const c = i % 5; const r = Math.floor(i / 5); const [x, y] = at([c, r]); const k = on.get(`${c}${r}`); return <g key={i}><rect x={x - 12.3} y={y - 10.8} width="24.6" height="24.6" rx="5.5" fill="#1a114a" /><rect x={x - 12.3} y={y - 12.3} width="24.6" height="24.6" rx="5.5" fill={k === undefined ? '#5543b2' : `hsl(${hue(k)} 50% 40%)`} /><rect x={x - 10} y={y - 11.3} width="20" height="1.6" rx=".8" fill="#fff" opacity=".22" /></g> })}
+    <polyline points={path.map((p) => at(p).join(' ')).join(' ')} fill="none" stroke="#180f45" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" opacity=".75" />
+    {path.slice(1).map((p, i) => { const [x1, y1] = at(path[i]); const [x2, y2] = at(p); return <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} stroke={`hsl(${hue(i)} 95% 64%)`} strokeWidth="8.4" strokeLinecap="round" /> })}
+    <polyline points={path.map((p) => at(p).join(' ')).join(' ')} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" opacity=".6" />
+    <circle cx={at([4, 0])[0]} cy={at([4, 0])[1]} r="9" fill="#ff9a3d" opacity=".8" filter={`url(#${u}-glow)`} /><circle cx={at([4, 0])[0]} cy={at([4, 0])[1]} r="5" fill="#fff" />
+    {beads.map(([c, r, n]) => { const [x, y] = at([c, r]); return <g key={n}><circle cx={x} cy={y + 1} r="8.4" fill="#0006" /><circle cx={x} cy={y} r="8.2" fill="#ffc94f" stroke="#fff" strokeWidth="1" /><circle cx={x - 1.5} cy={y - 2} r="4.6" fill="#fff" opacity=".55" /><text x={x} y={y + 3.7} textAnchor="middle" fontSize="10.5" {...font} fill="#3a1d00">{n}</text></g> })}
+  </g>
+}
+
 export const REDRAWN_COVERS: Record<string, Cover> = {
   'traffic-dodger': trafficDodger, 'lane-hopper': laneHopper, 'mole-mash': moleMash, 'stack-tower': stackTower, 'asteroid-assault': rockBlaster, pinball,
   'neon-merge': neonMerge, 'memory-grid': memoryGrid, 'rhythm-master': rhythmMaster, 'pulse-tap': pulseTap, 'neon-pong': neonPong, 'neon-snake': neonSnake,
-  minesweeper, 'tic-tac-toe': ticTacToe, 'dots-and-boxes': dotsAndBoxes,
+  minesweeper, 'tic-tac-toe': ticTacToe, 'dots-and-boxes': dotsAndBoxes, nonogram, vibeline,
 }

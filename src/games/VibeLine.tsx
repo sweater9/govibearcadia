@@ -3,6 +3,10 @@ import { RotateCcw, Shuffle, Undo2 } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
 import { SIZES, newGame, reached, reset, scoreFor, step, undo, type Size, type VibeState } from './vibeline/rules'
+import './vibeline/vibeline.css'
+
+/** The ribbon's colour so many squares along, out of `all`. */
+const hue = (i: number, all: number) => Math.round(165 + (i / all) * 230) % 360
 
 export function VibeLine({ onFinish, seed }: GameProps) {
   const random = useMemo(() => createRandom(seed), [seed])
@@ -135,12 +139,18 @@ export function VibeLine({ onFinish, seed }: GameProps) {
       >
         <svg className="vl-line" viewBox={`0 0 ${n} ${n}`} aria-hidden="true">
           <polyline points={path.map(pt).join(' ')} />
+          {path.slice(1).map((c, i) => {
+            const [x1, y1] = pt(path[i]).split(',')
+            const [x2, y2] = pt(c).split(',')
+            return <g key={i}><line x1={x1} y1={y1} x2={x2} y2={y2} stroke={`hsl(${hue(i, n * n)} 95% 64%)`} /><line className="vl-shine" x1={x1} y1={y1} x2={x2} y2={y2} /></g>
+          })}
         </svg>
         {Array.from({ length: n * n }, (_, c) => (
           <div
             key={c}
             role="img"
             data-cell={c}
+            style={order.has(c) ? { ['--hue' as string]: hue(path.indexOf(c), n * n) } : undefined}
             data-on={order.has(c) ? '' : undefined}
             data-head={c === head ? '' : undefined}
             className={`vl-cell ${order.has(c) ? 'on' : ''} ${c === head ? 'head' : ''}`}

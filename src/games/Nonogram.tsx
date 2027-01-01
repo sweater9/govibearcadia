@@ -86,6 +86,7 @@ export function Nonogram({ onFinish, seed }: GameProps) {
               type="button"
               className="ng-cell"
               data-v={v}
+              style={{ '--hue': `${Math.round(185 + ((r + c) / (2 * size - 2)) * 190)}` } as React.CSSProperties}
               data-edge-r={(c + 1) % 5 === 0 && c + 1 < size ? 'true' : undefined}
               data-edge-b={(r + 1) % 5 === 0 && r + 1 < size ? 'true' : undefined}
               aria-label={`Row ${r + 1}, column ${c + 1}: ${WORD[v]}`}

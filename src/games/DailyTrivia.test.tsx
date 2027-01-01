@@ -31,6 +31,7 @@ describe('DailyTrivia', () => {
     expect(JSON.parse(localStorage.getItem('gva-trivia-streak')!)).toMatchObject({ streak: 1 })
   })
   it('runs out of time on a question it is not answered', () => {
+    vi.setSystemTime(new Date('2027-03-05T12:00:00Z')) // any other day: on the day itself the page says so instead
     render(<DailyTrivia onFinish={vi.fn()} seed="2027-01-01" />)
     expect(screen.getByText('Questions for 2027-01-01')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Start' }))
