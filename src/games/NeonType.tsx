@@ -96,7 +96,8 @@ export function NeonType({ onFinish, seed }: GameProps) {
     }
     const fit = () => {
       // A soft keyboard shrinks the visual viewport well below the window; a browser bar alone does not.
-      if (innerHeight - vv.height < 120) return setRoomAbove(null)
+      // Pinch zoom shrinks it too, so the zoom is taken out first.
+      if (innerHeight - vv.height * vv.scale < 120) return setRoomAbove(null)
       setRoomAbove(vv.height)
       requestAnimationFrame(() => field.current?.scrollIntoView({ block: 'start' }))
     }

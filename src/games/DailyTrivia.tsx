@@ -27,11 +27,11 @@ const saveStreak = (s: Streak) => {
 }
 /** Today's finished set, so it can be shown again but not replayed for a better score. */
 const PLAYED = 'gva-trivia-played'
-type Played = { day: string; answers: QState['answers'] }
-const readPlayed = (day: string): QState['answers'] | null => {
+type Played = { day: string; answers: QState['answers']; daily?: boolean }
+const readPlayed = (day: string): Played | null => {
   try {
     const p = JSON.parse(localStorage.getItem(PLAYED) ?? 'null') as Played | null
-    return p && p.day === day && Array.isArray(p.answers) && p.answers.length === ROUND ? p.answers : null
+    return p && p.day === day && Array.isArray(p.answers) && p.answers.length === ROUND ? p : null
   } catch {
     return null
   }
@@ -52,7 +52,14 @@ export function DailyTrivia({ onFinish, seed }: GameProps) {
   const day = seed ?? today
   const isToday = day === today
   // Today's set, once finished, opens on its results: one go a day keeps the streak and the scores fair.
-  const [played] = useState(() => (isToday ? readPlayed(day) : null))
+  // The daily challenge (the same set, opened with its seed) stays open until it is won, like every other game's, so an
+  // earlier go from the home page cannot cost a player their daily streak.
+  const asDaily = seed !== undefined
+  const [played] = useState(() => {
+    const p = isToday ? readPlayed(day) : null
+    if (!p) return null
+    return !asDaily || (p.daily && correct({ ...newQuiz(day), answers: p.answers }) >= PASS) ? p.answers : null
+  })
   const [quiz, setQuiz] = useState<QState>(() => (played ? { ...newQuiz(day), answers: played } : newQuiz(day)))
   const [phase, setPhase] = useState<'ready' | 'ask' | 'reveal' | 'done'>(played ? 'done' : 'ready')
   const [shownAt, setShownAt] = useState(0)
@@ -84,7 +91,7 @@ export function DailyTrivia({ onFinish, seed }: GameProps) {
       const right = correct(q)
       let st = streak
       if (isToday) {
-        savePlayed({ day, answers: q.answers })
+        savePlayed({ day, answers: q.answers, daily: asDaily })
         st = nextStreak(readStreak(), day)
         saveStreak(st)
         setStreak(st)
@@ -95,7 +102,7 @@ export function DailyTrivia({ onFinish, seed }: GameProps) {
     setShownAt(Date.now())
     setNow(Date.now())
     setPhase('ask')
-  }, [streak, isToday, day, run])
+  }, [streak, isToday, asDaily, day, run])
 
   // The clock for the current question.
   useEffect(() => {
@@ -132,7 +139,7 @@ export function DailyTrivia({ onFinish, seed }: GameProps) {
     const right = correct(quiz)
     return (
       <div className="tq">
-        <div className="tq-card tq-intro" data-game-result={phase === 'done' ? (right >= PASS ? 'win' : 'lose') : undefined}>
+        <div className="tq-card tq-intro" data-game-result={phase === 'done' && !played ? (right >= PASS ? 'win' : 'lose') : undefined}>
           <div className="tq-streak" aria-label={`Streak ${live} days`}>
             <Flame size={20} /> <b>{live}</b> day streak{streak.best > 1 ? <small> · best {streak.best}</small> : null}
           </div>
@@ -156,7 +163,7 @@ export function DailyTrivia({ onFinish, seed }: GameProps) {
               <strong>{right >= PASS ? 'Well played!' : 'Round over'}</strong>
               <span className="kit-big" data-testid="tq-score">{scoreFor(quiz)}</span>
               <p>
-                {right} of {ROUND} right{isToday ? '. Come back tomorrow for ten new questions.' : '.'}
+                {right} of {ROUND} right{!isToday ? '.' : asDaily && right < PASS ? `. You need ${PASS} to win the daily challenge; open it again for another go.` : '. Come back tomorrow for ten new questions.'}
               </p>
               <ol className="tq-review">
                 {quiz.cards.map((c, k) => (

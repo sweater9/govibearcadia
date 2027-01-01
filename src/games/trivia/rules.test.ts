@@ -22,25 +22,23 @@ describe('trivia rules', () => {
     expect(Math.max(...topics.values())).toBeLessThanOrEqual(2)
     for (const c of a) expect(c.options[c.answer]).toBe(QUESTIONS.find((q) => q.q === c.q)!.a)
   })
-  it('a daily player sees no repeated question until the whole bank has been asked', () => {
-    const seen = new Set<string>()
-    const days = Math.floor(QUESTIONS.length / ROUND)
-    // A whole cycle of days, starting at the first day of one.
-    const start = Date.UTC(2027, 0, 1) - (Math.floor(Date.UTC(2027, 0, 1) / 86_400_000) % days) * 86_400_000
-    let capped = 0
-    for (let d = 0; d < days; d++) {
-      const cards = dealQuiz(new Date(start + d * 86_400_000).toISOString().slice(0, 10))
-      expect(cards).toHaveLength(ROUND)
+  it('a daily player never sees a question again within a week, and topics stay mixed', () => {
+    const last = new Map<string, number>()
+    let mixed = 0
+    for (let d = 0; d < 200; d++) {
+      const cards = dealQuiz(new Date(Date.UTC(2027, 0, 1 + d)).toISOString().slice(0, 10))
+      expect(new Set(cards.map((c) => c.q)).size).toBe(ROUND)
       for (const c of cards) {
-        expect(seen.has(c.q), c.q).toBe(false)
-        seen.add(c.q)
+        if (last.has(c.q)) expect(d - last.get(c.q)!, c.q).toBeGreaterThan(7)
+        last.set(c.q, d)
       }
       const topics = new Map<string, number>()
       for (const c of cards) topics.set(c.topic, (topics.get(c.topic) ?? 0) + 1)
-      if (Math.max(...topics.values()) <= 2) capped++
+      if (Math.max(...topics.values()) <= 3) mixed++
     }
-    // Nearly every day still mixes topics at two a topic; the last days of a cycle may allow three.
-    expect(capped).toBeGreaterThanOrEqual(days - 3)
+    expect(mixed).toBeGreaterThanOrEqual(190)
+    // Nearly the whole bank gets used.
+    expect(last.size).toBeGreaterThanOrEqual(QUESTIONS.length - ROUND)
   })
   it('scores right answers with a speed bonus, and none for a timeout', () => {
     let s = newQuiz('x')

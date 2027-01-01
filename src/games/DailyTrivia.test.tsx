@@ -42,7 +42,30 @@ describe('DailyTrivia', () => {
     render(<DailyTrivia onFinish={onFinish} />)
     expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
     expect(screen.getByText(/Come back tomorrow/)).toBeInTheDocument()
+    // Looking at the results again is not a new ending, so the end tune stays quiet.
+    expect(document.querySelector('[data-game-result]')).toBeNull()
     expect(onFinish).toHaveBeenCalledTimes(1)
+  })
+  it('the daily challenge stays open until it is won, even after a go from the home page', () => {
+    const play = (right: boolean) => {
+      fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+      for (const c of dealQuiz(dailySeed())) {
+        fireEvent.click(screen.getAllByRole('button', { name: /^[ABCD]/ })[right ? c.answer : (c.answer + 1) % 4])
+        fireEvent.click(screen.getByRole('button', { name: /Next question|See results/ }))
+      }
+    }
+    const open = (seed?: string) => render(<DailyTrivia onFinish={vi.fn()} seed={seed} />)
+    let page = open()
+    play(true)
+    page.unmount()
+    page = open(dailySeed())
+    play(false)
+    page.unmount()
+    page = open(dailySeed())
+    play(true)
+    page.unmount()
+    open(dailySeed())
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
   })
   it('runs out of time on a question it is not answered', () => {
     vi.setSystemTime(new Date('2027-03-05T12:00:00Z')) // any other day: on the day itself the page says so instead
