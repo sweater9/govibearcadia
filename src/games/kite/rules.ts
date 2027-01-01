@@ -15,10 +15,16 @@ const SPIN = 0.0021
 const SINK = 0.006
 const WIND = 0.004
 const MAX_LINE = 105
-const SAW = 0.00055
+const SAW = 0.00042
+/** A bout that runs this long without a cut is settled by whose string is more worn (ms). */
+export const BOUT_MS = 45000
+/** How long a line can be pulled without a break before the kite stalls and drifts as if slack (ms). */
+export const TENSION_MS = 2400
+/** How long the line must be let out again before a stalled kite answers the pull once more. */
+const RECOVER_MS = 500
 
 export type Vec = { x: number; y: number }
-export type Kite = { x: number; y: number; heading: number; spin: 1 | -1; pulling: boolean; speed: number; health: number; cut: boolean; anchor: Vec; fall: Vec }
+export type Kite = { x: number; y: number; heading: number; spin: 1 | -1; pulling: boolean; speed: number; health: number; cut: boolean; anchor: Vec; fall: Vec; held: number; slack: number; stalled: boolean }
 export type KState = {
   status: 'ready' | 'playing' | 'between' | 'over'
   you: Kite
@@ -29,11 +35,13 @@ export type KState = {
   crossing: boolean
   t: number
   wait: number
-  result: 'cut' | 'lost' | null
+  result: 'cut' | 'lost' | 'calm' | null
+  /** Time into the current bout (ms). */
+  boutT: number
   random: Random
 }
 
-const kite = (anchor: Vec, x: number, y: number, heading: number, spin: 1 | -1): Kite => ({ x, y, heading, spin, pulling: false, speed: 0, health: 1, cut: false, anchor, fall: { x: 0, y: 0 } })
+const kite = (anchor: Vec, x: number, y: number, heading: number, spin: 1 | -1): Kite => ({ x, y, heading, spin, pulling: false, speed: 0, health: 1, cut: false, anchor, fall: { x: 0, y: 0 }, held: 0, slack: 0, stalled: false })
 
 function freshBout(s: Omit<KState, 'you' | 'rival'> & Partial<KState>): KState {
   const r = s.random
@@ -44,11 +52,12 @@ function freshBout(s: Omit<KState, 'you' | 'rival'> & Partial<KState>): KState {
     crossing: false,
     wait: 0,
     result: null,
+    boutT: 0,
   }
 }
 
 export function newGame(seed: string): KState {
-  return freshBout({ status: 'ready', bout: 0, cuts: 0, lives: LIVES, crossing: false, t: 0, wait: 0, result: null, random: createRandom(`kite:${seed}`) })
+  return freshBout({ status: 'ready', bout: 0, cuts: 0, lives: LIVES, crossing: false, t: 0, wait: 0, result: null, boutT: 0, random: createRandom(`kite:${seed}`) })
 }
 
 export const start = (s: KState): KState => (s.status === 'ready' ? { ...s, status: 'playing' } : s)
@@ -61,11 +70,16 @@ function fly(k: Kite, dt: number, steer: number): Kite {
     // A cut kite drifts away on the wind and sinks.
     return { ...k, x: k.x + (WIND * 3 + k.fall.x) * dt, y: k.y + (0.01 + k.fall.y) * dt, heading: k.heading + SPIN * 2 * dt, pulling: false, speed: 0 }
   }
+  // A line pulled too long goes taut and the kite stalls; it answers again once the line has been let out a moment.
+  const held = k.pulling ? k.held + dt : 0
+  const slack = k.pulling ? 0 : k.slack + dt
+  const stalled = k.stalled ? slack < RECOVER_MS : held > TENSION_MS
+  k = { ...k, held, slack, stalled }
   let heading = k.heading
   let x = k.x
   let y = k.y
   let speed = 0
-  if (k.pulling) {
+  if (k.pulling && !k.stalled) {
     heading += steer * SPIN * 0.6 * dt
     x += Math.cos(heading) * PULL_SPEED * dt
     y += Math.sin(heading) * PULL_SPEED * dt
@@ -103,17 +117,26 @@ export function crossing(a: Kite, b: Kite): Vec | null {
   return t > 0.05 && t < 0.98 && u > 0.05 && u < 0.98 ? { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t } : null
 }
 
-/** The rival pulls when its nose points toward a spot just above your string, or up when it is flying too low. */
+/**
+ * The rival pulls when its nose points at a spot just past your string and above it, so its line comes down across
+ * yours, or up when it is flying too low. Once the strings cross, it saws: a sharper rival pulls more of the time.
+ */
 export function rivalPulls(s: KState): boolean {
   const k = s.rival
   const skill = rivalSkill(s.bout)
-  const low = k.y > GROUND - 22
-  const goal = low ? { x: k.x, y: k.y - 30 } : { x: (s.you.x + s.you.anchor.x) / 2 + (s.you.x - s.you.anchor.x) * 0.15, y: (s.you.y + s.you.anchor.y) / 2 - 12 }
+  if (k.stalled) return false
+  const low = k.y > GROUND - 32
+  // Let a taut line out before it stalls, as a good flyer would, unless the kite is about to hit the roofs.
+  if (k.held > TENSION_MS - 300 && !low) return false
+  if (s.crossing && k.y < GROUND - 16) return s.random() < 0.35 + skill * 0.55
+  const mid = { x: s.you.anchor.x + (s.you.x - s.you.anchor.x) * 0.55, y: s.you.anchor.y + (s.you.y - s.you.anchor.y) * 0.55 }
+  const away = Math.sign(s.you.anchor.x - k.anchor.x) || 1
+  const goal = low ? { x: k.x, y: k.y - 30 } : { x: Math.max(4, Math.min(SKY_W - 4, mid.x + away * 10)), y: Math.max(6, Math.min(GROUND - 46, mid.y - 14)) }
   const want = Math.atan2(goal.y - k.y, goal.x - k.x)
   let diff = Math.abs(want - k.heading) % (Math.PI * 2)
   if (diff > Math.PI) diff = Math.PI * 2 - diff
-  // Once its string is across yours, a good flyer keeps pulling to saw through.
-  if (s.crossing && skill > 0.5 && k.heading > Math.PI) return s.random() < skill
+  // Climbing away from the roofs is urgent, so any nose that points upward will do.
+  if (low) return diff < 1.1
   return diff < 0.25 + skill * 0.2 && s.random() < 0.4 + skill
 }
 
@@ -134,25 +157,29 @@ export function step(s: KState, dt: number, pull: boolean, steer = 0): KState {
   if (cross) {
     // Each string wears down by the other kite's pull; a pulling kite also cuts a little faster itself.
     const skill = rivalSkill(s.bout)
-    const toRival = SAW * dt * (0.25 + (you.pulling ? 1 : 0) * 1.2)
-    const toYou = SAW * dt * (0.25 + (rival.pulling ? 1 : 0) * (0.7 + skill * 0.6))
+    const toRival = SAW * dt * (0.25 + (you.pulling && !you.stalled ? 1 : 0) * 1.2)
+    const toYou = SAW * dt * (0.25 + (rival.pulling && !rival.stalled ? 1 : 0) * (0.7 + skill * 0.6))
     rival = { ...rival, health: rival.health - toRival }
     you = { ...you, health: you.health - toYou }
   }
   let result: KState['result'] = null
-  if (rival.health <= 0 || rival.y > GROUND) {
+  const boutT = s.boutT + dt
+  // A bout that drags on is settled by the strings: the more worn one gives way. Level strings fly it again.
+  const timeUp = boutT >= BOUT_MS
+  if (timeUp && Math.abs(rival.health - you.health) < 0.01) return { ...s, you, rival, crossing: false, status: 'between', wait: 1600, result: 'calm', boutT, t: s.t + dt }
+  if (rival.health <= 0 || rival.y > GROUND || (timeUp && rival.health < you.health)) {
     rival = { ...rival, cut: true, health: Math.max(0, rival.health), fall: { x: 0.01, y: -0.004 } }
     result = 'cut'
-  } else if (you.health <= 0 || you.y > GROUND) {
+  } else if (you.health <= 0 || you.y > GROUND || timeUp) {
     you = { ...you, cut: true, health: Math.max(0, you.health), fall: { x: 0.012, y: -0.004 } }
     result = 'lost'
   }
   if (result) {
     const cuts = s.cuts + (result === 'cut' ? 1 : 0)
     const lives = s.lives - (result === 'lost' ? 1 : 0)
-    return { ...s, you, rival, crossing: false, status: 'between', wait: 1600, result, cuts, lives, bout: s.bout + (result === 'cut' ? 1 : 0), t: s.t + dt }
+    return { ...s, you, rival, crossing: false, status: 'between', wait: 1600, result, cuts, lives, bout: s.bout + (result === 'cut' ? 1 : 0), boutT, t: s.t + dt }
   }
-  return { ...s, you, rival, crossing: !!cross, t: s.t + dt }
+  return { ...s, you, rival, crossing: !!cross, boutT, t: s.t + dt }
 }
 
 export const won = (s: KState) => s.status === 'over' && s.cuts >= RIVALS

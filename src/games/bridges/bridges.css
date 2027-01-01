@@ -18,3 +18,4 @@
 .br-island[data-state=over] circle{fill:#ff8a8a;stroke:#9c1f2c}
 .br-island[data-focus] circle{stroke:#6fd3ff;stroke-width:1.1}
 .br-island[data-held] circle{stroke:#ffc247;stroke-width:1.4;filter:drop-shadow(0 0 2px #ffc247)}
+.br-board .br-island circle.br-grab{fill:transparent;stroke:none;filter:none}

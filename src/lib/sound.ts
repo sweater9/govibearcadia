@@ -147,11 +147,12 @@ export function attachGameSound(root: HTMLElement): () => void {
   addEventListener('keydown', onKey)
   let announced = false
   const observer = new MutationObserver(() => {
-    const panel = root.querySelector('.game-over, .win-message')
+    const panel = root.querySelector('.game-over, .win-message, [data-game-result]')
     if (!panel && announced) announced = false
     if (panel && !announced) {
       announced = true
-      playSound(isWinText(panel.textContent ?? '') || panel.matches('.win-message') ? 'win' : 'lose')
+      const result = panel.getAttribute('data-game-result')
+      playSound(result ? (result === 'win' ? 'win' : 'lose') : isWinText(panel.textContent ?? '') || panel.matches('.win-message') ? 'win' : 'lose')
     }
   })
   observer.observe(root, { childList: true, subtree: true })

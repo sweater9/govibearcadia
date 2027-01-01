@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { createRandom } from '../lib/rng'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { Panel } from './kit/Panel'
@@ -36,6 +37,7 @@ export function Bridges({ onFinish, seed }: GameProps) {
   const commit = useCallback(
     (next: BState) => {
       if (next === game) return
+      playSound('clack')
       setGame(next)
       if (solved(next)) {
         const secs = (Date.now() - started.current) / 1000
@@ -181,6 +183,8 @@ export function Bridges({ onFinish, seed }: GameProps) {
             const { x, y } = centre(i)
             return (
               <g key={i} className="br-island" data-state={state} data-focus={(i === focus) || undefined} data-held={(i === held) || undefined} onPointerDown={(e) => down(i, e)} role="img" aria-label={`Island ${s.n}, row ${s.r + 1}, column ${s.c + 1}, ${have} bridge${have === 1 ? '' : 's'}`}>
+                {/* A wider, invisible grab area, so small islands are easy to hit with a finger. */}
+                <circle className="br-grab" cx={x} cy={y} r={CELL * 0.55} />
                 <circle cx={x} cy={y} r={CELL * 0.42} />
                 <text x={x} y={y + 1.2} textAnchor="middle" dominantBaseline="middle">
                   {s.n}
@@ -190,7 +194,7 @@ export function Bridges({ onFinish, seed }: GameProps) {
           })}
         </svg>
         {done ? (
-          <Panel title="Every island joined!">
+          <Panel title="Every island joined!" result="win">
             <span>
               {LEVELS[level].name} {number} in {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, '0')}
             </span>

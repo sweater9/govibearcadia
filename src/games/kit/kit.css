@@ -15,3 +15,5 @@
 .kit-field>svg{display:block;width:100%;height:100%}
 .kit-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.kit-anim{animation:none!important;transition:none!important}}
+/* Phones: one compact row of stats, so the board keeps the room. */
+@media(max-width:520px){.kit-toolbar{gap:4px 12px;margin-bottom:10px}.kit-toolbar small{font-size:9px;letter-spacing:.08em}.kit-toolbar strong{font-size:18px}.kit-toolbar>.kit-tools{gap:6px}.kit-toolbar>.kit-tools button,.kit-toolbar>.kit-tools select{padding:6px 9px;font-size:13px;min-height:34px}}

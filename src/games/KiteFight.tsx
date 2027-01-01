@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { useLoop } from './kit/useLoop'
 import { Panel } from './kit/Panel'
-import { GROUND, LIVES, RIVALS, SKY_H, SKY_W, crossing, newGame, scoreFor, start, step, won, type KState, type Kite } from './kite/rules'
+import { BOUT_MS, GROUND, LIVES, RIVALS, SKY_H, SKY_W, TENSION_MS, crossing, newGame, scoreFor, start, step, won, type KState, type Kite } from './kite/rules'
 import './kit/kit.css'
 import './kite/kite.css'
 
@@ -40,6 +41,7 @@ export function KiteFight({ onFinish, seed }: GameProps) {
       current.current = next
       setGameState(next)
       if (before.status === 'ready' && next.status === 'playing') run.start()
+      if (before.status === 'playing' && next.status === 'between') playSound(next.result === 'cut' ? 'good' : next.result === 'lost' ? 'bad' : 'tap')
       if (next.status === 'over' && before.status !== 'over') run.report({ score: scoreFor(next), won: won(next), stats: { cuts: next.cuts, kitesLost: LIVES - next.lives } })
     },
     [run],
@@ -104,6 +106,10 @@ export function KiteFight({ onFinish, seed }: GameProps) {
           </strong>
         </div>
         <div>
+          <small>Bout</small>
+          <strong data-testid="kf-clock">{Math.ceil(Math.max(0, BOUT_MS - game.boutT) / 1000)} s</strong>
+        </div>
+        <div>
           <small>Your kites</small>
           <strong aria-label={`${game.lives} of ${LIVES} kites`}>{'♥'.repeat(game.lives)}{'♡'.repeat(LIVES - game.lives)}</strong>
         </div>
@@ -158,8 +164,8 @@ export function KiteFight({ onFinish, seed }: GameProps) {
           </g>
         </svg>
         <div className="kf-meters" aria-hidden="true">
-          <span>
-            Your string <i style={{ width: `${you.health * 100}%` }} />
+          <span data-taut={you.stalled || you.held > TENSION_MS * 0.7 || undefined}>
+            {you.stalled ? 'Line taut: let go' : 'Your string'} <i style={{ width: `${you.health * 100}%` }} />
           </span>
           <span>
             Rival string <i style={{ width: `${rival.health * 100}%` }} />
@@ -167,12 +173,12 @@ export function KiteFight({ onFinish, seed }: GameProps) {
         </div>
         {status === 'between' ? (
           <div className="kf-call kit-anim" data-result={game.result}>
-            {game.result === 'cut' ? 'Kai po che! Cut!' : 'Your kite is gone!'}
+            {game.result === 'cut' ? 'Kai po che! Cut!' : game.result === 'calm' ? 'The wind dropped. Fly it again' : 'Your kite is gone!'}
           </div>
         ) : null}
         {status === 'ready' ? (
           <Panel title="Kite Fight">
-            <span>Your red kite spins while the line is slack and darts where its nose points while you pull. Cross your string over a rival's and pull to saw through it. Cut five rivals; you have three kites.</span>
+            <span>Your red kite spins while the line is slack and darts where its nose points while you pull. Cross your string over a rival's and pull to saw through it. Pull too long and the line goes taut, so let it out now and then. Cut five rivals; you have three kites.</span>
             <span>Hold anywhere, or hold Space, to pull. Arrow keys turn the kite a little.</span>
             <button type="button" className="primary-btn" onClick={() => apply(start(current.current))}>
               Fly
@@ -180,7 +186,7 @@ export function KiteFight({ onFinish, seed }: GameProps) {
           </Panel>
         ) : null}
         {status === 'over' ? (
-          <Panel title={won(game) ? 'You rule the sky!' : 'Out of kites'}>
+          <Panel title={won(game) ? 'You rule the sky!' : 'Out of kites'} result={won(game) ? 'win' : 'lose'}>
             <span>
               {game.cuts} of {RIVALS} rivals cut
             </span>

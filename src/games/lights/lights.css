@@ -11,4 +11,5 @@
 .so-light:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 .so-light[data-tip]{outline:3px dashed #6fd3ff;outline-offset:3px;animation:so-tip .9s ease-in-out infinite}
 @keyframes so-tip{50%{outline-offset:6px}}
-@media(max-width:700px){.so{max-width:min(520px,calc(100svh - 430px))}}
+@media(max-width:700px){.so{max-width:min(520px,calc(100svh - 352px))}}
+@media(max-width:520px){.so-levels{flex-wrap:nowrap;gap:4px}.so-levels .kit-btn{padding:6px 8px;font-size:12px}}

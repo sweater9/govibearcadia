@@ -26,3 +26,4 @@
 .tq-review li b{display:block;color:#ff8fa3;font-weight:600}
 .tq-review li[data-right] b{color:#6fe0a8}
 @media(max-width:520px){.tq-options{grid-template-columns:1fr}.tq-opt{min-height:48px}}
+.tq .kit-big{font:700 clamp(32px,6vw,48px)/1 var(--font-display);color:var(--accent)}

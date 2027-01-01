@@ -34,6 +34,27 @@ describe('penalty shootout rules', () => {
     for (let i = 0; i < 200; i++) if (shoot(newGame(`c${i}`), { x: 0.8, y: 0.3 }, 0.7, 0.3).kick.goal) goals++
     expect(goals).toBeGreaterThan(100)
   })
+  it('a shot into the corner scores more often than one down the middle', () => {
+    const rate = (aim: { x: number; y: number }) => {
+      let goals = 0
+      for (let i = 0; i < 600; i++) if (shoot(newGame(`m${i}`), aim, 0.7, 0.45).kick.goal) goals++
+      return goals / 600
+    }
+    expect(rate({ x: 0.85, y: 0.2 })).toBeGreaterThan(rate({ x: 0, y: 0.4 }) + 0.1)
+    expect(rate({ x: 0.85, y: 0.8 })).toBeGreaterThan(rate({ x: 0, y: 0.4 }) + 0.1)
+  })
+  it('diving the way the taker leans saves far more than standing still', () => {
+    const s = newGame('lean')
+    let read = 0
+    let still = 0
+    for (let i = 0; i < 600; i++) {
+      const shot = cpuShot(s, 0.45)
+      if (!keep(s, shot, { x: shot.hint * 0.65, y: 0.3 }, false).kick.goal) read++
+      if (!keep(s, shot, null, false).kick.goal) still++
+    }
+    expect(read).toBeGreaterThan(still * 3)
+    expect(read / 600).toBeGreaterThan(0.3)
+  })
   it('a dive to the right spot saves; a late dive does not', () => {
     const s = newGame('k')
     const shot = { at: { x: -0.6, y: 0.3 }, power: 0.6 }

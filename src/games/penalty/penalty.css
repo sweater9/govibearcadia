@@ -20,3 +20,5 @@
 .ps-power i{display:block;height:100%;background:linear-gradient(90deg,#3fd08a,#ffc247 70%,#ff4f6e)}
 .ps-power b{position:absolute;left:75%;right:12%;top:0;bottom:0;border-left:1px solid #fff8;border-right:1px solid #fff8}
 .ps-say{position:absolute;left:0;right:0;top:6px;margin:0;text-align:center;font:700 clamp(14px,2.6vw,20px)/1.3 var(--font-display);color:#fff;text-shadow:0 2px 6px #000c;pointer-events:none}
+/* Phones: the start and end cards fit the short pitch, and the prompt sits on a dark band over the crowd. */
+@media(max-width:520px){.ps-field .kit-panel{gap:5px;padding:8px 10px}.ps-field .kit-panel>strong{font-size:18px}.ps-field .kit-panel>span{font-size:11.5px;line-height:1.3}.ps-field .kit-panel .primary-btn{padding:8px 14px}.ps-say{top:0;padding:3px 6px;font-size:12px;background:#0009}}

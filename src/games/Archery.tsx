@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { createRandom } from '../lib/rng'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { useLoop } from './kit/useLoop'
@@ -58,6 +59,8 @@ export function Archery({ onFinish, seed }: GameProps) {
     const ms = Date.now() - drawing
     setDrawing(null)
     const next = loose(game, aim.x / scaleOf(game), aim.y / scaleOf(game), ms)
+    const shot = next.shots[next.shots.length - 1]
+    playSound(shot && shot.points === 10 ? 'coin' : shot && shot.points ? 'hit' : 'bad')
     setGame(next)
     setFlying(true)
     setTimeout(() => setFlying(false), 450)
@@ -218,7 +221,7 @@ export function Archery({ onFinish, seed }: GameProps) {
           </Panel>
         ) : null}
         {done ? (
-          <Panel title={total(game) >= game.par ? 'You beat the score!' : 'Round over'}>
+          <Panel title={total(game) >= game.par ? 'You beat the score!' : 'Round over'} result={total(game) >= game.par ? 'win' : 'lose'}>
             <span>
               {total(game)} points against {game.par} to beat · {tens(game)} ten{tens(game) === 1 ? '' : 's'}
             </span>

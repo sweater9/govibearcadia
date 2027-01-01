@@ -22,6 +22,26 @@ describe('trivia rules', () => {
     expect(Math.max(...topics.values())).toBeLessThanOrEqual(2)
     for (const c of a) expect(c.options[c.answer]).toBe(QUESTIONS.find((q) => q.q === c.q)!.a)
   })
+  it('a daily player sees no repeated question until the whole bank has been asked', () => {
+    const seen = new Set<string>()
+    const days = Math.floor(QUESTIONS.length / ROUND)
+    // A whole cycle of days, starting at the first day of one.
+    const start = Date.UTC(2027, 0, 1) - (Math.floor(Date.UTC(2027, 0, 1) / 86_400_000) % days) * 86_400_000
+    let capped = 0
+    for (let d = 0; d < days; d++) {
+      const cards = dealQuiz(new Date(start + d * 86_400_000).toISOString().slice(0, 10))
+      expect(cards).toHaveLength(ROUND)
+      for (const c of cards) {
+        expect(seen.has(c.q), c.q).toBe(false)
+        seen.add(c.q)
+      }
+      const topics = new Map<string, number>()
+      for (const c of cards) topics.set(c.topic, (topics.get(c.topic) ?? 0) + 1)
+      if (Math.max(...topics.values()) <= 2) capped++
+    }
+    // Nearly every day still mixes topics at two a topic; the last days of a cycle may allow three.
+    expect(capped).toBeGreaterThanOrEqual(days - 3)
+  })
   it('scores right answers with a speed bonus, and none for a timeout', () => {
     let s = newQuiz('x')
     s = answer(s, s.cards[0].answer, 0)

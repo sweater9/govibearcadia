@@ -36,6 +36,27 @@ describe('sound', () => {
     expect(vibrate).toHaveBeenCalledTimes(2)
     delete (navigator as unknown as { vibrate?: unknown }).vibrate
   })
+  it('plays the end tune for a game kit end card, judged by its result, and stays quiet for a start card', async () => {
+    const vibrate = vi.fn()
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true })
+    setSoundOn(true)
+    const root = document.createElement('div')
+    const off = attachGameSound(root)
+    root.innerHTML = '<div class="kit-panel"><strong>Kite Fight</strong><button>Fly</button></div>'
+    await new Promise((r) => setTimeout(r))
+    expect(vibrate).not.toHaveBeenCalled()
+    root.innerHTML = '<div class="kit-panel" data-game-result="lose"><strong>You win the shootout? Not this time</strong></div>'
+    await new Promise((r) => setTimeout(r))
+    expect(vibrate).toHaveBeenLastCalledWith(120)
+    root.innerHTML = ''
+    await new Promise((r) => setTimeout(r))
+    root.innerHTML = '<div class="kit-panel" data-game-result="win"><strong>Course complete</strong></div>'
+    await new Promise((r) => setTimeout(r))
+    expect(vibrate).toHaveBeenLastCalledWith([30, 60, 30, 60, 70])
+    off()
+    setSoundOn(false)
+    delete (navigator as unknown as { vibrate?: unknown }).vibrate
+  })
   it('plays the new board sounds without throwing when there is no audio support', () => {
     setSoundOn(true)
     for (const n of ['clack', 'capture', 'rattle'] as const) expect(() => playSound(n)).not.toThrow()

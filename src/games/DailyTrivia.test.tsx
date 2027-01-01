@@ -30,6 +30,20 @@ describe('DailyTrivia', () => {
     expect(onFinish.mock.calls[0][0]).toMatchObject({ won: true, stats: { correct: 10, streak: 1 } })
     expect(JSON.parse(localStorage.getItem('gva-trivia-streak')!)).toMatchObject({ streak: 1 })
   })
+  it('opens today’s finished set on its results, so it cannot be replayed for a better score', () => {
+    const onFinish = vi.fn()
+    const first = render(<DailyTrivia onFinish={onFinish} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }))
+    for (let i = 0; i < 10; i++) {
+      fireEvent.click(screen.getAllByRole('button', { name: /^A/ })[0])
+      fireEvent.click(screen.getByRole('button', { name: /Next question|See results/ }))
+    }
+    first.unmount()
+    render(<DailyTrivia onFinish={onFinish} />)
+    expect(screen.queryByRole('button', { name: 'Start' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Come back tomorrow/)).toBeInTheDocument()
+    expect(onFinish).toHaveBeenCalledTimes(1)
+  })
   it('runs out of time on a question it is not answered', () => {
     vi.setSystemTime(new Date('2027-03-05T12:00:00Z')) // any other day: on the day itself the page says so instead
     render(<DailyTrivia onFinish={vi.fn()} seed="2027-01-01" />)

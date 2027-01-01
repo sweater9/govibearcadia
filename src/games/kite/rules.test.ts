@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { GROUND, LIVES, RIVALS, crossing, newGame, rivalSkill, scoreFor, start, step, won, type KState } from './rules'
+import { BOUT_MS, GROUND, LIVES, RIVALS, TENSION_MS, crossing, newGame, rivalSkill, scoreFor, start, step, won, type KState } from './rules'
 
 describe('kite fight rules', () => {
   it('waits until you fly', () => {
@@ -41,6 +41,32 @@ describe('kite fight rules', () => {
     expect(s.status).toBe('over')
     expect(won(s)).toBe(false)
     expect(LIVES).toBe(3)
+  })
+  it('a line pulled without a break goes taut and stalls until it is let out', () => {
+    let s = start(newGame('taut'))
+    for (let t = 0; t < TENSION_MS + 100; t += 16) s = step(s, 16, true)
+    expect(s.you.stalled).toBe(true)
+    for (let t = 0; t < 600; t += 16) s = step(s, 16, false)
+    expect(s.you.stalled).toBe(false)
+  })
+  it('holding the pull for ever never wins a bout, and every bout ends', () => {
+    let s = start(newGame('hold'))
+    let bout = 0
+    for (let t = 0; s.status !== 'over' && t < 10 * BOUT_MS; t += 16) {
+      const before = s.status
+      s = step(s, 16, true)
+      if (before === 'playing' && s.status === 'between') bout++
+    }
+    expect(s.status).toBe('over')
+    expect(s.cuts).toBe(0)
+    expect(bout).toBeGreaterThanOrEqual(LIVES)
+  })
+  it('tapping a blind rhythm does not beat all five rivals', () => {
+    for (const seed of ['a', 'b', 'c']) {
+      let s = start(newGame(seed))
+      for (let t = 0; s.status !== 'over' && t < 20 * BOUT_MS; t += 16) s = step(s, 16, t % 900 < 400)
+      expect(won(s), seed).toBe(false)
+    }
   })
   it('rivals get sharper, and cutting all five wins', () => {
     expect(rivalSkill(4)).toBeGreaterThan(rivalSkill(0))

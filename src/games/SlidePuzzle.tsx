@@ -102,7 +102,7 @@ export function SlidePuzzle({ onFinish, seed }: GameProps) {
           ),
         )}
         {done ? (
-          <Panel title="Solved!">
+          <Panel title="Solved!" result="win">
             <span>
               {game.moves} moves on the {n}×{n} board
             </span>

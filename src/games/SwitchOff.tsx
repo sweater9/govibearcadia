@@ -111,7 +111,7 @@ export function SwitchOff({ onFinish, seed }: GameProps) {
           />
         ))}
         {done ? (
-          <Panel title="All lights off!">
+          <Panel title="All lights off!" result="win">
             <span>
               {game.moves} moves · best possible {game.best}
               {hints ? ` · ${hints} hint${hints > 1 ? 's' : ''}` : ''}

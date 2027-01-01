@@ -10,20 +10,48 @@ export type Card = { q: string; topic: string; options: string[]; answer: number
 export type Answer = { pick: number | null; ms: number }
 export type QState = { cards: Card[]; answers: Answer[] }
 
+/** Takes ten from `pool` in order, at most `cap` from one topic, loosening the cap only if the pool runs short. */
+function takeTen(pool: readonly Question[]): Question[] {
+  for (const cap of [2, 3, ROUND]) {
+    const picked: Question[] = []
+    const topics = new Map<string, number>()
+    for (const q of pool) {
+      if ((topics.get(q.topic) ?? 0) >= cap) continue
+      topics.set(q.topic, (topics.get(q.topic) ?? 0) + 1)
+      picked.push(q)
+      if (picked.length === ROUND) return picked
+    }
+  }
+  return pool.slice(0, ROUND)
+}
+
+const DAY_MS = 86_400_000
+const isDayKey = (seed: string) => /^\d{4}-\d{2}-\d{2}$/.test(seed)
+
 /**
- * Picks the day's ten. Questions are dealt from a seeded shuffle of the whole bank, so the same seed always gives the
- * same set and every set mixes topics. Answer order is shuffled too.
+ * The questions for a calendar day. The bank is shuffled once per cycle and each day of the cycle takes ten that no
+ * earlier day of the cycle used, so a daily player sees no repeat until the whole bank has been asked.
+ */
+function dayQuestions(day: string, bank: readonly Question[]): Question[] {
+  const index = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS)
+  const days = Math.max(1, Math.floor(bank.length / ROUND))
+  const cycle = Math.floor(index / days)
+  let pool = shuffle(bank, createRandom(`trivia:cycle:${cycle}`))
+  for (let d = 0; d < index - cycle * days; d++) {
+    const used = new Set(takeTen(pool))
+    pool = pool.filter((q) => !used.has(q))
+  }
+  return takeTen(pool)
+}
+
+/**
+ * Picks the set of ten. A calendar day (a `dailySeed`) gets that day's unrepeated set; any other seed, such as a
+ * challenge, gets a seeded shuffle of the whole bank. Either way the same seed always gives the same set, every set
+ * mixes topics, and the answer order is shuffled too.
  */
 export function dealQuiz(seed: string, bank: readonly Question[] = QUESTIONS): Card[] {
   const random = createRandom(`trivia:${seed}`)
-  const picked: Question[] = []
-  const topics = new Map<string, number>()
-  for (const q of shuffle(bank, random)) {
-    if ((topics.get(q.topic) ?? 0) >= 2) continue
-    topics.set(q.topic, (topics.get(q.topic) ?? 0) + 1)
-    picked.push(q)
-    if (picked.length === ROUND) break
-  }
+  const picked = isDayKey(seed) ? dayQuestions(seed, bank) : takeTen(shuffle(bank, random))
   return picked.map((q) => {
     const options = shuffle([q.a, ...q.wrong], random)
     return { q: q.q, topic: q.topic, options, answer: options.indexOf(q.a) }
