@@ -69,35 +69,6 @@ const spaceDefender: Cover = (u, f) => {
   </g>
 }
 
-/** Gravity Flip: the cube standing on the ceiling, its ghost on the floor, the exit glowing ahead. */
-const gravityFlip: Cover = (u, f) => <g>
-  <rect width="160" height="90" fill="#141a38" />
-  <rect x="0" y="0" width="160" height="14" fill="#2a3470" />
-  <rect x="0" y="14" width="160" height="2.4" fill="#7f95ff" />
-  <rect x="0" y="76" width="160" height="14" fill="#2a3470" />
-  <rect x="0" y="73.6" width="160" height="2.4" fill="#7f95ff" />
-  {Array.from({ length: 9 }, (_, i) => <g key={i} stroke="#4a5cc0" strokeWidth=".8"><path d={`M${i * 20 + 6} 0 V14 M${i * 20 + 6} 76 V90`} /></g>)}
-  {[46, 56, 66].map((x) => <path key={x} d={`M${x} 73.6 L${x + 5} 62 L${x + 10} 73.6Z`} fill="#ff6b8a" />)}
-  <g opacity=".4" transform="translate(30 0)">
-    <rect x="0" y="55" width="18" height="18" rx="4" fill="none" stroke="#9fe8ff" strokeWidth="1.4" strokeDasharray="3 2" />
-  </g>
-  <path d="M42 54 C56 40 56 38 52 30" fill="none" stroke="#ffc94a" strokeWidth="2" strokeLinecap="round" strokeDasharray="2 3" />
-  <path d="M52 30 l-5 1 m5 -1 l1 5" stroke="#ffc94a" strokeWidth="2" strokeLinecap="round" />
-  <g transform="translate(30 16.4)">
-    <Shadow u={u} cx={9} cy={20} rx={9} ry={1.6} o={0.4} />
-    <rect width="18" height="18" rx="4" fill={f('teal')} />
-    <rect width="18" height="18" rx="4" fill={f('gloss')} opacity=".6" transform="scale(1 -1) translate(0 -18)" />
-    <circle cx="5.8" cy="11.5" r="2.2" fill="#10202c" /><circle cx="12.2" cy="11.5" r="2.2" fill="#10202c" />
-    <circle cx="6.4" cy="12" r=".8" fill="#fff" /><circle cx="12.8" cy="12" r=".8" fill="#fff" />
-  </g>
-  <g transform="translate(130 56)">
-    <ellipse cx="0" cy="0" rx="9" ry="14" fill="#a56bff" opacity=".55" filter={`url(#${u}-glow)`} />
-    <ellipse cx="0" cy="0" rx="8" ry="13" fill="none" stroke="#d9c0ff" strokeWidth="2" />
-    <ellipse cx="0" cy="0" rx="4.6" ry="8" fill="#6b3dd0" />
-    <ellipse cx="0" cy="0" rx="2" ry="4" fill="#fff" opacity=".8" />
-  </g>
-</g>
-
 /** Space Defender: a wave of invaders, one hit, and the cannon firing from behind the shields. */
 /** Pixel Run: a small hero on a grassy ledge, a coin, a spike and the flag. */
 const pixelRun: Cover = (u, f) => <g>
@@ -148,4 +119,4 @@ const solarisRush: Cover = () => <g>
 export const ARCADE_COVERS: Record<string, Cover> = {
   'shade-spark': shadeSpark,
   'solaris-rush': solarisRush,
-  'brick-breaker': brickBreaker, 'space-defender': spaceDefender, 'gravity-flip': gravityFlip, 'pixel-run': pixelRun, 'tower-defense': towerDefense }
+  'brick-breaker': brickBreaker, 'space-defender': spaceDefender, 'pixel-run': pixelRun, 'tower-defense': towerDefense }

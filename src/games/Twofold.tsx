@@ -3,6 +3,8 @@ import { RotateCcw, Shuffle } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
 import { SIZES, conflicts, cycle, newGame, reset, scoreFor, type Size, type TwofoldState } from './twofold/rules'
+import { MoonArt, SunArt } from './twofold/Art'
+import './twofold/twofold.css'
 
 const GLYPH = ['☀', '☾'] as const
 
@@ -81,7 +83,7 @@ export function Twofold({ onFinish, seed }: GameProps) {
               aria-disabled={locked || undefined}
               onClick={() => setGame(cycle(current.current, i))}
             >
-              {v === -1 ? '' : GLYPH[v]}
+              {v === -1 ? null : <><span className="tf-glyph">{GLYPH[v]}</span>{v === 0 ? <SunArt /> : <MoonArt />}</>}
             </button>
           )
         })}

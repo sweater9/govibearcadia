@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { createRandom } from '../src/lib/rng'
+import { newGame as newCarve } from '../src/games/carve/rules'
 import { newGame as newVibe } from '../src/games/vibeline/rules'
 import { BUMPERS, WALLS } from '../src/games/pinball/rules'
 
@@ -244,4 +245,44 @@ test('Nonogram: a filled square gets a tile and a marked one does not', async ({
   await page.getByRole('button', { name: 'Mark empty' }).click()
   await cell.nth(1).click()
   await expect.poll(() => face(1)).toBe('"×"')
+})
+
+test('Gravity Flip: spikes point away from their wall and the astronaut stands on the ceiling', async ({ page }) => {
+  await page.goto('/play/gravity-flip')
+  const player = page.getByTestId('gf-player')
+  await expect(player.locator('svg')).toBeVisible()
+  await page.keyboard.press(' ')
+  await expect(player).toHaveClass(/up/)
+  expect(await player.evaluate((p) => getComputedStyle(p).transform)).toBe('matrix(1, 0, 0, -1, 0, 0)')
+  for (let i = 0; i < 5; i++) await page.getByRole('button', { name: 'Next level' }).click()
+  // Spike corridor: one spike hangs from the ceiling and two stand on the floor.
+  const turned = await page.locator('.gf-cell.spike svg > g').evaluateAll((g) => g.map((e) => e.getAttribute('transform')))
+  expect(turned).toEqual(['rotate(180 16 16)', null, null])
+})
+
+test('Carve: a cut piece is joined inside and has edges only around the outside', async ({ page }) => {
+  await page.goto('/play/carve?seed=art')
+  const piece = newCarve(5, createRandom('art')).puzzle.solution.find((r) => r.r1 > r.r0 && r.c1 > r.c0)!
+  const at = async (r: number, c: number) => { const b = (await page.locator(`[data-cell="${r * 5 + c}"]`).boundingBox())!; return [b.x + b.width / 2, b.y + b.height / 2] as const }
+  await page.mouse.move(...(await at(piece.r0, piece.c0)))
+  await page.mouse.down()
+  await page.mouse.move(...(await at(piece.r1, piece.c1)), { steps: 4 })
+  await page.mouse.up()
+  const sides = (r: number, c: number) => page.locator(`[data-cell="${r * 5 + c}"]`).evaluate((e) => ['--t', '--r', '--b', '--l'].map((v) => getComputedStyle(e).getPropertyValue(v).trim()).join(''))
+  expect(await sides(piece.r0, piece.c0)).toBe('1001')
+  expect(await sides(piece.r1, piece.c1)).toBe('0110')
+})
+
+test('Twofold: a tap draws a sun, then a moon, then clears the tile', async ({ page }) => {
+  await page.goto('/play/twofold?seed=art')
+  const cell = page.locator('.tf-cell:not(.given)').first()
+  await expect(cell.locator('svg')).toHaveCount(0)
+  await cell.click()
+  await expect(cell).toHaveClass(/s0/)
+  await expect(cell.locator('svg')).toBeVisible()
+  await cell.click()
+  await expect(cell).toHaveClass(/s1/)
+  await expect(cell.locator('svg')).toBeVisible()
+  await cell.click()
+  await expect(cell.locator('svg')).toHaveCount(0)
 })

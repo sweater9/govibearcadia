@@ -3,6 +3,7 @@ import { RotateCcw, Shuffle } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import type { GameProps } from '../types'
 import { SIZES, cellsOf, isRight, newGame, normalise, place, remove, reset, scoreFor, type CarveState, type Size } from './carve/rules'
+import './carve/carve.css'
 
 export function Carve({ onFinish, seed }: GameProps) {
   const random = useMemo(() => createRandom(seed), [seed])
@@ -118,7 +119,10 @@ export function Carve({ onFinish, seed }: GameProps) {
       >
         {Array.from({ length: n * n }, (_, c) => {
           const o = owner.get(c)
-          const hue = o === undefined ? 0 : (o * 47) % 360
+          const hue = o === undefined ? 0 : (o * 47 + 340) % 360
+          // A side is an edge unless the neighbour there belongs to the same piece.
+          const same = (d: number, inside: boolean) => inside && preview.has(c) === preview.has(c + d) && (preview.has(c) || (o !== undefined && owner.get(c + d) === o))
+          const edge = (d: number, inside: boolean) => (same(d, inside) ? 0 : 1)
           return (
             <div
               key={c}
@@ -126,7 +130,7 @@ export function Carve({ onFinish, seed }: GameProps) {
               data-cell={c}
               data-piece={o === undefined ? undefined : o}
               className={`cv-cell ${o !== undefined ? 'in' : ''} ${wrong.has(c) ? 'bad' : ''} ${preview.has(c) ? 'pre' : ''}`}
-              style={o !== undefined && !wrong.has(c) ? { background: `hsl(${hue} 70% 55% / .35)` } : undefined}
+              style={{ '--hue': hue, '--t': edge(-n, c >= n), '--b': edge(n, c < n * (n - 1)), '--l': edge(-1, c % n > 0), '--r': edge(1, c % n < n - 1) } as React.CSSProperties}
               aria-label={`Row ${Math.floor(c / n) + 1}, column ${(c % n) + 1}${puzzle.numbers[c] ? `, number ${puzzle.numbers[c]}` : ''}${o !== undefined ? ', in a piece' : ''}`}
             >
               {puzzle.numbers[c] ?? ''}

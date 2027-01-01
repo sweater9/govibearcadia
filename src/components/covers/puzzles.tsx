@@ -1,11 +1,7 @@
-/* eslint-disable react-refresh/only-export-components -- a table of SVG drawings, not a hot-reloaded component module */
 import type { ReactNode } from 'react'
 import { font, Shadow, type Paint } from './parts'
 
 type Cover = (u: string, f: Paint) => ReactNode
-
-/** A crescent: a disc with a second disc of the background colour biting out of it. */
-const Moon = ({ cx, cy, r, fill, bg }: { cx: number; cy: number; r: number; fill: string; bg: string }) => <g><circle cx={cx} cy={cy} r={r} fill={fill} /><circle cx={cx + r * 0.5} cy={cy - r * 0.22} r={r * 0.82} fill={bg} /></g>
 
 /** Color Sort: glass tubes of coloured balls, one lifted out. */
 const colorSort: Cover = (u, f) => {
@@ -79,50 +75,6 @@ const sudoku: Cover = (u) => {
   </g>
 }
 
-/** Twofold: suns and moons filling a balanced grid. */
-const twofold: Cover = (u, f) => {
-  const s = 15
-  const x0 = 80 - 3 * s
-  const y0 = 7.5
-  const rows = ['SMSSM.', 'M.MS.S', 'SSM.MM', '.MSMS.', 'MS.SMS']
-  return <g>
-    <Shadow u={u} cx={80} cy={85} rx={52} ry={3} o={0.5} />
-    {rows.flatMap((row, r) => [...row].map((ch, c) => {
-      const cx = x0 + c * s + s / 2
-      const cy = y0 + r * s + s / 2
-      return <g key={`${r}${c}`}>
-        <rect x={x0 + c * s + 0.8} y={y0 + r * s + 0.8} width={s - 1.6} height={s - 1.6} rx="3.4" fill={ch === '.' ? '#101a2b' : '#1b2a42'} stroke="#3b5075" strokeWidth=".6" />
-        {ch === 'S' ? <g>
-          {Array.from({ length: 8 }, (_, k) => <path key={k} d="M0 -6.2 V-4.6" stroke="#ffc94a" strokeWidth="1.1" strokeLinecap="round" transform={`translate(${cx} ${cy}) rotate(${k * 45})`} />)}
-          <circle cx={cx} cy={cy} r="3.6" fill={f('yellow')} />
-        </g> : null}
-        {ch === 'M' ? <Moon cx={cx - 0.8} cy={cy} r={5.2} fill="#b9c8ff" bg="#1b2a42" /> : null}
-      </g>
-    }))}
-  </g>
-}
-
-/** Carve: a grid cut into rectangles, each as big as its number. */
-const carve: Cover = (u, f) => {
-  const s = 12
-  const x0 = 80 - 4 * s
-  const y0 = 9
-  const rects: [number, number, number, number, string, number, boolean][] = [
-    [0, 0, 2, 3, 'teal', 6, true], [2, 0, 3, 2, 'purple', 6, true], [5, 0, 3, 1, 'orange', 3, true], [5, 1, 3, 3, 'rose', 9, true],
-    [2, 2, 3, 2, 'green', 6, true], [0, 3, 2, 3, 'blue', 6, true], [2, 4, 3, 2, 'yellow', 6, true], [5, 4, 3, 2, 'steel', 6, false],
-  ]
-  return <g>
-    <Shadow u={u} cx={80} cy={85} rx={52} ry={3} o={0.5} />
-    <rect x={x0 - 3} y={y0 - 3} width={8 * s + 6} height={6 * s + 6} rx="4" fill="#0d1523" />
-    <g stroke="#6a809f" strokeWidth=".4" opacity=".6">{Array.from({ length: 9 }, (_, i) => <path key={i} d={`M${x0 + i * s} ${y0} V${y0 + 6 * s}`} />)}{Array.from({ length: 7 }, (_, i) => <path key={i} d={`M${x0} ${y0 + i * s} H${x0 + 8 * s}`} />)}</g>
-    {rects.map(([c, r, w, h, m, n, done]) => <g key={`${c}${r}`}>
-      <rect x={x0 + c * s + 0.8} y={y0 + r * s + 0.8} width={w * s - 1.6} height={h * s - 1.6} rx="2.4" fill={done ? f(m) : 'none'} opacity={done ? 0.82 : 1} stroke={done ? '#fff' : '#cfe0f5'} strokeWidth={done ? 1.1 : 1} strokeDasharray={done ? undefined : '3 2'} />
-      {done ? <rect x={x0 + c * s + 0.8} y={y0 + r * s + 0.8} width={w * s - 1.6} height={h * s - 1.6} rx="2.4" fill={f('gloss')} opacity=".35" /> : null}
-      <text x={x0 + (c + 0.5) * s} y={y0 + (r + 0.5) * s + 3.6} textAnchor="middle" fontSize="10.5" {...font} fill="#fff" stroke="#000" strokeOpacity=".25" strokeWidth=".4">{n}</text>
-    </g>)}
-  </g>
-}
-
 /** Hangman: a snowman starting to melt in the sun, and a word with two letters found. */
 const hangman: Cover = (u, f) => <g>
   <rect width="160" height="90" fill="#17233a" />
@@ -144,5 +96,5 @@ const hangman: Cover = (u, f) => <g>
 export const PUZZLE_COVERS: Record<string, Cover> = {
   hangman,
   'color-sort': colorSort, 'daily-word': dailyWord,
-  'sudoku-master': sudoku, twofold, carve,
+  'sudoku-master': sudoku,
 }

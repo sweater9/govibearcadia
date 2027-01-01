@@ -1,11 +1,13 @@
 /* eslint-disable react-refresh/only-export-components -- a table of SVG drawings, not a hot-reloaded component module */
 import type { ReactNode } from 'react'
+import { Astronaut, Hatch, Spikes } from '../../games/gravity/Art'
 import { Frog, Tree, Vehicle } from '../../games/hopper/Art'
 import { Face } from '../../games/memory/Art'
 import { COLOURS } from '../../games/memory/colours'
 import { Bomb, FlagArt } from '../../games/minesweeper/Art'
 import { Critter, Lip, Mound } from '../../games/mole/Art'
 import { PlayerCar, TrafficCar } from '../../games/traffic/Cars'
+import { MoonArt, SunArt } from '../../games/twofold/Art'
 import type { Cover } from './boards'
 import { Disc, font, Shadow } from './parts'
 
@@ -261,8 +263,51 @@ const vibeline: Cover = (u) => {
   </g>
 }
 
+/** Gravity Flip: an astronaut on the ceiling of a space station, over a bed of spikes. */
+const gravityFlip: Cover = (u) => {
+  const s = 18
+  const at = (x: number, y: number, art: ReactNode, size = s) => <g key={`${x} ${y}`} transform={`translate(${x} ${y})`}><svg width={size} height={size} viewBox="0 0 32 32">{art}</svg></g>
+  return <g>
+    <rect width="160" height="90" fill="#131442" /><ellipse cx="50" cy="52" rx="62" ry="34" fill="#5a2f8f" opacity=".5" />
+    <circle cx="112" cy="36" r="12" fill="#3c57b8" /><circle cx="109" cy="33" r="8" fill="#6f92ee" /><circle cx="106.5" cy="30.5" r="3.5" fill="#b4ccff" />
+    {[[30, 30], [52, 44], [78, 28], [92, 54], [134, 24], [140, 56], [24, 56], [66, 60]].map(([x, y]) => <circle key={x} cx={x} cy={y} r=".9" fill="#fff" />)}
+    {[0, 1].map((r) => Array.from({ length: 9 }, (_, i) => <g key={`${r}${i}`} transform={`translate(${i * s - 1} ${r ? 74 : -2})`}><rect width={s} height={s} fill="#93a3c3" stroke="#4d5d80" strokeWidth=".8" /><rect x="1" y="1" width={s - 2} height="1.4" fill="#fff" opacity=".45" />{[3, 15].map((x) => <g key={x} fill="#44557a"><circle cx={x} cy="3.6" r="1" /><circle cx={x} cy="14.6" r="1" /></g>)}</g>))}
+    {[56, 74, 92].map((x) => at(x, 56, <Spikes floor />))}
+    <circle cx="140" cy="62" r="11" fill="#3fe09a" opacity=".5" filter={`url(#${u}-glow)`} />{at(130, 53, <Hatch />, 20)}
+    <path d="M30 62Q34 30 60 26" stroke="#9fe8ff" strokeWidth="1.8" strokeDasharray="3 3" fill="none" strokeLinecap="round" />
+    <g opacity=".35">{at(12, 46, <Astronaut dead={false} />, 28)}</g>
+    <g transform="translate(0 60) scale(1 -1)">{at(66, 14, <Astronaut dead={false} />, 30)}</g>
+  </g>
+}
+
+/** Twofold: day tiles and night tiles. */
+const twofold: Cover = () => {
+  const rows = ['SMSSM.', 'M.MS.S', 'SSM.MM']
+  const s = 25
+  return <g>
+    <rect width="160" height="90" fill="#e0679a" /><path d="M0 0H90L40 90H0Z" fill="#ffb35c" opacity=".75" /><path d="M120 0H160V90H70Z" fill="#3d3a9c" opacity=".8" />
+    {rows.flatMap((row, r) => [...row].map((ch, c) => <g key={`${r}${c}`} transform={`translate(${5 + c * s} ${7.5 + r * s})`}>
+      <rect x="1" y="2.2" width="23" height="23" rx="5" fill={ch === 'S' ? '#1876b8' : '#0a0e33'} /><rect x="1" y="1" width="23" height="23" rx="5" fill={ch === 'S' ? '#63c6ff' : ch === 'M' ? '#25307a' : '#3a3670'} />
+      {ch === '.' ? null : <svg x="2.5" y="2.5" width="20" height="20" viewBox="0 0 48 48">{ch === 'S' ? <SunArt /> : <MoonArt />}</svg>}
+    </g>))}
+  </g>
+}
+
+/** Carve: a slab of chocolate cut into iced pieces. */
+const carve: Cover = () => {
+  const s = 18.500
+  const at = (c: number, r: number) => [6.5 + c * s, 8 + r * s]
+  const pieces: [number, number, number, number, string, string, number][] = [[0, 0, 2, 2, '#f8a9c0', '#b04a6c', 4], [2, 0, 3, 1, '#d8f58a', '#7f9a35', 3], [5, 0, 1, 2, '#8ff0dc', '#2f9a86', 2], [2, 1, 2, 2, '#ffcf8f', '#b9782c', 4], [0, 2, 2, 1, '#9cc4ff', '#3f68ad', 2], [6, 2, 2, 2, '#d3adff', '#7a4cb5', 4]]
+  const cut = new Set(pieces.flatMap(([c, r, w, h]) => Array.from({ length: w * h }, (_, i) => `${c + (i % w)}${r + Math.floor(i / w)}`)))
+  return <g>
+    <rect width="160" height="90" fill="#d9a63e" /><path d="M0 60L70 0H96L0 82ZM60 90L160 4V20L80 90Z" fill="#fff" opacity=".3" />
+    {Array.from({ length: 32 }, (_, i) => [i % 8, Math.floor(i / 8)]).filter(([c, r]) => !cut.has(`${c}${r}`)).map(([c, r]) => { const [x, y] = at(c, r); return <g key={`${c}${r}`}><rect x={x + 0.7} y={y + 0.7} width={s - 1.4} height={s - 1.4} rx="2.6" fill="#38190a" /><rect x={x + 0.7} y={y + 0.7} width={s - 1.4} height={s - 2.8} rx="2.6" fill="#7d4828" /><rect x={x + 4} y={y + 3.6} width={s - 8} height={s - 8.6} rx="1.6" fill="#63351b" /><path d={`M${x + 3} ${y + 1.7}H${x + s - 3}`} stroke="#b57a50" strokeWidth="1" strokeLinecap="round" /></g> })}
+    {pieces.map(([c, r, w, h, fill, side, n]) => { const [x, y] = at(c, r); return <g key={`${c}${r}`}><rect x={x + 0.7} y={y + 0.7} width={w * s - 1.4} height={h * s - 1.4} rx="3.6" fill={side} /><rect x={x + 0.7} y={y + 0.7} width={w * s - 1.4} height={h * s - 3.4} rx="3.6" fill={fill} /><path d={`M${x + 4} ${y + 2.2}H${x + w * s - 4}`} stroke="#fff" strokeWidth="1.4" strokeLinecap="round" opacity=".7" /><text x={x + (w * s) / 2} y={y + (h * s) / 2 + 4} textAnchor="middle" fontSize="13" {...font} fill="#37160a">{n}</text></g> })}
+  </g>
+}
+
 export const REDRAWN_COVERS: Record<string, Cover> = {
   'traffic-dodger': trafficDodger, 'lane-hopper': laneHopper, 'mole-mash': moleMash, 'stack-tower': stackTower, 'asteroid-assault': rockBlaster, pinball,
   'neon-merge': neonMerge, 'memory-grid': memoryGrid, 'rhythm-master': rhythmMaster, 'pulse-tap': pulseTap, 'neon-pong': neonPong, 'neon-snake': neonSnake,
-  minesweeper, 'tic-tac-toe': ticTacToe, 'dots-and-boxes': dotsAndBoxes, nonogram, vibeline,
+  minesweeper, 'tic-tac-toe': ticTacToe, 'dots-and-boxes': dotsAndBoxes, nonogram, vibeline, 'gravity-flip': gravityFlip, twofold, carve,
 }

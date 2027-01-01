@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, RotateCcw, Undo2, ArrowUpDown } from 'lucide-react'
 import type { GameProps } from '../types'
 import { LEVELS, flip, move, newGame, par, parseLevel, restart, scoreFor, starsFor, undo, type GravityState } from './gravity/rules'
+import { Astronaut, Hatch, Spikes } from './gravity/Art'
+import './gravity/gravity.css'
 
 const START_LEVEL = 0
 
@@ -106,9 +108,9 @@ export function GravityFlip({ onFinish }: GameProps) {
             const kind = cell === '#' ? 'wall' : cell === '^' ? 'spike' : cell === 'E' ? 'exit' : 'air'
             return (
               <div key={`${x}-${y}`} className={`gf-cell ${kind}`}>
-                {cell === '^' ? (cells[y + 1]?.[x] === '#' ? '▲' : '▼') : cell === 'E' ? '◎' : ''}
+                {cell === '^' ? <Spikes floor={cells[y + 1]?.[x] === '#'} /> : cell === 'E' ? <Hatch /> : null}
                 {here ? (
-                  <span className={`gf-player ${dead ? 'dead' : ''} ${game.g === -1 ? 'up' : ''}`} data-testid="gf-player" data-x={x} data-y={y} data-g={game.g} />
+                  <span className={`gf-player ${dead ? 'dead' : ''} ${game.g === -1 ? 'up' : ''}`} data-testid="gf-player" data-x={x} data-y={y} data-g={game.g}><Astronaut dead={dead} /></span>
                 ) : null}
               </div>
             )
