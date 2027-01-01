@@ -1,6 +1,7 @@
 import { Heart } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ONLINE_GAME_LIST } from '../lib/online'
+import { isNewGame } from '../lib/newGame'
 import type { GameMeta } from '../types'
 import { Thumbnail } from './Thumbnail'
 
@@ -18,8 +19,7 @@ export function GameCard({ game, favorite, onFavorite }: { game: GameMeta; favor
           {game.category} · {game.estimated}
         </span>
         <span className="badges">
-          {game.isNew ? <em className="badge badge-new">New</em> : null}
-          {game.original ? <em className="badge badge-original">Original</em> : null}
+          {isNewGame(game.added, new Date()) ? <em className="badge badge-new">New</em> : null}
           {online ? <em className="badge badge-online online-badge">Online</em> : null}
         </span>
       </div>
