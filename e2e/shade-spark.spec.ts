@@ -51,8 +51,14 @@ test('Shade & Spark still starts with the network off after the first visit', as
   await expect(frame.getByRole('heading', { name: 'Shade & Spark' })).toBeVisible({ timeout: 30_000 })
 })
 
-test('the game card shows a New badge', async ({ page }) => {
+test('the New badge lasts one month, and no card says Original', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2027, 0, 20, 12))
   await page.goto('/')
   const card = page.locator('.game-card', { has: page.getByRole('link', { name: 'Shade & Spark' }) }).first()
   await expect(card.getByText('New', { exact: true })).toBeVisible()
+  await expect(page.locator('.game-card .badge', { hasText: 'Original' })).toHaveCount(0)
+  await page.clock.setFixedTime(new Date(2027, 1, 1, 12))
+  await page.reload()
+  await expect(card).toBeVisible()
+  await expect(page.locator('.badge-new')).toHaveCount(0)
 })
