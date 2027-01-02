@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
 import type { GameProps } from '../types'
+import { PauseButton, PausedCard } from './kit/Pause'
+import { usePause } from './kit/usePause'
 import { Eagle, Frog, Tree, Vehicle } from './hopper/Art'
 import { COLS, IDLE_LIMIT, carsAt, hop, newGame, rowAt, score, start, step, type Dir, type State } from './hopper/rules'
 import './hopper/hopper.css'
@@ -23,23 +25,29 @@ export function LaneHopper({ onFinish, seed, level = 1 }: GameProps) {
   const [best, setBest] = useState(0)
   const facing = useRef(0)
 
+  const pause = usePause(game.status === 'playing')
+  const { on: pausedNow, begin: beginPauses, ms: pausedMs } = pause
+
   /** Every transition comes through here, from event handlers or the animation callback, never from a state updater. */
   const apply = useCallback((next: State) => {
     const before = current.current
-    if (next === before) return
+    if (next === before || pausedNow.current) return // nothing moves while paused
     // Which way the frog looks: the way it last hopped.
     if (next.row !== before.row) facing.current = next.row > before.row ? 0 : 180
     else if (next.col !== before.col) facing.current = next.col > before.col ? 90 : -90
     current.current = next
     setGameState(next)
-    if (before.status === 'ready' && next.status === 'playing') startedAt.current = Date.now()
+    if (before.status === 'ready' && next.status === 'playing') {
+      startedAt.current = Date.now()
+      beginPauses()
+    }
     if (next.status === 'dead' && !reported.current) {
       reported.current = true
       const points = score(next)
       setBest((b) => Math.max(b, points))
-      finish.current({ score: points, durationMs: Math.max(0, Date.now() - startedAt.current), won: false, stats: { rows: next.best, eagle: next.cause === 'eagle' ? 1 : 0 } })
+      finish.current({ score: points, durationMs: Math.max(0, Date.now() - startedAt.current - pausedMs()), won: false, stats: { rows: next.best, eagle: next.cause === 'eagle' ? 1 : 0 } })
     }
-  }, [])
+  }, [pausedNow, beginPauses, pausedMs])
 
   const restart = () => {
     reported.current = false
@@ -88,10 +96,11 @@ export function LaneHopper({ onFinish, seed, level = 1 }: GameProps) {
     <div className="hp">
       <div className="hp-stats">
         <span>Rows <b>{score(game)}</b></span>
-        {best > 0 && <span>Best <b>{best}</b></span>}
+        {best > 0 && <span className="kit-session-best">Best <b>{best}</b></span>}
         <span className="hp-eagle" aria-hidden="true"><i style={{ width: `${eagle * 100}%` }} data-warn={eagle > 0.6} /></span>
+        <PauseButton paused={pause.paused} disabled={status !== 'playing'} onToggle={pause.toggle} />
       </div>
-      <div className="hp-field" data-status={status} data-row={row} data-col={col} style={{ '--cols': COLS, '--rows': ROWS } as React.CSSProperties}>
+      <div className="hp-field" data-status={pause.paused ? 'paused' : status} data-row={row} data-col={col} style={{ '--cols': COLS, '--rows': ROWS } as React.CSSProperties}>
         {visible.map((r) => {
           const def = rowAt(game.seed, r)
           return (
@@ -110,9 +119,9 @@ export function LaneHopper({ onFinish, seed, level = 1 }: GameProps) {
           <i style={{ transform: `rotate(${facing.current}deg)` }}><b key={`${row}:${col}`}><Frog /></b></i>
         </span>
         {eagle > 0.45 ? <span className="hp-shadow" aria-hidden="true" data-swoop={game.cause === 'eagle' || undefined} style={{ left: pct(col + 0.5), bottom: `${((row - cam + 0.5) * 100) / ROWS}%`, opacity: 0.15 + (eagle - 0.45) * 0.9, '--near': 2.4 - eagle * 1.3 } as React.CSSProperties}><Eagle /></span> : null}
-        {status !== 'playing' && (
+        {(status !== 'playing' || pause.paused) && (
           <div className="hp-over" role="status">
-            {status === 'ready' ? (
+            {pause.paused ? <PausedCard onResume={pause.resume} /> : status === 'ready' ? (
               <>
                 <strong>Lane Hopper</strong>
                 <span>Hop forward across the roads. Arrow keys or the pad. Do not linger: the eagle is watching.</span>

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
 import type { GameProps } from '../types'
+import { PauseButton, PausedCard } from './kit/Pause'
+import { usePause } from './kit/usePause'
 import { PlayerCar, Roadside, TrafficCar } from './traffic/Cars'
 import { CAR_H, LANES, PLAYER_TOP, move, newGame, score, speedAt, start, step, type State } from './traffic/rules'
 import './traffic/traffic.css'
@@ -20,20 +22,26 @@ export function TrafficDodger({ onFinish, seed, level = 1 }: GameProps) {
   finish.current = onFinish
   const [best, setBest] = useState(0)
 
+  const pause = usePause(game.status === 'playing')
+  const { on: pausedNow, begin: beginPauses, ms: pausedMs } = pause
+
   /** Every transition comes through here, from event handlers or the animation callback, never from a state updater. */
   const apply = useCallback((next: State) => {
     const before = current.current
-    if (next === before) return
+    if (next === before || pausedNow.current) return // nothing moves while paused
     current.current = next
     setGameState(next)
-    if (before.status === 'ready' && next.status === 'playing') startedAt.current = Date.now()
+    if (before.status === 'ready' && next.status === 'playing') {
+      startedAt.current = Date.now()
+      beginPauses()
+    }
     if (next.status === 'crashed' && !reported.current) {
       reported.current = true
       const points = score(next)
       setBest((b) => Math.max(b, points))
-      finish.current({ score: points, durationMs: Math.max(0, Date.now() - startedAt.current), won: false, stats: { distance: Math.floor(next.distance), passed: next.passed } })
+      finish.current({ score: points, durationMs: Math.max(0, Date.now() - startedAt.current - pausedMs()), won: false, stats: { distance: Math.floor(next.distance), passed: next.passed } })
     }
-  }, [])
+  }, [pausedNow, beginPauses, pausedMs])
 
   const restart = () => {
     reported.current = false
@@ -83,7 +91,8 @@ export function TrafficDodger({ onFinish, seed, level = 1 }: GameProps) {
       <div className="tr-stats">
         <span>Score <b aria-live="off">{score(game)}</b></span>
         <span>Speed <b>{Math.round(speed * 1.6)} km/h</b></span>
-        {best > 0 && <span>Best <b>{best}</b></span>}
+        {best > 0 && <span className="kit-session-best">Best <b>{best}</b></span>}
+        <PauseButton paused={pause.paused} disabled={status !== 'playing'} onToggle={pause.toggle} />
       </div>
       <div className="tr-scene" onPointerDown={steer}>
       {[false, true].map((right) => (
@@ -93,7 +102,7 @@ export function TrafficDodger({ onFinish, seed, level = 1 }: GameProps) {
       ))}
       <div
         className="tr-field"
-        data-status={status}
+        data-status={pause.paused ? 'paused' : status}
         data-lane={lane}
         style={{ '--lanes': LANES } as React.CSSProperties}
       >
@@ -101,9 +110,9 @@ export function TrafficDodger({ onFinish, seed, level = 1 }: GameProps) {
         <div className="tr-rush" aria-hidden="true" style={{ opacity: status === 'playing' ? Math.max(0, Math.min(0.5, (speed - 48) / 70)) : 0 }}><i style={{ transform: `translateY(${((slid * 2.5) % 100) / 2}%)` }} /></div>
         {cars.map((c) => <span key={c.id} className="tr-car" style={{ left: `${(c.lane * 100) / LANES}%`, top: `${c.y}%`, height: `${CAR_H}%`, }}><TrafficCar kind={c.id % 4} tint={TINTS[c.id % TINTS.length]} /></span>)}
         <span className="tr-car tr-me" role="img" aria-label={`Your car, lane ${lane + 1} of ${LANES}`} style={{ left: `${(lane * 100) / LANES}%`, top: `${PLAYER_TOP}%`, height: `${CAR_H}%` }}><PlayerCar /></span>
-        {status !== 'playing' && (
+        {(status !== 'playing' || pause.paused) && (
           <div className="tr-over" role="status">
-            {status === 'ready' ? (
+            {pause.paused ? <PausedCard onResume={pause.resume} /> : status === 'ready' ? (
               <>
                 <strong>Traffic Dodger</strong>
                 <span>Switch lanes to avoid the cars. Left and right keys, or tap the sides.</span>

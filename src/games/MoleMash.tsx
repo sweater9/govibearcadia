@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
 import { levelPace } from '../lib/levels'
 import type { GameProps } from '../types'
+import { PauseButton, PausedCard } from './kit/Pause'
+import { usePause } from './kit/usePause'
 import { DURATION, HOLES, LIVES, SWITCH_MS, newGame, multiplier, score, start, step, switchIn, timeLeft, whack, type Colour, type Pop, type State } from './mole/rules'
 import { Critter, Lip, Mallet, Mound } from './mole/Art'
 import './mole/mole.css'
@@ -25,20 +27,26 @@ export function MoleMash({ onFinish, seed, level = 1 }: GameProps) {
   // What was just hit, by hole: shown dizzy and sinking for a moment. Looks only; the rules have already moved on.
   const [bonks, setBonks] = useState<Record<number, { pop: Pop; id: number }>>({})
 
+  const pause = usePause(game.status === 'playing')
+  const { on: pausedNow, begin: beginPauses, ms: pausedMs } = pause
+
   /** Every transition comes through here, from event handlers or the animation callback, never from a state updater. */
   const apply = useCallback((next: State) => {
     const before = current.current
-    if (next === before) return
+    if (next === before || pausedNow.current) return // nothing moves while paused
     current.current = next
     setGameState(next)
-    if (before.status === 'ready' && next.status === 'playing') startedAt.current = Date.now()
+    if (before.status === 'ready' && next.status === 'playing') {
+      startedAt.current = Date.now()
+      beginPauses()
+    }
     if (next.status === 'over' && !reported.current) {
       reported.current = true
       const points = score(next)
       setBest((b) => Math.max(b, points))
-      finish.current({ score: points, durationMs: Math.max(0, Date.now() - startedAt.current), won: false, stats: { hits: next.hits, misses: next.misses, bombs: next.bombs, wrong: next.wrong, bestStreak: next.bestStreak, lives: next.lives } })
+      finish.current({ score: points, durationMs: Math.max(0, Date.now() - startedAt.current - pausedMs()), won: false, stats: { hits: next.hits, misses: next.misses, bombs: next.bombs, wrong: next.wrong, bestStreak: next.bestStreak, lives: next.lives } })
     }
-  }, [])
+  }, [pausedNow, beginPauses, pausedMs])
 
   const restart = () => {
     reported.current = false
@@ -89,14 +97,15 @@ export function MoleMash({ onFinish, seed, level = 1 }: GameProps) {
         <span>Time <b>{Math.ceil(timeLeft(game) / 1000)}s</b></span>
         <span aria-label={`${game.lives} of ${LIVES} lives`}>Lives <b data-testid="mm-lives">{'♥'.repeat(game.lives)}{'♡'.repeat(LIVES - game.lives)}</b></span>
         <span>Streak <b data-testid="mm-streak">{game.streak}</b> <b className="mm-mult" data-testid="mm-mult">×{multiplier(game.streak)}</b></span>
-        {best > 0 && <span>Best <b>{best}</b></span>}
+        {best > 0 && <span className="kit-session-best">Best <b>{best}</b></span>}
+        <PauseButton paused={pause.paused} disabled={status !== 'playing'} onToggle={pause.toggle} />
       </div>
       <div className="mm-target" data-colour={game.target} data-testid="mm-target" role="status" aria-live="polite">
         <span className="mm-chip" aria-hidden="true">{SHAPE[game.target]}</span>
         <span>Whack <b>{NAME[game.target]}</b> only</span>
         <i className="mm-timer" aria-hidden="true" style={{ width: `${status === 'playing' ? (switchIn(game) / SWITCH_MS) * 100 : 100}%` }} />
       </div>
-      <div className="mm-board" data-status={status}>
+      <div className="mm-board" data-status={pause.paused ? 'paused' : status}>
         <div className="mm-grid">
           {Array.from({ length: HOLES }, (_, i) => {
             const pop = game.holes[i]
@@ -116,9 +125,9 @@ export function MoleMash({ onFinish, seed, level = 1 }: GameProps) {
             )
           })}
         </div>
-        {status !== 'playing' && (
+        {(status !== 'playing' || pause.paused) && (
           <div className="mm-over" role="status">
-            {status === 'ready' ? (
+            {pause.paused ? <PausedCard onResume={pause.resume} /> : status === 'ready' ? (
               <>
                 <strong>Mole Mash</strong>
                 <span>Only whack moles in the target colour; it changes every {SWITCH_MS / 1000} seconds. Hits in a row raise your multiplier. A wrong colour or a bomb costs a life, and you have {LIVES}. Stars are worth triple. Keys 1 to 9 work too. {DURATION / 1000} seconds.</span>

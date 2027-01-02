@@ -1,5 +1,5 @@
 .mm{--s:clamp(220px,min(calc(100vw - 52px),calc(100dvh - 350px)),480px);display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
-.mm-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;color:#9fb2c8;font-size:.9rem}.mm-stats b{color:#f1f6ff;margin-left:4px;font-variant-numeric:tabular-nums}
+.mm-stats{display:flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:6px 14px;color:#9fb2c8;font-size:.9rem}.mm-stats b{color:#f1f6ff;margin-left:4px;font-variant-numeric:tabular-nums}
 .mm-board{position:relative;width:var(--s);height:var(--s);max-width:100%;border-radius:16px;border:1px solid #2a3a50;background:#16301f;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.45);overflow:hidden;touch-action:none;user-select:none}
 .mm-over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:#08121a;color:#e9f6ff}
 .mm-over strong{font-size:1.5rem}.mm-over span{font-size:.9rem;color:#b9cade}
@@ -36,3 +36,4 @@
 @keyframes mm-swing{0%{transform:rotate(38deg);opacity:1}35%{transform:rotate(-42deg);opacity:1}70%{transform:rotate(-30deg);opacity:1}100%{transform:rotate(0);opacity:0}}
 @keyframes mm-glint{from{transform:scale(.8) rotate(-8deg)}to{transform:scale(1.15) rotate(8deg)}}
 @media (prefers-reduced-motion:reduce){.mm-pop,.mm-star,.mm-fuse{animation:none;transition:none}.mm-bonk,.mm-mallet{display:none}}
+.mm-grid{isolation:isolate}
