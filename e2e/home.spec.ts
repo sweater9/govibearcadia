@@ -40,6 +40,7 @@ test('category filters come from the registry and combine with search', async ({
 })
 
 test('the app makes no third-party requests', async ({ page }) => {
+  test.setTimeout(120_000) // opens every game page
   const hosts = trackHosts(page)
   await page.goto('/')
   for (const game of GAMES) {

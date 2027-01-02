@@ -4,4 +4,4 @@
 .bg-wrap:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
 .bg-loading{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-weight:700;color:#fff;background:#12182a;pointer-events:none}
 /* On a phone the games' own menus need height more than width. */
-@media(max-width:640px){.bg-wrap:not(:fullscreen){width:100%;aspect-ratio:auto;height:min(72svh,540px)}}
+@media(max-width:640px){.bg-wrap:not(:fullscreen){width:100%;aspect-ratio:auto;height:min(66svh,540px)}}
