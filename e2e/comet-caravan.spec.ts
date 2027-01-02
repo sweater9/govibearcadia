@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { laneBlock, lanesFrom, launch, newVoyage, start, step, upgrade } from '../src/games/caravan/rules'
 import { expectRows, readTable } from './helpers'
 
 const num = async (page: Page, id: string) => Number((await page.getByTestId(id).textContent())?.split('/')[0].trim())
@@ -66,9 +67,24 @@ test('a voyage in port carries on after a reload', async ({ page }) => {
   await expect(page.getByTestId('cmc-hold')).toHaveText('Hold 1/12')
 })
 
+/** A voyage whose first flight survives with Left held all the way, and that can then fly on. */
+const safeSeed = () => {
+  for (let n = 0; n < 300; n++) {
+    let v = start(newVoyage(`held-${n}`))
+    const lane = lanesFrom(v).find((l) => !laneBlock(v, l.i))
+    if (!lane) continue
+    v = launch(v, lane.i)
+    while (v.status === 'flight') v = step(v, 16, { target: null, keys: -1 })
+    if (v.status !== 'port' || v.hull < 2) continue
+    v = upgrade(v, 'fill')
+    if (lanesFrom(v).some((l) => !laneBlock(v, l.i))) return `held-${n}`
+  }
+  throw new Error('no such voyage')
+}
+
 test('a key held while landing does not steer the next flight', async ({ page }) => {
   await page.clock.install()
-  await page.goto('/play/comet-caravan?seed=e2e')
+  await page.goto('/play/comet-caravan?seed=' + safeSeed())
   await page.getByRole('button', { name: 'Set out' }).click()
   const fly = async () => {
     await page.getByRole('tab', { name: 'Star map' }).click()
@@ -87,4 +103,15 @@ test('a key held while landing does not steer the next flight', async ({ page })
   await fly()
   await page.clock.runFor(600)
   await expect(page.locator('.cmc-ship')).toHaveAttribute('transform', /^translate\(50[ ,]/)
+})
+
+test('the Fly and Star map buttons are in view on a small phone', async ({ page }) => {
+  test.skip(test.info().project.name !== 'phone', 'phone layout')
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto('/play/comet-caravan?seed=e2e')
+  await page.getByRole('button', { name: 'Set out' }).click()
+  const inside = (selector: string) => page.locator(selector).evaluate((b) => b.getBoundingClientRect().bottom <= document.querySelector('.cmc-field')!.getBoundingClientRect().bottom)
+  expect(await inside('.cmc-actions .primary-btn')).toBe(true)
+  await page.getByRole('tab', { name: 'Star map' }).click()
+  expect(await inside('.cmc-dest .primary-btn')).toBe(true)
 })

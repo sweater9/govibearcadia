@@ -98,3 +98,5 @@
   .cmc-field .kit-panel>span{font-size:12px;line-height:1.35}
 }
 @media(prefers-reduced-motion:reduce){.cmc-ship[data-blink]{animation:none;opacity:.6}.cmc-here{animation:none}}
+/* Short phones: the map gives up some height so the Fly button is always in view. */
+@media (max-width:480px) and (max-height:740px){.cmc .cmc-map{min-height:88px;max-height:132px}.cmc .cmc-head{padding-bottom:4px}.cmc .cmc-dest .primary-btn,.cmc .cmc-actions>*{padding-block:9px}}
