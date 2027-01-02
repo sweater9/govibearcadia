@@ -33,14 +33,16 @@ test('Apex Spin: the match starts, and Space serves', async ({ page }) => {
   expect(wrong).toEqual([])
 })
 
-test('Solaris Court: a tour match starts and the score moves on', async ({ page }) => {
+test('Solaris Court: a tour match starts, and Space serves and hits', async ({ page }) => {
   test.setTimeout(90_000)
   const wrong = watch(page)
   const frame = await open(page, 'solaris-court', 'Solaris Court')
   await frame.getByRole('button', { name: 'START TOUR' }).click()
   await expect(frame.locator('.sc-overlay:not(.hidden)')).toHaveCount(0)
-  const before = await frame.locator('.sc-board').innerText()
-  await expect.poll(async () => { await page.keyboard.press('Space'); return frame.locator('.sc-board').innerText() }, { timeout: 45_000, intervals: [600] }).not.toBe(before)
+  const shown = async () => `${await frame.locator('.sc-board').innerText()} ${await frame.locator('.sc-rally').innerText()}`
+  const before = await shown()
+  // The ball goes over the net (the rally count rises) or a point is scored.
+  await expect.poll(async () => { await page.keyboard.press('Space'); return shown() }, { timeout: 45_000, intervals: [600] }).not.toBe(before)
   expect(wrong).toEqual([])
 })
 

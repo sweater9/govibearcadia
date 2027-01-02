@@ -3,5 +3,6 @@
 @media (max-height:560px){.as-menu{padding:12px 14px;justify-content:safe center;gap:10px}.as-sub{display:none}.as-title{font-size:clamp(28px,6vw,46px)}.as-panel{padding:12px 14px;gap:9px}.as-cta{padding:11px 24px}}
 @media (max-height:400px){.as-kicker,.as-records{display:none}.as-title{font-size:26px}.as-player-card{padding:5px 10px}.as-panel{gap:7px}}
 @media (max-width:480px){.as-pinfo{min-width:0;flex:1}.as-pstyle{font-size:8px;letter-spacing:.04em}.as-stats{flex:0 0 72px}.as-seg{padding:6px 9px;font-size:10px}.as-records{gap:10px;font-size:10px;white-space:nowrap}
-.as-hud{left:8px;right:8px;gap:6px}.as-board{flex:none;min-width:0;padding:6px 10px}.as-meta-bar{display:none}.as-top-btns{gap:4px}.as-btn{padding:8px 8px;font-size:9px;letter-spacing:.03em;white-space:nowrap}
+.as-hud{left:8px;right:8px;gap:6px}.as-board{flex:none;min-width:0;padding:6px 10px}.as-meta-bar{display:none}.as-top-btns{gap:4px;flex-wrap:wrap;justify-content:flex-end}.as-btn{padding:8px 8px;font-size:9px;letter-spacing:.03em;white-space:nowrap}
 .as-bottom{gap:5px}.as-pill{padding:5px 8px;font-size:9px;letter-spacing:.04em}}
+@media (max-width:480px) and (max-height:500px){.as-lbl{display:none}.as-row{justify-content:center}.as-segs{justify-content:center}.as-menu{padding:8px 14px}}
