@@ -753,6 +753,45 @@ export const registry: GameEntry[] = [
   },
   {
     meta: {
+      id: 'apex-spin',
+      title: 'Apex Spin',
+      description: 'A 3D table tennis game. Move your paddle to return the ball, swipe for spin, and win three rounds to lift the Pro Tour trophy.',
+      category: 'Arcade',
+      accent: 'from-orange-400 to-red-500',
+      glyph: '🏓',
+      estimated: '3–8 min',
+      added: '2027-01-02',
+    },
+    Component: lazy(() => import('./ApexSpin').then((m) => ({ default: m.ApexSpin }))),
+  },
+  {
+    meta: {
+      id: 'solaris-court',
+      title: 'Solaris Court',
+      description: 'A 3D tennis game on six courts. Time your serve, mix power shots with lobs, and win three matches to take the Solaris Open.',
+      category: 'Arcade',
+      accent: 'from-sky-400 to-yellow-300',
+      glyph: '🎾',
+      estimated: '3–8 min',
+      added: '2027-01-02',
+    },
+    Component: lazy(() => import('./SolarisCourt').then((m) => ({ default: m.SolarisCourt }))),
+  },
+  {
+    meta: {
+      id: 'crown-bowl',
+      title: 'Crown Bowl',
+      description: 'A 3D bowling game on rooftop lanes at sunset. Clear five levels with moving bumpers, play a tournament, or share the screen with a friend.',
+      category: 'Arcade',
+      accent: 'from-fuchsia-500 to-amber-400',
+      glyph: '🎳',
+      estimated: '3–8 min',
+      added: '2027-01-02',
+    },
+    Component: lazy(() => import('./CrownBowl').then((m) => ({ default: m.CrownBowl }))),
+  },
+  {
+    meta: {
       id: 'reversi',
       title: 'Reversi',
       description: "Trap the computer's discs between yours to turn them over. Corners are gold.",

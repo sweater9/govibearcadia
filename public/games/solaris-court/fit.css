@@ -1,0 +1,6 @@
+/* Added for the arcade: the menu and score fit a phone-size or short frame. */
+#ui-root:has(.sc-overlay:not(.hidden)) :is(.sc-board,.sc-rally,.sc-controls-bar){visibility:hidden}
+.sc-overlay{overflow:auto;justify-content:safe center}
+@media (max-width:480px){.sc-rally{left:14px;top:70px;transform:none}.sc-seg{padding:7px 11px}.sc-hud{gap:6px}.sc-board{padding:7px 10px}.sc-row{gap:10px}.sc-btn{padding:8px 9px;font-size:10px;white-space:nowrap}
+.sc-joy-base{flex:none;width:84px;height:84px}.sc-shot-cluster{gap:6px}.sc-shot-btn.hit{width:66px;height:66px}.sc-shot-btn.power{width:56px;height:56px}.sc-shot-btn.lob{width:48px;height:48px}}
+@media (max-height:520px){.sc-overlay{padding:12px;gap:10px}.sc-title{font-size:clamp(24px,5.8vw,42px)}.sc-cta{padding:12px 40px}.sc-sub{font-size:13px}}

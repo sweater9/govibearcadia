@@ -5,15 +5,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: data:; connect-src 'self' ws: wss:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
-# Solaris Rush is a same-origin page that the arcade embeds in a frame; nothing else may be framed.
-/games/solaris-rush/*
-  ! X-Frame-Options
-  X-Frame-Options: SAMEORIGIN
-  ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob: data:; connect-src 'self' ws: wss:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
-
-# Shade & Spark is a same-origin page that the arcade embeds in a frame; nothing else may be framed.
-/games/shade-spark/*
+# The games in public/games are same-origin pages that the arcade embeds in a frame; nothing else may be framed.
+/games/*
   ! X-Frame-Options
   X-Frame-Options: SAMEORIGIN
   ! Content-Security-Policy
