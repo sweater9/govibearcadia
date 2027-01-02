@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { createRandom } from '../lib/rng'
 import { byStrength } from '../lib/computerPlayers'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { useLoop } from './kit/useLoop'
@@ -35,6 +36,9 @@ export function AirHockey({ onFinish, seed, computer }: GameProps) {
       current.current = next
       setGameState(next)
       if (before.status === 'ready' && next.status === 'playing') run.start()
+      if (next.score[0] > before.score[0]) playSound('good')
+      else if (next.score[1] > before.score[1]) playSound('bad')
+      else if (next.hits > before.hits) playSound('clack')
       if (next.status === 'over' && before.status !== 'over') {
         const w = winner(next)
         run.report({ score: scoreFor(next), won: w === 1, stats: { goals: next.score[0], against: next.score[1], hits: next.hits, friend: friend ? 1 : 0 } })
@@ -197,7 +201,7 @@ export function AirHockey({ onFinish, seed, computer }: GameProps) {
           </Panel>
         ) : null}
         {status === 'over' ? (
-          <Panel title={friend ? (w === 1 ? 'Bottom wins!' : 'Top wins!') : w === 1 ? 'You win!' : 'Computer wins'}>
+          <Panel title={friend ? (w === 1 ? 'Bottom wins!' : 'Top wins!') : w === 1 ? 'You win!' : 'Computer wins'} result={friend || w === 1 ? 'win' : 'lose'}>
             <span className="kit-big">
               {score[0]} – {score[1]}
             </span>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createRandom } from '../lib/rng'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { useLoop } from './kit/useLoop'
@@ -18,6 +19,9 @@ export function NeonType({ onFinish, seed }: GameProps) {
   const [game, setGameState] = useState<TState>(() => newGame(base))
   const current = useRef(game)
   const input = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLDivElement>(null)
+  // The height left above a phone's on-screen keyboard while it is open, so the field can shrink to fit above it.
+  const [roomAbove, setRoomAbove] = useState<number | null>(null)
   const [best, setBest] = useState(0)
   const run = useReport(onFinish)
 
@@ -28,6 +32,9 @@ export function NeonType({ onFinish, seed }: GameProps) {
       current.current = next
       setGameState(next)
       if (before.status === 'ready' && next.status === 'playing') run.start()
+      if (next.zapped > before.zapped) playSound('good')
+      else if (next.lives < before.lives) playSound('bad')
+      else if (next.misses > before.misses) playSound('tap')
       if (next.status === 'over' && before.status !== 'over') {
         setBest((b) => Math.max(b, next.points))
         run.report({ score: next.points, won: false, stats: { words: next.zapped, wpm: wpm(next), bestCombo: next.bestCombo, misses: next.misses } })
@@ -81,9 +88,26 @@ export function NeonType({ onFinish, seed }: GameProps) {
   }, [apply, begin, feed])
 
   const { status } = game
+  useEffect(() => {
+    const vv = typeof window === 'undefined' ? undefined : window.visualViewport
+    if (!vv || status !== 'playing') {
+      setRoomAbove(null)
+      return
+    }
+    const fit = () => {
+      // A soft keyboard shrinks the visual viewport well below the window; a browser bar alone does not.
+      // Pinch zoom shrinks it too, so the zoom is taken out first.
+      if (innerHeight - vv.height * vv.scale < 120) return setRoomAbove(null)
+      setRoomAbove(vv.height)
+      requestAnimationFrame(() => field.current?.scrollIntoView({ block: 'start' }))
+    }
+    fit()
+    vv.addEventListener('resize', fit)
+    return () => vv.removeEventListener('resize', fit)
+  }, [status])
   const target = game.words.find((w) => w.id === game.target)
   return (
-    <div className="nt">
+    <div className="nt" style={roomAbove ? { maxWidth: `${Math.max(150, ((roomAbove - 12) * 400) / 520)}px` } : undefined}>
       <div className="game-toolbar kit-toolbar">
         <div>
           <small>Score</small>
@@ -108,7 +132,7 @@ export function NeonType({ onFinish, seed }: GameProps) {
           </div>
         ) : null}
       </div>
-      <div className="nt-field kit-field" data-status={status} onPointerDown={() => input.current?.focus()}>
+      <div className="nt-field kit-field" ref={field} data-status={status} onPointerDown={() => input.current?.focus()}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             <linearGradient id="nt-sky" x1="0" y1="0" x2="0" y2="1">
@@ -188,7 +212,7 @@ export function NeonType({ onFinish, seed }: GameProps) {
           </Panel>
         ) : null}
         {status === 'over' ? (
-          <Panel title="The city went dark">
+          <Panel title="The city went dark" result="lose">
             <span>
               {game.zapped} words · {wpm(game)} wpm · best combo {game.bestCombo}
             </span>

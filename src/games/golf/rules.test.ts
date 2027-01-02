@@ -56,6 +56,19 @@ describe('mini golf rules', () => {
     expect(s.sunk).toBe(true)
     expect(s.strokes[i]).toBeLessThanOrEqual(3)
   })
+  it('a well judged putt can be a hole in one, and a full putt reaches past the longest green', () => {
+    const h = { ...HOLES[0], mirrored: false }
+    const at = (power: number) => {
+      const s: GState = { holes: [h], hole: 0, ball: { x: h.tee[0], y: h.tee[1], vx: 0, vy: 0 }, strokes: [0], moving: false, sunk: false, last: { x: h.tee[0], y: h.tee[1] } }
+      return roll(putt(s, aimAt(s), power))
+    }
+    const powers = Array.from({ length: 51 }, (_, k) => 0.5 + k * 0.01)
+    expect(powers.some((p) => at(p).sunk)).toBe(true)
+    const open = { ...h, outer: [[0, -400], [100, -400], [100, 140], [0, 140]] as [number, number][], cup: [500, 500] as [number, number] }
+    let s: GState = { holes: [open], hole: 0, ball: { x: 50, y: 128, vx: 0, vy: 0 }, strokes: [0], moving: false, sunk: false, last: { x: 50, y: 128 } }
+    s = roll(putt(s, -Math.PI / 2, 1))
+    expect(128 - s.ball.y).toBeGreaterThan(150)
+  })
   it('picks the ball up at the stroke limit and moves to the next hole', () => {
     let s = newGame('limit')
     s = { ...s, strokes: [MAX_STROKES] }

@@ -5,6 +5,8 @@ test('perfect drops score, a sloppy tower falls, and the run is saved once', asy
   await page.clock.install() // fake timers, so runFor drives the game loop
   await page.goto('/play/stack-tower?seed=e2e-stack')
   await expect(page.locator('.stk-field')).toBeVisible()
+  // Stop the clock: an installed one still ticks by itself, and the block would slide on between lining it up and the key press.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000))
   await page.getByRole('button', { name: 'Start' }).click()
 
   const topLeft = async () => parseFloat(/left:\s*([\d.]+)%/.exec((await page.locator('.stk-block:not(.stk-cur)').last().getAttribute('style')) ?? '')![1])

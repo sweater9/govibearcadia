@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Rummy } from './Rummy'
 import { nearlyWon } from './rummy/endgame'
@@ -47,7 +47,7 @@ describe('Rummy', () => {
 
   it('carries points to the next deal instead of restarting, and reports the pool once under StrictMode', () => {
     const { seed, limit, past, actions, declare } = nearlyWon('unit-')
-    localStorage.setItem('govibearcadia.rummy.v1', JSON.stringify({ players: 2, seed, limit, deals: [...past, actions], startedAt: 1, layout: declare.groups }))
+    localStorage.setItem('govibearcadia.rummy.v1', JSON.stringify({ players: 2, seed, limit, deals: [...past, actions], startedAt: 1, layout: declare.groups, fair: true }))
     const onFinish = vi.fn()
     render(<StrictMode><Rummy onFinish={onFinish} seed={seed} /></StrictMode>)
     expect(screen.getByRole('list', { name: 'Players and points' })).toHaveTextContent(`/${limit}`)
@@ -57,5 +57,9 @@ describe('Rummy', () => {
     expect(onFinish.mock.calls[0][0]).toMatchObject({ won: true })
     expect(screen.getByRole('button', { name: 'Play again' })).toBeVisible()
     expect(screen.getByRole('status')).toHaveTextContent(/You win the pool/)
+    const board = screen.getByRole('table', { name: 'Scoreboard' })
+    expect(within(board).getAllByRole('row')).toHaveLength(3)
+    expect(within(board).getByRole('row', { name: /You/ })).toHaveTextContent(/1st.*won the deal.*\+0/)
+    expect(within(board).getByRole('row', { name: /Computer 1/ })).toHaveTextContent(/2nd.*Out/)
   })
 })

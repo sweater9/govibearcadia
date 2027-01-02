@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
 import { createRandom } from '../lib/rng'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { Panel } from './kit/Panel'
@@ -69,6 +70,7 @@ export function Tambola({ onFinish, seed }: GameProps) {
     const g = call(current.current)
     const n = lastCall(g)
     if (voice && n !== null && g !== current.current) say(spoken(n))
+    if (n !== null && g !== current.current) playSound('tap')
     apply(autoMark && n !== null ? mark(g, 0, n) : g)
   }, [apply, voice, autoMark])
 
@@ -88,6 +90,7 @@ export function Tambola({ onFinish, seed }: GameProps) {
         for (const prize of computerClaims(g, seat)) {
           const r = claim(g, seat, prize)
           if (r.ok) {
+            playSound('bad')
             g = r.state
             setNews(`${g.seats[seat].name} claimed ${PRIZES.find((p) => p.id === prize)!.name}`)
           }
@@ -102,6 +105,7 @@ export function Tambola({ onFinish, seed }: GameProps) {
     const r = claim(current.current, 0, prize)
     const name = PRIZES.find((p) => p.id === prize)!.name
     setNews(r.ok ? `You claimed ${name}!` : `Not yet: that ${name} claim was a bogey, minus 15`)
+    playSound(r.ok ? 'coin' : 'bad')
     apply(r.state)
   }
 
@@ -249,7 +253,7 @@ export function Tambola({ onFinish, seed }: GameProps) {
           ))}
         </ul>
         {game.over ? (
-          <Panel title={me.points > Math.max(...game.seats.slice(1).map((p) => p.points)) ? 'You win!' : 'Game over'}>
+          <Panel title={me.points > Math.max(...game.seats.slice(1).map((p) => p.points)) ? 'You win!' : 'Game over'} result={me.points > Math.max(...game.seats.slice(1).map((p) => p.points)) ? 'win' : 'lose'}>
             <span>
               Your points: {me.points}
               {me.bogeys ? ` (${me.bogeys} bogey${me.bogeys > 1 ? 's' : ''})` : ''}

@@ -36,24 +36,35 @@ export function isOver(s: PState): boolean {
 
 export const winner = (s: PState): 'you' | 'cpu' | null => (!isOver(s) ? null : tally(s).you > tally(s).cpu ? 'you' : 'cpu')
 
-/** Where the keeper can reach: closer to the middle and lower is easier. */
-const reach = (target: Pt, dive: Pt, power: number) => {
-  const d = Math.hypot((target.x - dive.x) * 1, (target.y - dive.y) * 0.8)
-  const corner = Math.abs(target.x) > 0.7 && target.y > 0.65 ? 0.7 : 1
-  return d < (0.5 - power * 0.18) * corner
+/**
+ * Whether a keeper who threw themselves at `dive` gets a hand to a ball going to `target`. The reach is widest close
+ * to where the keeper dived and shrinks for a ball struck harder and for one placed near a post, high or low: the
+ * corners are the hardest spots to save, the middle the easiest, as in a real shootout.
+ */
+export const reach = (target: Pt, dive: Pt, power: number) => {
+  const d = Math.hypot(target.x - dive.x, (target.y - dive.y) * 0.8)
+  const wide = Math.max(0, Math.abs(target.x) - 0.55) / 0.45
+  const corner = 1 - wide * (target.y > 0.6 ? 0.45 : target.y < 0.25 ? 0.4 : 0.2)
+  return d < (0.38 - power * 0.14) * corner
+}
+
+/** Where a keeper who does not read the shot throws themselves: a side or the middle, low or high. */
+const guess = (r: Random): Pt => {
+  const side = [-1, 0, 1][Math.floor(r() * 3)]
+  return { x: side * (0.55 + r() * 0.2), y: side === 0 ? 0.3 + r() * 0.3 : r() < 0.6 ? 0.25 : 0.65 }
 }
 
 /**
  * Your shot. `aim` is where you aimed, `power` 0 to 1. Too much power sprays the shot and can fly over the bar;
- * too little lets the keeper get there. `keeperSkill` 0 to 1 sets how often the keeper guesses the right side.
+ * too little lets the keeper get there. `keeperSkill` 0 to 1 sets how often the keeper reads where it is going.
  */
 export function shoot(s: PState, aim: Pt, power: number, keeperSkill = 0.4): { state: PState; kick: Kick } {
   const r = s.random
   const spray = 0.05 + Math.max(0, power - 0.75) * 0.9
   const at = { x: aim.x + (r() * 2 - 1) * spray, y: Math.max(0.02, aim.y + (r() * 2 - 1) * spray * 0.7 + Math.max(0, power - 0.88) * 1.6) }
+  // A keeper who reads the shot goes the right way, though not always to the exact spot.
   const reads = r() < keeperSkill * (1.1 - power * 0.6)
-  const side = reads ? Math.sign(at.x) || (r() < 0.5 ? -1 : 1) : [-1, 0, 1][Math.floor(r() * 3)]
-  const dive = { x: side * (0.55 + r() * 0.2), y: reads ? Math.min(0.8, at.y) : r() < 0.6 ? 0.25 : 0.65 }
+  const dive = reads ? { x: at.x + (r() * 2 - 1) * 0.25, y: Math.min(0.8, Math.max(0.15, at.y + (r() * 2 - 1) * 0.2)) } : guess(r)
   let note: Kick['note']
   if (at.y > 1.02) note = 'over'
   else if (Math.abs(at.x) > 1.02) note = 'wide'
@@ -63,14 +74,17 @@ export function shoot(s: PState, aim: Pt, power: number, keeperSkill = 0.4): { s
   return { state: { ...s, kicks: [...s.kicks, kick] }, kick }
 }
 
-/** The computer's shot: where it goes and how hard. Better takers pick the corners more often. */
+/**
+ * The computer's shot: where it goes and how hard. It picks a side, and better takers go nearer the posts. The run-up
+ * leans toward that side, except when the taker sells a dummy, so reading the lean pays more often than not.
+ */
 export function cpuShot(s: PState, skill = 0.5): { at: Pt; power: number; hint: number } {
   const r = s.random
-  const x = (r() * 2 - 1) * (0.55 + skill * 0.4)
+  const side = r() < 0.5 ? -1 : 1
+  const x = side * (0.3 + r() * (0.35 + skill * 0.3))
   const y = 0.1 + r() * (0.5 + skill * 0.35)
   const power = 0.55 + r() * 0.35
-  // The run-up leans toward the side the ball will go, except when the taker sells a dummy.
-  const hint = r() < 0.7 - skill * 0.3 ? Math.sign(x) : -Math.sign(x)
+  const hint = r() < 0.72 - skill * 0.2 ? side : -side
   return { at: { x, y }, power, hint }
 }
 

@@ -7,6 +7,12 @@ beforeEach(async () => {
 })
 
 describe('recordPlay', () => {
+  it('says what the best is after each run, and only calls it new when an earlier run was beaten', async () => {
+    expect(await recordPlay('neon-snake', { score: 200 })).toEqual({ score: 200, isNew: false })
+    expect(await recordPlay('neon-snake', { score: 200 })).toEqual({ score: 200, isNew: false })
+    expect(await recordPlay('neon-snake', { score: 90 })).toEqual({ score: 200, isNew: false })
+    expect(await recordPlay('neon-snake', { score: 400 })).toEqual({ score: 400, isNew: true })
+  })
   it('tracks plays and keeps the best score', async () => {
     await recordPlay('neon-merge', { score: 300, durationMs: 1000, won: false })
     await recordPlay('neon-merge', { score: 120 })

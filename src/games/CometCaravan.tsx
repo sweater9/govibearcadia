@@ -6,7 +6,7 @@ import { useLoop } from './kit/useLoop'
 import { Panel } from './kit/Panel'
 import {
   DAYS, FH, FW, GOODS, GOOD_NAME, KIND_NAME, LOAN, MAP_H, MAP_W, SHIP_Y, buy, buyPrice, capacity, daysLeft, endVoyage, held, knownPrices, laneBlock, lanesFrom,
-  launch, newVoyage, pay, scoreFor, sell, sellPrice, start, step, stuck, upgrade, upgradeCost, won, type Good, type Kind, type Obj, type Upgrade, type Voyage,
+  launch, newVoyage, pay, scoreFor, sell, sellAll, sellPrice, start, step, stuck, upgrade, upgradeCost, won, type Good, type Kind, type Obj, type Upgrade, type Voyage,
 } from './caravan/rules'
 import './kit/kit.css'
 import './caravan/caravan.css'
@@ -254,7 +254,7 @@ export function CometCaravan({ onFinish, seed }: GameProps) {
       if (before.status === 'flight' && next.status === 'port') {
         setTab('market')
         setPick(null)
-        steer.current.target = null
+        steer.current = { target: null, left: false, right: false }
       }
       // A voyage is kept at each outpost, so a reload carries on from the last port (a flight starts again).
       if (seed === undefined && next.status === 'port') save(next)
@@ -272,8 +272,8 @@ export function CometCaravan({ onFinish, seed }: GameProps) {
 
   useEffect(() => {
     const keys = (on: boolean) => (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return
-      if (current.current.status !== 'flight') return
+      // Letting go always counts, even back in port: a key held while landing must not steer the next flight.
+      if (on && (e.ctrlKey || e.metaKey || e.altKey || current.current.status !== 'flight')) return
       if (e.key === 'ArrowLeft' || e.key === 'a') {
         e.preventDefault()
         steer.current.left = on
@@ -288,7 +288,13 @@ export function CometCaravan({ onFinish, seed }: GameProps) {
     const up = keys(false)
     addEventListener('keydown', down)
     addEventListener('keyup', up)
+    const letGo = () => {
+      steer.current.left = false
+      steer.current.right = false
+    }
+    addEventListener('blur', letGo)
     return () => {
+      removeEventListener('blur', letGo)
       removeEventListener('keydown', down)
       removeEventListener('keyup', up)
     }
@@ -433,10 +439,14 @@ export function CometCaravan({ onFinish, seed }: GameProps) {
                   )
                 })}
                 <div className="cmc-actions">
-                  <button type="button" className="kit-btn" disabled={!totalHeld || v.status !== 'port'} onClick={() => apply(GOODS.reduce((s, g) => sell(s, g, 99), current.current))}>
+                  <button type="button" className="kit-btn" disabled={!totalHeld || v.status !== 'port'} onClick={() => apply(sellAll(current.current))}>
                     Sell all cargo
                   </button>
-                  {v.status === 'port' && stuck(v) ? (
+                  {v.status === 'port' && v.credits >= v.debt ? (
+                    <button type="button" className="primary-btn" onClick={() => apply(pay(current.current))}>
+                      Pay off the loan
+                    </button>
+                  ) : v.status === 'port' && stuck(v) ? (
                     <button type="button" className="primary-btn" onClick={() => apply(endVoyage(current.current))}>
                       End the voyage
                     </button>
@@ -530,7 +540,7 @@ export function CometCaravan({ onFinish, seed }: GameProps) {
           </Panel>
         ) : null}
         {v.status === 'over' ? (
-          <Panel title={v.result === 'paid' ? 'Loan paid off!' : v.result === 'wrecked' ? 'Your freighter broke apart' : 'Out of days'} className="cmc-over">
+          <Panel title={v.result === 'paid' ? 'Loan paid off!' : v.result === 'wrecked' ? 'Your freighter broke apart' : daysLeft(v) > 1 ? 'Out of fuel' : 'Out of days'} className="cmc-over">
             <span data-result={v.result}>
               {v.result === 'paid' ? `Paid on day ${v.day}, with ${daysLeft(v)} days and ${v.credits} credits to spare.` : `You paid back ${LOAN - v.debt} of ${LOAN} credits.`}
             </span>

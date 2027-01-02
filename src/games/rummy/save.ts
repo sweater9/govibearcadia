@@ -27,7 +27,7 @@ export function loadMatch(seed?: string): Match | null {
     // A save from before pools holds a single `actions` list: it is one deal.
     const deals: unknown = data.deals ?? [data.actions]
     if (!Array.isArray(deals) || deals.length > 40 || !deals.every((d) => Array.isArray(d) && d.length <= 2000 && d.every(isAction))) return null
-    const played = replay(data.seed, data.players, limit, deals as Action[][])
+    const played = replay(data.seed, data.players, limit, deals as Action[][], data.fair !== true) // older saves have no `fair`: their points keep the older rule
     if (!played) return null
     const layout: number[][] = Array.isArray(data.layout) && data.layout.length <= 14 && data.layout.every((g: unknown) => Array.isArray(g) && g.length <= 14 && g.every(isId)) ? data.layout : []
     const level: Level = data.level === 'easy' || data.level === 'hard' ? data.level : 'normal'
@@ -39,7 +39,7 @@ export function loadMatch(seed?: string): Match | null {
 
 export function saveMatch({ seed, pool, actions, past, startedAt, layout, level }: Match) {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ players: pool.totals.length, seed, limit: pool.limit, deals: [...past, actions], startedAt, layout, level }))
+    localStorage.setItem(KEY, JSON.stringify({ players: pool.totals.length, seed, limit: pool.limit, deals: [...past, actions], startedAt, layout, level, ...(pool.strict ? {} : { fair: true }) }))
   } catch {
     /* the game stays playable when storage is unavailable */
   }

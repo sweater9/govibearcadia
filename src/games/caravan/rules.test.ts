@@ -94,9 +94,22 @@ describe('the shipyard and the loan', () => {
   })
 
   it('scores a lost voyage by what was paid back', () => {
-    const v = endVoyage(pay({ ...port('y'), credits: 300 }, 250))
+    const v = endVoyage({ ...port('y'), credits: 250 })
     expect(v.result).toBe('time')
     expect(scoreFor(v)).toBe(250)
+  })
+
+  it('settles up at the end: the cargo is sold and the credits go to the loan, which can still win it', () => {
+    const rich = { ...port('y'), credits: LOAN - 30, cargo: { ice: 0, ore: 0, spice: 2, relics: 0 } }
+    const v = endVoyage(rich)
+    expect(v).toMatchObject({ status: 'over', result: 'paid', debt: 0, cargo: { spice: 0 } })
+    expect(v.credits).toBeGreaterThan(0)
+  })
+
+  it('is not stuck while the cargo could still buy the fuel to leave', () => {
+    const v = { ...port('y'), fuel: 0, credits: 0 }
+    expect(stuck(v)).toBe(true)
+    expect(stuck({ ...v, cargo: { ice: 0, ore: 0, spice: 0, relics: 2 } })).toBe(false)
   })
 })
 

@@ -65,3 +65,26 @@ test('a voyage in port carries on after a reload', async ({ page }) => {
   await page.getByRole('button', { name: /Continue voyage/ }).click()
   await expect(page.getByTestId('cmc-hold')).toHaveText('Hold 1/12')
 })
+
+test('a key held while landing does not steer the next flight', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/play/comet-caravan?seed=e2e')
+  await page.getByRole('button', { name: 'Set out' }).click()
+  const fly = async () => {
+    await page.getByRole('tab', { name: 'Star map' }).click()
+    await page.locator('.cmc-lane-btn:not([data-blocked])').first().click()
+    await page.locator('.cmc-dest .primary-btn').click()
+    await expect(page.locator('.cmc-ship')).toBeVisible()
+  }
+  await fly()
+  await page.keyboard.down('ArrowLeft')
+  for (let i = 0; i < 30 && (await page.locator('.cmc-ship').count()); i++) await page.clock.runFor(500)
+  await expect(page.locator('.cmc-head strong')).toBeVisible() // landed, with the key still down
+  await page.keyboard.up('ArrowLeft')
+  await page.getByRole('tab', { name: 'Shipyard' }).click()
+  const fill = page.locator('[data-upgrade="fill"]')
+  if (await fill.isEnabled()) await fill.click()
+  await fly()
+  await page.clock.runFor(600)
+  await expect(page.locator('.cmc-ship')).toHaveAttribute('transform', /^translate\(50[ ,]/)
+})

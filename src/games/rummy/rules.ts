@@ -42,6 +42,8 @@ export type State = {
   winner: number | null
   scores: number[] | null
   message: string
+  /** A pool started under the older points rule (see `penaltyPoints`) is finished under it. */
+  strict?: boolean
 }
 export type Action =
   | { type: 'draw'; from: 'stock' | 'discard' }
@@ -184,11 +186,17 @@ export function bestPlan(ids: number[], wild: number, penalty = { pure: 30, seco
   return { groups, loose, points: handPoints(loose, wild), pure: pure === 1, runs, complete: pure === 1 && runs >= 2 }
 }
 
-/** What a player scores when someone else declares: everything counts unless a pure sequence and a second sequence exist. */
-export function penaltyPoints(ids: number[], wild: number): number {
-  const plan = bestPlan(ids, wild, { pure: 1000, second: 1000 })
-  const raw = plan.complete ? plan.points : handPoints(ids, wild)
-  return Math.min(MAX_POINTS, raw)
+/** The grouping that scores a hand when someone else declares: a pure sequence if there is one, then the fewest points left over. */
+export const scoringPlan = (ids: number[], wild: number): Plan => bestPlan(ids, wild, { pure: 1000, second: 0 })
+
+/**
+ * What a player scores when someone else declares. With a pure sequence only the cards outside the best grouping count;
+ * without one every card does. `strict` is the older rule, where a second sequence was needed too.
+ */
+export function penaltyPoints(ids: number[], wild: number, strict = false): number {
+  const plan = strict ? bestPlan(ids, wild, { pure: 1000, second: 1000 }) : scoringPlan(ids, wild)
+  const safe = strict ? plan.complete : plan.pure
+  return Math.min(MAX_POINTS, safe ? plan.points : handPoints(ids, wild))
 }
 
 /** Why a declaration would be refused, or null when it is valid. */
@@ -215,7 +223,7 @@ function reshuffleIfEmpty(s: State): State {
 const nextSeat = (s: State, from: number) => { let n = (from + 1) % s.players; for (let i = 0; i < s.players && s.out[n] !== null; i++) n = (n + 1) % s.players; return n }
 
 function finish(s: State, winner: number | null, message: string): State {
-  const scores = s.hands.map((h, p) => (p === winner ? 0 : s.out[p] ?? penaltyPoints(h, s.wild)))
+  const scores = s.hands.map((h, p) => (p === winner ? 0 : s.out[p] ?? penaltyPoints(h, s.wild, s.strict)))
   const lowest = winner ?? scores.indexOf(Math.min(...scores))
   return { ...s, phase: 'done', winner: lowest, scores, message }
 }

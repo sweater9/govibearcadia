@@ -23,7 +23,7 @@ describe('CometCaravan', () => {
     expect(screen.getByTestId('cmc-debt').textContent).not.toBe('2000')
   })
 
-  it('reports an ended voyage once, with what was paid back', async () => {
+  it('reports an ended voyage once, with every credit in hand going to the loan', async () => {
     vi.resetModules()
     vi.doMock('./caravan/rules', async (importOriginal) => {
       const real = await importOriginal<typeof import('./caravan/rules')>()
@@ -41,10 +41,10 @@ describe('CometCaravan', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pay 100' }))
     fireEvent.click(screen.getByRole('tab', { name: 'Market' }))
     fireEvent.click(screen.getByRole('button', { name: 'End the voyage' }))
-    await waitFor(() => expect(screen.getByText('Out of days')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('Out of fuel')).toBeInTheDocument())
     await new Promise((r) => setTimeout(r, 80))
     expect(onFinish).toHaveBeenCalledTimes(1)
-    expect(onFinish.mock.calls[0][0]).toMatchObject({ score: 100, won: false, stats: { repaid: 100 } })
+    expect(onFinish.mock.calls[0][0]).toMatchObject({ score: 300, won: false, stats: { repaid: 300 } })
     vi.doUnmock('./caravan/rules')
   })
 })

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { createRandom } from '../lib/rng'
 import { byStrength } from '../lib/computerPlayers'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { useLoop } from './kit/useLoop'
@@ -48,6 +49,7 @@ export function PenaltyShootout({ onFinish, seed, computer }: GameProps) {
   /** Records a kick and lets the ball finish its flight; `from` is how far through the flight it already is. */
   const finishKick = useCallback(
     (next: PState, k: Kick, from = 0) => {
+      playSound('hit')
       setGame(next)
       setKick(k)
       setClock(from)
@@ -99,6 +101,8 @@ export function PenaltyShootout({ onFinish, seed, computer }: GameProps) {
       finishKick(r.state, r.kick, FLIGHT * 0.85)
     }
     if (phase === 'flight' && c >= FLIGHT) {
+      // A goal for you or a save by you is good news; a goal against or a miss is not.
+      if (kick) playSound((kick.by === 'you') === kick.goal ? 'good' : 'bad')
       setClock(0)
       phaseRef.current = 'result'
       setPhase('result')
@@ -221,7 +225,7 @@ export function PenaltyShootout({ onFinish, seed, computer }: GameProps) {
           <strong>{phase === 'over' ? 'Full time' : youKeep ? 'You keep' : 'You shoot'}</strong>
         </div>
       </div>
-      <div className="ps-field kit-field" ref={field} data-phase={phase} onPointerMove={onMove} onPointerDown={onDown}>
+      <div className="ps-field kit-field" ref={field} data-phase={phase} data-good={phase === 'result' && kick ? ((kick.by === 'you') === kick.goal ? 'yes' : 'no') : undefined} onPointerMove={onMove} onPointerDown={onDown}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             <linearGradient id="ps-pitch" x1="0" y1="0" x2="0" y2="1">
@@ -286,7 +290,7 @@ export function PenaltyShootout({ onFinish, seed, computer }: GameProps) {
           </Panel>
         ) : null}
         {phase === 'over' ? (
-          <Panel title={winner(game) === 'you' ? 'You win the shootout!' : 'The computer wins'}>
+          <Panel title={winner(game) === 'you' ? 'You win the shootout!' : 'The computer wins'} result={winner(game) === 'you' ? 'win' : 'lose'}>
             <span className="kit-big">
               {t.you} – {t.cpu}
             </span>

@@ -100,5 +100,8 @@ export const EFFECTS: Partial<Record<GameId, GameFx>> = {
   'mini-golf': { rules: [{ on: '.mg-result', at: '.mg-cup', colour: '#ffd23f', count: 24, ring: 40 }] },
   'kite-fight': { rules: [{ on: '.kf-call[data-result="cut"]', colour: '#ffd23f', count: 30, ring: 70 }, { on: '.kf-call[data-result="lost"]', count: 0, shake: 6 }] },
   tambola: { attrs: ['data-owner'], rules: [{ on: '.tb-claim[data-owner="you"]', colour: '#ffd23f', count: 20, ring: 50 }] },
+  'slide-puzzle': { attrs: ['data-home'], rules: [{ on: '.sl-tile[data-home]', colour: '#56e0b0', count: 6, speed: 0.6 }, { on: '.sl-board .kit-panel', at: '.sl-board', colour: '#ffd23f', count: 40, ring: 90 }] },
+  bridges: { attrs: ['data-state'], rules: [{ on: '.br-island[data-state="full"]', colour: '#6fe0a8', count: 8, ring: 18 }, { on: '.br-board .kit-panel', at: '.br-board', colour: '#ffd23f', count: 40, ring: 90 }] },
+  'penalty-shootout': { attrs: ['data-good'], rules: [{ on: '.ps-field[data-good="yes"]', at: '.ps-ball', colour: '#ffd23f', count: 26, ring: 46 }, { on: '.ps-field[data-good="no"]', count: 0, shake: 4 }] },
   'daily-trivia': { attrs: ['data-right'], rules: [{ on: '.tq-opt[data-right]', colour: '#3fd08a', count: 10, ring: 40 }] },
 }

@@ -20,4 +20,6 @@
 .nt-input input::placeholder{color:#ffffff55}
 .nt-input b{grid-area:1/1;pointer-events:none;font:700 18px var(--font-mono);color:#ffe08a;letter-spacing:.06em}
 .nt-field[data-status=ready] .nt-input,.nt-field[data-status=over] .nt-input{opacity:0}
-@media(max-width:700px){.nt{max-width:min(520px,calc((100svh - 350px) * 400 / 520))}}
+@media(max-width:700px){.nt{max-width:min(520px,calc((100svh - 272px) * 400 / 520))}}
+/* On touch screens the typing box sits at the top of the field, clear of the on-screen keyboard. */
+@media(pointer:coarse){.nt-input{bottom:auto;top:8px}}

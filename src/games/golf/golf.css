@@ -18,4 +18,4 @@
 .mg-name{position:absolute;left:10px;top:8px;font:600 12px var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:#ffffffb0;pointer-events:none}
 .mg-result{background:#070d16d0}
 .mg-result-holes{margin:0;padding:0 0 0 20px;text-align:left;font-size:13px;color:var(--text-muted)}
-@media(max-width:700px){.mg{max-width:min(440px,calc((100svh - 300px) * 100 / 150))}}
+@media(max-width:700px){.mg{max-width:min(440px,calc((100svh - 272px) * 100 / 150))}}

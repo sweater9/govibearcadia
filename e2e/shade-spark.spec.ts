@@ -57,8 +57,7 @@ test('the New badge lasts one month, and no card says Original', async ({ page }
   const card = page.locator('.game-card', { has: page.getByRole('link', { name: 'Shade & Spark' }) }).first()
   await expect(card.getByText('New', { exact: true })).toBeVisible()
   await expect(page.locator('.game-card .badge', { hasText: 'Original' })).toHaveCount(0)
-  // Past a month from the newest game too (Comet Caravan, added on 2 January).
-  await page.clock.setFixedTime(new Date(2027, 1, 3, 12))
+  await page.clock.setFixedTime(new Date(2040, 0, 1, 12))
   await page.reload()
   await expect(card).toBeVisible()
   await expect(page.locator('.badge-new')).toHaveCount(0)

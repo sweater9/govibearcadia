@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
 import { createRandom } from '../lib/rng'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { useLoop } from './kit/useLoop'
@@ -28,6 +29,7 @@ export function MiniGolf({ onFinish, seed }: GameProps) {
   const apply = useCallback(
     (next: GState) => {
       if (next === current.current) return
+      if (next.sunk && !current.current.sunk && next.ball.x === next.holes[next.hole].cup[0] && next.ball.y === next.holes[next.hole].cup[1]) playSound('coin')
       current.current = next
       setGameState(next)
       if (finished(next)) run.report({ score: scoreFor(next), won: totalStrokes(next) <= par(next), stats: { strokes: totalStrokes(next), par: par(next), holesInOne: next.strokes.filter((n) => n === 1).length } })
@@ -43,6 +45,7 @@ export function MiniGolf({ onFinish, seed }: GameProps) {
         startedRef.current = true
         run.start()
       }
+      playSound('clack')
       apply(putt(current.current, angle, power))
     },
     [apply, run],
@@ -200,7 +203,7 @@ export function MiniGolf({ onFinish, seed }: GameProps) {
           </Panel>
         ) : null}
         {done ? (
-          <Panel title="Course complete">
+          <Panel title="Course complete" result={totalStrokes(game) <= par(game) ? 'win' : 'lose'}>
             <span>
               {totalStrokes(game)} strokes on a par {par(game)} course
             </span>

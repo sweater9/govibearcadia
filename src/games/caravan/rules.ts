@@ -320,18 +320,25 @@ export function laneBlock(v: Voyage, lane: number): Blocked {
   return null
 }
 
-/** True when no lane can be flown now or after buying fuel: all that's left is to trade, pay and end the voyage. */
+/** Everything in the hold, sold here at today's prices. */
+export const sellAll = (v: Voyage): Voyage => GOODS.reduce((s, g) => sell(s, g, s.cargo[g]), v)
+
+/** True when no lane can be flown, even after selling the cargo and buying fuel: all that's left is to end the voyage. */
 export function stuck(v: Voyage): boolean {
+  const credits = sellAll(v).credits
   return lanesFrom(v).every((l) => {
     const b = laneBlock(v, l.i)
     if (b === 'days') return true
-    if (b === 'fuel') return Math.min(v.tank, v.fuel + Math.floor(v.credits / fuelPrice(v))) < l.fuel
+    if (b === 'fuel') return Math.min(v.tank, v.fuel + Math.floor(credits / fuelPrice(v))) < l.fuel
     return false
   })
 }
 
+/** Settles up and ends the voyage: the cargo is sold, and every credit goes to the loan. */
 export function endVoyage(v: Voyage): Voyage {
-  return v.status === 'port' ? { ...v, status: 'over', result: v.debt === 0 ? 'paid' : 'time' } : v
+  if (v.status !== 'port') return v
+  const s = pay(sellAll(v))
+  return s.status === 'over' ? s : { ...s, status: 'over', result: 'time' }
 }
 
 export function launch(v: Voyage, lane: number): Voyage {

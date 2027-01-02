@@ -2,7 +2,7 @@
  * A careful computer captain, used by the tests to check that Comet Caravan can be won and is not a walkover.
  * It knows today's prices everywhere nearby (as if it had the scanner) and dodges by looking a second ahead.
  */
-import { GOODS, FW, SHIP_Y, SHIP_SPEED as SPEED, buy, buyPrice, lanesFrom, laneBlock, launch, pay, room, sell, sellPrice, step, upgrade, upgradeCost, fuelPrice, type Good, type Voyage } from './rules'
+import { GOODS, FW, SHIP_Y, SHIP_SPEED as SPEED, buy, buyPrice, endVoyage, lanesFrom, laneBlock, launch, pay, room, sell, sellPrice, step, upgrade, upgradeCost, fuelPrice, type Good, type Voyage } from './rules'
 
 /** Where a pilot who looks ahead would steer: it tries each spot, follows the ship there over the next second and a half, and avoids flak that would burst on it and rocks that would land on it. */
 export function pilot(v: Voyage): number {
@@ -92,10 +92,10 @@ export function playVoyage(v: Voyage, steer = true): Voyage {
   for (let turn = 0; turn < 60 && s.status !== 'over'; turn++) {
     if (s.status === 'port') {
       const next = portTurn(s)
-      if (next === 'stay') return { ...pay(s), status: 'over', result: s.debt === 0 ? 'paid' : 'time' }
+      if (next === 'stay') return endVoyage(s)
       s = next
     }
     if (s.status === 'flight') s = fly(s, steer)
   }
-  return s.status === 'port' ? { ...pay(s), status: 'over', result: pay(s).debt === 0 ? 'paid' : 'time' } : s
+  return endVoyage(s)
 }

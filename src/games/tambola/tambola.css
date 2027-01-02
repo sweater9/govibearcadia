@@ -34,4 +34,4 @@
 .tb-board span[data-called]{background:#ffb02e;color:#2a1404}
 .tb-board span[data-last]{background:#ff4f6e;color:#fff;box-shadow:0 0 12px #ff4f6e}
 .tb-call-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
-@media(max-width:560px){.tb-claims{grid-template-columns:repeat(3,1fr)}.tb-ball{width:60px;height:60px}.tb-ball span{font-size:21px}}
+@media(max-width:560px){.tb-play{padding:10px 6px;gap:10px}.tb-ticket{gap:2px;padding:5px;border-width:2px}.tb-num,.tb-blank{aspect-ratio:auto;min-height:44px}.tb-num{font-size:17px}.tb-claims{grid-template-columns:repeat(3,1fr)}.tb-ball{width:60px;height:60px}.tb-ball span{font-size:21px}}

@@ -1,0 +1,5 @@
+/* Added for the arcade: the menu fits a phone-size or short frame. */
+#ui-root:has(.cb-overlay:not(.hidden)) :is(.cb-glass,.cb-bottom-bar){visibility:hidden}
+.cb-overlay{overflow:auto;justify-content:safe center}
+@media (max-width:480px){.cb-title{font-size:29px;white-space:nowrap}.cb-seg{white-space:nowrap}.cb-icon-btn{padding:8px 10px;font-size:10px;white-space:nowrap}.cb-hint{max-width:150px;font-size:10px}}
+@media (max-height:520px){.cb-overlay{padding:12px;gap:9px}.cb-title{font-size:clamp(29px,6vw,44px)}.cb-sub{font-size:13px}.cb-cta{padding:11px 40px}}

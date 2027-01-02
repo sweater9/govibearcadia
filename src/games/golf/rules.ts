@@ -4,8 +4,11 @@ import { HOLES, type HoleDef, type Pt } from './holes'
 
 export const BALL = 2
 export const CUP = 3.4
-export const MAX_SPEED = 0.16
+export const MAX_SPEED = 0.2
 export const MAX_STROKES = 8
+/** How fast grass slows the ball. With MAX_SPEED this sets a full putt at about 190 units, so the longest green can be
+ * reached in one and a hole in one is rare but possible on the straighter holes. */
+export const GRASS = 0.0006
 export const COURSE_LENGTH = 6
 
 export type Hole = HoleDef & { mirrored: boolean }
@@ -98,7 +101,7 @@ export function step(s: GState, dt: number): GState {
   for (let k = 0; k < n; k++) {
     const t = dt / n
     const sand = inSand(h, b.x, b.y)
-    const decay = Math.exp(-(sand ? 0.006 : 0.0011) * t)
+    const decay = Math.exp(-(sand ? 0.006 : GRASS) * t)
     let vx = b.vx * decay
     let vy = b.vy * decay
     const sp = Math.hypot(vx, vy)

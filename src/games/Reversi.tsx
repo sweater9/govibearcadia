@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import { RotateCcw } from 'lucide-react'
 import { createRandom } from '../lib/rng'
 import { byStrength } from '../lib/computerPlayers'
+import { playSound } from '../lib/sound'
 import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { Panel } from './kit/Panel'
@@ -9,8 +10,11 @@ import { SIZE, aiMove, count, label, legalMoves, newGame, play, scoreFor, winner
 import './kit/kit.css'
 import './reversi/reversi.css'
 
+/** Turned discs go over one after another, outward from the disc just placed, so each capture reads as a line. */
+const flipDelay = (i: number, from: number | null) => (from === null ? 0 : (Math.max(Math.abs(Math.floor(i / SIZE) - Math.floor(from / SIZE)), Math.abs((i % SIZE) - (from % SIZE))) - 1) * 70)
+
 /** Pause before the computer answers, so the player can watch the discs turn. */
-const THINK_MS = 650
+const THINK_MS = 900
 
 export function Reversi({ onFinish, seed, computer }: GameProps) {
   const random = useMemo(() => createRandom(seed), [seed])
@@ -25,13 +29,14 @@ export function Reversi({ onFinish, seed, computer }: GameProps) {
 
   const commit = useCallback(
     (next: RState) => {
+      if (next.last !== null && next.moves !== game.moves) playSound([0, 7, 56, 63].includes(next.last) ? 'capture' : 'clack')
       setGame(next)
       if (next.over) {
         const w = winner(next)
         run.report({ score: scoreFor(next), won: w === 1, stats: { discs: count(next.cells, 1), rival: count(next.cells, 2), moves: next.moves, outcome: w === 1 ? 1 : w === 2 ? -1 : 0 } })
       }
     },
-    [run],
+    [run, game.moves],
   )
 
   const place = useCallback(
@@ -113,11 +118,20 @@ export function Reversi({ onFinish, seed, computer }: GameProps) {
               }
             }}
           >
-            {d ? <span key={`${d}-${flipped.has(i) ? game.moves : 0}`} className={`rv-disc kit-anim${flipped.has(i) ? ' rv-flip' : ''}${game.last === i ? ' rv-drop' : ''}`} /> : hints.has(i) ? <span className="rv-dot" /> : null}
+            {d ? (
+              <span
+                key={`${d}-${flipped.has(i) ? game.moves : 0}`}
+                className={`rv-disc kit-anim${flipped.has(i) ? ' rv-flip' : ''}${game.last === i ? ' rv-drop' : ''}`}
+                data-from={flipped.has(i) ? (d === 1 ? 2 : 1) : undefined}
+                style={flipped.has(i) ? { animationDelay: `${flipDelay(i, game.last)}ms` } : undefined}
+              />
+            ) : hints.has(i) ? (
+              <span className="rv-dot" />
+            ) : null}
           </button>
         ))}
         {over ? (
-          <Panel title={status}>
+          <Panel title={status} result={w === 1 ? 'win' : 'lose'}>
             <span>
               {mine} to {theirs} · score {scoreFor(game)}
             </span>
