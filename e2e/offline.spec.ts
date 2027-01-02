@@ -29,6 +29,8 @@ test('the service worker precaches the app shell and every game chunk', async ({
 })
 
 test('after one visit the arcade reloads and plays offline, including games never opened', async ({ page, context }) => {
+  // It opens every game, so it needs more than the default time now that there are over seventy.
+  test.setTimeout(90_000)
   await page.goto('/')
   await waitForServiceWorker(page)
 
