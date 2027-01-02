@@ -3,7 +3,7 @@
 Three finished 3D games (Three.js) supplied as built pages: table tennis, tennis and bowling. They live in
 `public/games/<id>/` and are shown in a same-origin frame by `src/games/BundledGame.tsx`. There is no source here.
 
-- The supplied files in `assets/` are unchanged. `index.html` also loads two small files written for the arcade:
+- The supplied files in `assets/` are unchanged, except that Apex Spin's "Olympic" arena is called "Grand Hall" (a protected name; rename it again after an update). `index.html` also loads two small files written for the arcade:
   `fit.css` (menus and buttons fit phone-size and short frames) and `keys.js` (keyboard play for Apex Spin and Crown
   Bowl, which only read the pointer; it sends the game the pointer events it expects).
 - No requests outside the arcade, no analytics, system fonts. Trophies and unlocked levels stay in `localStorage`.

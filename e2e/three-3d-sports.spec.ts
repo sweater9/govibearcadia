@@ -21,6 +21,8 @@ test('Apex Spin: the match starts, and Space serves', async ({ page }) => {
   test.setTimeout(90_000)
   const wrong = watch(page)
   const frame = await open(page, 'apex-spin', 'Apex Spin')
+  await expect(frame.getByRole('button', { name: 'GRAND HALL' })).toBeVisible()
+  await expect(frame.getByText(/olympic/i)).toHaveCount(0)
   await frame.getByRole('button', { name: 'PLAY MATCH' }).click()
   await expect(frame.locator('body')).not.toHaveClass(/menu-open/)
   await expect(frame.locator('.as-board')).toBeVisible()
