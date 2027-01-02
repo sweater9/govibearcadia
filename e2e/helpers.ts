@@ -73,6 +73,7 @@ export const GAMES = [
   { id: 'tambola', title: 'Tambola', category: 'Cards', chunk: 'Tambola' },
   { id: 'penalty-shootout', title: 'Penalty Shootout', category: 'Arcade', chunk: 'PenaltyShootout' },
   { id: 'daily-trivia', title: 'Daily Trivia', category: 'Word', chunk: 'DailyTrivia' },
+  { id: 'comet-caravan', title: 'Comet Caravan', category: 'Arcade', chunk: 'CometCaravan' },
 ] as const
 
 type Row = Record<string, unknown>

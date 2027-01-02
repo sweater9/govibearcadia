@@ -38,6 +38,7 @@ export const FITS: Partial<Record<GameId, Fit>> = {
   'neon-pong': { board: '.pong-field' },
   'sudoku-master': { board: '.sdk-grid' },
   'space-defender': { board: '.sd-field' },
+  'comet-caravan': { board: '.cmc-field', max: 620 },
   'asteroid-assault': { board: '.aa-field' },
   'rhythm-master': { board: '.rm-field', box: true },
   // The start hint stands beside these two boards.

@@ -918,6 +918,19 @@ export const registry: GameEntry[] = [
     },
     Component: lazy(() => import('./DailyTrivia').then((m) => ({ default: m.DailyTrivia }))),
   },
+  {
+    meta: {
+      id: 'comet-caravan',
+      title: 'Comet Caravan',
+      description: 'Haul cargo between outposts, dodge raider flak, rebuild your battered freighter and pay off its loan in 24 days. An original game.',
+      category: 'Arcade',
+      accent: 'from-sky-400 to-amber-400',
+      glyph: '☄',
+      estimated: '6–10 min',
+      added: '2027-01-02',
+    },
+    Component: lazy(() => import('./CometCaravan').then((m) => ({ default: m.CometCaravan }))),
+  },
 ]
 
 export const getGame = (id?: string): GameEntry | undefined => registry.find((entry) => entry.meta.id === id)

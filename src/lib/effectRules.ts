@@ -31,6 +31,13 @@ const hue = (el: Element) => `hsl(${(el as HTMLElement).style.getPropertyValue('
 
 export const EFFECTS: Partial<Record<GameId, GameFx>> = {
   'space-defender': { own: true },
+  'comet-caravan': {
+    rules: [
+      { on: '.cmc-pop[data-kind="hit"]', at: '.cmc-ship', colour: '#ff7a45', count: 14, ring: 24, shake: 5 },
+      { on: '.cmc-pop[data-kind="grab"]', colour: '#7ee8ff', count: 8, ring: 16 },
+      { on: '.cmc-over [data-result="paid"]', colour: '#ffd23f', count: 40, ring: 90 },
+    ],
+  },
   'neon-snake': {
     attrs: ['data-x', 'data-y', 'data-status'],
     rules: [

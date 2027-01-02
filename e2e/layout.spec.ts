@@ -23,6 +23,7 @@ const PLAY_AREA = {
   'neon-pong': '.pong-field',
   'sudoku-master': '.sdk',
   'space-defender': '.sd-field',
+  'comet-caravan': '.cmc-field',
   'asteroid-assault': '.aa-field',
   'rhythm-master': '.rm-field',
   'marble-maze': '.mz-board',
