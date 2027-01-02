@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 /**
  * Pause for a timed game. P or Escape and the Pause button switch it, and it comes on by itself when the page is hidden
- * (a call, a message, another tab). Only a run that is being played can be paused.
+ * (a call, a message, another tab). Only a run that is being played can be paused. A typing game passes
+ * `letterKey: false`, so that P stays a letter.
  */
-export function usePause(playing: boolean) {
+export function usePause(playing: boolean, { letterKey = true }: { letterKey?: boolean } = {}) {
   const [paused, setPaused] = useState(false)
   const on = useRef(false)
   const since = useRef(0)
@@ -27,7 +28,7 @@ export function usePause(playing: boolean) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
-      if (e.key !== 'p' && e.key !== 'P' && e.key !== 'Escape') return
+      if (e.key !== 'Escape' && !(letterKey && e.key.toLowerCase() === 'p')) return
       if (!live.current) return
       e.preventDefault()
       set(!on.current)
@@ -41,7 +42,7 @@ export function usePause(playing: boolean) {
       removeEventListener('keydown', onKey)
       document.removeEventListener('visibilitychange', onHide)
     }
-  }, [set])
+  }, [set, letterKey])
 
   return useMemo(
     () => ({

@@ -5,6 +5,8 @@ import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { useLoop } from './kit/useLoop'
 import { Panel } from './kit/Panel'
+import { PauseButton, PausedPanel } from './kit/Pause'
+import { usePause } from './kit/usePause'
 import { LIVES, backspace, multiplier, newGame, start, step, type, wpm, type TState } from './typing/rules'
 import './kit/kit.css'
 import './typing/typing.css'
@@ -24,26 +26,31 @@ export function NeonType({ onFinish, seed }: GameProps) {
   const [roomAbove, setRoomAbove] = useState<number | null>(null)
   const [best, setBest] = useState(0)
   const run = useReport(onFinish)
+  const pause = usePause(game.status === 'playing', { letterKey: false })
+  const { on: pausedNow, begin: beginPauses, ms: pausedMs, resume } = pause
 
   const apply = useCallback(
     (next: TState) => {
       const before = current.current
-      if (next === before) return
+      if (next === before || pausedNow.current) return // nothing moves while paused
       current.current = next
       setGameState(next)
-      if (before.status === 'ready' && next.status === 'playing') run.start()
+      if (before.status === 'ready' && next.status === 'playing') {
+        run.start()
+        beginPauses()
+      }
       if (next.zapped > before.zapped) playSound('good')
       else if (next.lives < before.lives) playSound('bad')
       else if (next.misses > before.misses) playSound('tap')
       if (next.status === 'over' && before.status !== 'over') {
         setBest((b) => Math.max(b, next.points))
-        run.report({ score: next.points, won: false, stats: { words: next.zapped, wpm: wpm(next), bestCombo: next.bestCombo, misses: next.misses } })
+        run.report({ score: next.points, won: false, stats: { words: next.zapped, wpm: wpm(next), bestCombo: next.bestCombo, misses: next.misses } }, pausedMs())
       }
     },
-    [run],
+    [run, pausedNow, beginPauses, pausedMs],
   )
 
-  useLoop((dt) => apply(step(current.current, dt)), game.status === 'playing')
+  useLoop((dt) => apply(step(current.current, dt)), game.status === 'playing' && !pause.paused)
 
   const begin = useCallback(() => {
     apply(start(current.current))
@@ -126,13 +133,14 @@ export function NeonType({ onFinish, seed }: GameProps) {
           <strong>{wpm(game)} wpm</strong>
         </div>
         {best > 0 ? (
-          <div>
+          <div className="kit-session-best">
             <small>Best</small>
             <strong>{best}</strong>
           </div>
         ) : null}
+        <PauseButton paused={pause.paused} disabled={status !== 'playing'} onToggle={pause.toggle} />
       </div>
-      <div className="nt-field kit-field" ref={field} data-status={status} onPointerDown={() => input.current?.focus()}>
+      <div className="nt-field kit-field" ref={field} data-status={pause.paused ? 'paused' : status} onPointerDown={() => input.current?.focus()}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             <linearGradient id="nt-sky" x1="0" y1="0" x2="0" y2="1">
@@ -203,6 +211,14 @@ export function NeonType({ onFinish, seed }: GameProps) {
           />
           <b aria-live="polite" data-testid="nt-typed">{game.typed}</b>
         </label>
+        {pause.paused ? (
+          <PausedPanel
+            onResume={() => {
+              resume()
+              input.current?.focus()
+            }}
+          />
+        ) : null}
         {status === 'ready' ? (
           <Panel title="Neon Type">
             <span>Words fall toward the neon city. Type a word to zap it before it lands. Five clean words in a row raise your multiplier. Three words landing ends the run.</span>

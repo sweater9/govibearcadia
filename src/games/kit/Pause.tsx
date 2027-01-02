@@ -1,4 +1,6 @@
 import { Pause, Play } from 'lucide-react'
+import { Panel } from './Panel'
+import './kit.css'
 import './pause.css'
 
 export function PauseButton({ paused, disabled, onToggle }: { paused: boolean; disabled: boolean; onToggle: () => void }) {
@@ -17,5 +19,15 @@ export function PausedCard({ onResume }: { onResume: () => void }) {
       <span>Your run is waiting for you.</span>
       <button type="button" className="primary-btn" autoFocus onClick={onResume}>Carry on</button>
     </>
+  )
+}
+
+/** The same card as a panel of its own, for games that use the shared `Panel`. */
+export function PausedPanel({ onResume }: { onResume: () => void }) {
+  return (
+    <Panel title="Paused" className="kit-paused">
+      <span>Your run is waiting for you.</span>
+      <button type="button" className="primary-btn" autoFocus onClick={onResume}>Carry on</button>
+    </Panel>
   )
 }

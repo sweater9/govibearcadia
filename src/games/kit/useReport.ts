@@ -16,10 +16,11 @@ export function useReport(onFinish: (result: GameResult) => void) {
         done.current = false
         startedAt.current = Date.now()
       },
-      report(result: Omit<GameResult, 'durationMs'>) {
+      /** `pausedMs` is left out of the run's time. */
+      report(result: Omit<GameResult, 'durationMs'>, pausedMs = 0) {
         if (done.current) return false
         done.current = true
-        finish.current({ ...result, durationMs: Math.max(0, Date.now() - startedAt.current) })
+        finish.current({ ...result, durationMs: Math.max(0, Date.now() - startedAt.current - pausedMs) })
         return true
       },
       get reported() {

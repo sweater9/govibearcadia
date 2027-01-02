@@ -6,6 +6,8 @@ import type { GameProps } from '../types'
 import { useReport } from './kit/useReport'
 import { useLoop } from './kit/useLoop'
 import { Panel } from './kit/Panel'
+import { PauseButton, PausedPanel } from './kit/Pause'
+import { usePause } from './kit/usePause'
 import { GOAL, H, MALLET, PUCK, TO_WIN, W, computerAim, computerPace, newGame, scoreFor, start, step, winner, type HState, type Vec } from './hockey/rules'
 import './kit/kit.css'
 import './hockey/hockey.css'
@@ -27,24 +29,30 @@ export function AirHockey({ onFinish, seed, computer }: GameProps) {
   const keys = useRef(new Set<string>())
   const [trail, setTrail] = useState<Vec[]>([])
   const run = useReport(onFinish)
+  const live = game.status === 'playing' || game.status === 'goal'
+  const pause = usePause(live)
+  const { on: pausedNow, begin: beginPauses, ms: pausedMs } = pause
   const skill = byStrength(computer, [0.15, 0.35, 0.55, 0.75, 0.95], 0.55)
 
   const apply = useCallback(
     (next: HState) => {
       const before = current.current
-      if (next === before) return
+      if (next === before || pausedNow.current) return // nothing moves while paused
       current.current = next
       setGameState(next)
-      if (before.status === 'ready' && next.status === 'playing') run.start()
+      if (before.status === 'ready' && next.status === 'playing') {
+        run.start()
+        beginPauses()
+      }
       if (next.score[0] > before.score[0]) playSound('good')
       else if (next.score[1] > before.score[1]) playSound('bad')
       else if (next.hits > before.hits) playSound('clack')
       if (next.status === 'over' && before.status !== 'over') {
         const w = winner(next)
-        run.report({ score: scoreFor(next), won: w === 1, stats: { goals: next.score[0], against: next.score[1], hits: next.hits, friend: friend ? 1 : 0 } })
+        run.report({ score: scoreFor(next), won: w === 1, stats: { goals: next.score[0], against: next.score[1], hits: next.hits, friend: friend ? 1 : 0 } }, pausedMs())
       }
     },
-    [run, friend],
+    [run, friend, pausedNow, beginPauses, pausedMs],
   )
 
   useLoop((dt) => {
@@ -68,7 +76,14 @@ export function AirHockey({ onFinish, seed, computer }: GameProps) {
     apply(next)
     if (next.status === 'playing') setTrail((t) => [...t.slice(-9), { x: next.puck.x, y: next.puck.y }])
     else if (trail.length) setTrail([])
-  }, game.status === 'playing' || game.status === 'goal')
+  }, live && !pause.paused)
+
+  // A key or finger let go while paused must not still be pushing afterwards.
+  useEffect(() => {
+    if (!pause.paused) return
+    keys.current.clear()
+    pointers.current.clear()
+  }, [pause.paused])
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -147,9 +162,10 @@ export function AirHockey({ onFinish, seed, computer }: GameProps) {
           <button type="button" aria-pressed={friend} onClick={() => reset(true, round + 1)}>
             2 players
           </button>
+          <PauseButton paused={pause.paused} disabled={!live} onToggle={pause.toggle} />
         </div>
       </div>
-      <div className="ah-field kit-field" ref={field} data-status={status} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+      <div className="ah-field kit-field" ref={field} data-status={pause.paused ? 'paused' : status} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
           <defs>
             <radialGradient id="ah-ice" cx=".5" cy=".5" r=".75">
@@ -192,6 +208,7 @@ export function AirHockey({ onFinish, seed, computer }: GameProps) {
             Goal!
           </div>
         ) : null}
+        {pause.paused ? <PausedPanel onResume={pause.resume} /> : null}
         {status === 'ready' ? (
           <Panel title="Air Hockey">
             <span>{friend ? 'Two players on one screen: each slides a mallet in their own half. Bottom uses the arrow keys, top uses W A S D.' : 'Slide your mallet in the bottom half and knock the puck into the top goal. Mouse, finger or arrow keys.'} First to {TO_WIN} wins.</span>
