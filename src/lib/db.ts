@@ -25,10 +25,13 @@ class ArcadeDB extends Dexie {
 
 export const db = new ArcadeDB()
 
+/** The best score on this device after a run, and whether that run raised it (never said of a first run: there was nothing to beat). */
+export type Best = { score: number; isNew: boolean }
+
 /** `daily` is the UTC day key when this run was that day's daily challenge. */
-export async function recordPlay(gameId: GameId, result: GameResult, daily?: string): Promise<void> {
+export async function recordPlay(gameId: GameId, result: GameResult, daily?: string): Promise<Best> {
   const playedAt = new Date().toISOString()
-  await db.transaction('rw', db.progress, db.history, async () => {
+  const best = await db.transaction('rw', db.progress, db.history, async () => {
     const current = await db.progress.get(gameId)
     await db.progress.put({
       gameId,
@@ -44,8 +47,10 @@ export async function recordPlay(gameId: GameId, result: GameResult, daily?: str
       playedAt,
       ...(daily ? { daily } : {}),
     })
+    return { score: Math.max(result.score, current?.highScore ?? 0), isNew: !!current && result.score > current.highScore }
   })
   changed()
+  return best
 }
 
 export async function toggleFavorite(gameId: GameId): Promise<void> {

@@ -54,6 +54,25 @@ describe('declaring', () => {
   })
 })
 
+describe('points when someone else declares', () => {
+  // The wild rank is 10, so there is no joker here.
+  const hand = [c(12, 0), c(12, 1), c(12, 2), c(12, 3), c(7, 3), c(8, 3), c(9, 3), c(3, 0), c(5, 0), c(3, 1), c(6, 2), c(3, 3), c(4, 3)]
+  it('a pure sequence frees the cards in its other groups too, with no second sequence needed', () => {
+    expect(penaltyPoints(hand, 10)).toBe(5 + 6 + 4) // four queens, 7-8-9 of clubs and three 3s are safe
+    expect(penaltyPoints(hand, 10, true)).toBe(80) // the older rule
+  })
+  it('without a pure sequence a set saves nothing', () => {
+    const none = hand.map((id) => (id === c(8, 3) ? c(8, 1) : id))
+    expect(penaltyPoints(none, 10)).toBe(80)
+  })
+  it('never scores more than the older rule', () => {
+    for (let n = 0; n < 15; n++) {
+      const s = newGame(4, `fair${n}`)
+      for (const h of s.hands) expect(penaltyPoints(h, s.wild)).toBeLessThanOrEqual(penaltyPoints(h, s.wild, true))
+    }
+  }, 30_000)
+})
+
 describe('game', () => {
   it('deals 13 cards each from 106, flips a wild joker and a first discard', () => {
     const s = newGame(3, 'deal')

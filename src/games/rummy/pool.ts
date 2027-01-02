@@ -9,7 +9,7 @@ export const POOL_LIMITS = [100, 200, 300] as const
 export const DEFAULT_LIMIT = 300
 export const MAX_DEALS = 40
 
-export type Pool = { limit: number; totals: number[]; out: boolean[]; deal: number }
+export type Pool = { limit: number; totals: number[]; out: boolean[]; deal: number; /** Started under the older points rule, and finished under it. */ strict?: boolean }
 
 export const isLimit = (n: unknown): n is number => POOL_LIMITS.includes(n as never)
 export const newPool = (players: number, limit: number = DEFAULT_LIMIT): Pool => ({ limit, totals: Array(players).fill(0), out: Array(players).fill(false), deal: 0 })
@@ -22,7 +22,7 @@ export const dealSeed = (seed: string, deal: number) => (deal === 0 ? seed : `${
 export function startDeal(pool: Pool, seed: string): { state: State; seats: number[] } {
   const seats = seatsIn(pool)
   const state = newGame(seats.length, dealSeed(seed, pool.deal))
-  return { state: { ...state, turn: pool.deal % seats.length }, seats }
+  return { state: { ...state, turn: pool.deal % seats.length, ...(pool.strict ? { strict: true } : {}) }, seats }
 }
 
 /** Adds a finished deal's points to the totals and puts out anyone who reached the limit. */
@@ -46,9 +46,9 @@ export function matchResult(pool: Pool): { over: boolean; winner: number } {
 export type Played = { pool: Pool; seats: number[]; state: State; actions: Action[]; past: Action[][] }
 
 /** Rebuilds a pool from its seed and every deal's actions; null when anything does not replay. */
-export function replay(seed: string, players: number, limit: number, deals: Action[][]): Played | null {
+export function replay(seed: string, players: number, limit: number, deals: Action[][], strict = false): Played | null {
   if (!deals.length || deals.length > MAX_DEALS) return null
-  let pool = newPool(players, limit)
+  let pool: Pool = { ...newPool(players, limit), ...(strict ? { strict } : {}) }
   let { state, seats } = startDeal(pool, seed)
   for (let d = 0; d < deals.length; d++) {
     for (const action of deals[d]) {

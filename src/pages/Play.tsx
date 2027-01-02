@@ -1,10 +1,10 @@
 import { Celebrate } from '../components/Celebrate'
-import { ArrowLeft, Flame, Heart, Lock, Unlock } from 'lucide-react'
+import { ArrowLeft, Flame, Heart, Lock, Unlock, Trophy } from 'lucide-react'
 import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { GameBoundary } from '../components/GameBoundary'
 import { getGame } from '../games/registry'
-import { db, recordPlay, toggleFavorite } from '../lib/db'
+import { db, recordPlay, toggleFavorite, type Best } from '../lib/db'
 import { SoundToggle } from '../components/SoundToggle'
 import { attachGameSound } from '../lib/sound'
 import { attachGameEffects } from '../lib/effects'
@@ -49,6 +49,8 @@ export function Play() {
   const [coinsWon, setCoinsWon] = useState(0)
   /** Counts wins, so each one gets its own burst of confetti over the game. */
   const [winBursts, setWinBursts] = useState(0)
+  /** Your best score at this game: read when the page opens, then kept in step with every saved run. */
+  const [best, setBest] = useState<(Best & { gameId: GameId }) | null>(null)
   const [lastRun, setLastRun] = useState<{ score: number; won: boolean; passed?: boolean } | null>(null)
   // Levels: only for the score-chase games, and never for a daily challenge or a friend's challenge link.
   const leveled = !!gameId && isLeveled(gameId) && !daily && !incoming
@@ -61,6 +63,11 @@ export function Play() {
     setDailyWin(null)
     setDailyStreak(0)
   }, [seed, gameId, level, run])
+  useEffect(() => {
+    if (!gameId) return
+    // A run saved while this was loading already knows better.
+    void db.progress.get(gameId).then((p) => p && setBest((b) => (b?.gameId === gameId ? b : { gameId, score: p.highScore, isNew: false })))
+  }, [gameId])
   useEffect(() => {
     if (!gameId || !isLeveled(gameId)) return
     const best = readCleared()[gameId] ?? 0
@@ -96,7 +103,8 @@ export function Play() {
     (result: GameResult) => {
       if (gameId) {
         // Once the run is saved, work out the streak it just made, so the daily win can show it.
-        void recordPlay(gameId, result, daily).then(async () => {
+        void recordPlay(gameId, result, daily).then(async (after) => {
+          setBest({ gameId, ...after })
           if (daily && result.won) setDailyStreak(summarise(await db.history.toArray(), daily).streak.current)
         })
       }
@@ -177,6 +185,11 @@ export function Play() {
         </GameBoundary>
         {winBursts > 0 ? <Celebrate key={winBursts} active /> : null}
       </section>
+      {best && best.gameId === gameId && best.score > 0 ? (
+        <p className={`best-score${best.isNew ? ' is-new' : ''}`} aria-live="polite">
+          <Trophy size={16} aria-hidden="true" /> {best.isNew ? 'New best:' : 'Your best:'} <b>{best.score.toLocaleString()}</b>
+        </p>
+      ) : null}
       {coinsWon > 0 ? <p className="coin-earned" aria-live="polite">+{coinsWon} coins earned</p> : null}
       {meta.challenge && lastRun && seed ? (
         <div className="challenge-panel" aria-label="Challenge a friend">
